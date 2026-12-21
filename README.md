@@ -40,7 +40,7 @@ docs/                  ACCEPTANCE_CRITERIA, ARCHITECTURE, DECISIONS, VERIFICATIO
 [Acceptance criteria and journey](docs/ACCEPTANCE_CRITERIA.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Verification log](docs/VERIFICATION.md)
 
 ## Security and IP notes
-Dynamic text is rendered through `textContent`; export text is escaped. No network calls, analytics, or secrets. Before making this public, confirm no employer material was used and your employment agreement allows personal projects.
+Dynamic text is rendered through `textContent`; export text is escaped. No network calls, analytics, or secrets.
 
 ## Deliberately excluded
 Live LLM calls, accounts or saved projects, multiple scenarios, importing real data, collaboration, a general prototype builder, integrations. The prototype is a scripted simulation of three options, not a design tool.
