@@ -6,6 +6,7 @@ Date: 2026-12-21 · Build: v0.1.0
 | Gate | Result |
 |---|---|
 | `npm test` | 66 tests passing: 49 core (`tests/core.test.ts`) and 17 UI and accessibility (`tests/a11y.test.ts`) |
+| `npm run e2e` | 9 real-browser tests (Playwright driving Chrome against the production build) passing locally and in CI |
 | axe-core audit (WCAG 2.0, 2.1, 2.2 A and AA, plus best practices) | 0 violations in 17 audited states: all six steps, a framing with an uncounted citation, an override with a too-short rationale, a modified and a rejected requirement, locked steps, and the generated export. The audit is shown to fail on a deliberately broken fragment, so a clean result is meaningful |
 | `npm run typecheck` | clean (`strict`, `noUncheckedIndexedAccess`) |
 | `npm run build` | succeeds; 43.8 kB JS (14.5 kB gzip), 7.2 kB CSS |
@@ -28,12 +29,12 @@ Date: 2026-12-21 · Build: v0.1.0
 | AC-25 | Met | verify tests; browser: checkbox state persisted across re-renders |
 | AC-26..30 | Met | validation, readiness, who-did-what, export-blocking, and escaping tests; browser: export generated with override and modification content |
 | AC-31 | Met (manual) | No network calls; Reset restores the start |
-| AC-32 | Mostly met | Keyboard: real Tab and Space keystrokes reach and operate controls, focus ring visible (2.4 px), focus survives re-render. 375px: no horizontal overflow on any of the six steps (scripted drive). Contrast: all measured pairs 5.76:1 or better (AA needs 4.5:1). Automated audit added later (see above). **Not done:** screen-reader pass; keyboard-only run of the full journey and the prototype |
+| AC-32 | Mostly met | Keyboard: real Tab and Space keystrokes reach and operate controls, focus ring visible (2.4 px), focus survives re-render. 375px: no horizontal overflow on any of the six steps (scripted drive). Contrast: all measured pairs 5.76:1 or better (AA needs 4.5:1). Automated audit added later (see above). E2E: the whole journey, including the override path, a modified and a rejected requirement, the prototype checklist and the export, is performed by focusing controls and pressing Space or Enter; axe with colour contrast enabled runs in Chrome on every step (a deliberate mutation that lightened the muted text made it fail); no horizontal scroll at 320 and 375 px on all six steps. **Not done:** screen-reader pass; operating the prototype's own controls by keyboard (it is only checked for verification boxes) |
 | AC-33 | Met | `textContent`-only rendering; vague-word lint tests |
 | AC-34 | Met | scripted journey test |
 | AC-35 | Met locally; CI unverified | commands pass; workflows not yet run on GitHub |
 
 ## Known gaps
-- No automated browser E2E (Phase 7).
-- Accessibility is partly verified: an automated axe audit passes in every step, but there is no real screen-reader pass and no complete keyboard-only run of the journey and prototype. Contrast and reflow are measured by hand because jsdom has no layout.
+- E2E runs in Chrome only, not Firefox or Safari, and at two phone widths rather than on real devices.
+- Accessibility is partly verified: automated axe audits pass in jsdom and in real Chrome (with contrast), and the journey runs by keyboard, but there is no real screen-reader pass.
 - Content is one scripted scenario; the AI is simulated and cannot respond to novel input.
