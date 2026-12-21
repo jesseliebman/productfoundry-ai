@@ -1,0 +1,90 @@
+import type { Scenario } from "../core/types";
+
+/** Synthetic scenario. Fernwood is a fictional trail-trip planning app. All numbers are invented. */
+export const scenario: Scenario = {
+  product: "Fernwood",
+  brief: "Fewer new users complete a first trip plan. Leadership wants a fix this quarter.",
+  statements: [
+    { id: "S01", text: "8 of 12 interviewed group organizers coordinate a trip across three or more apps.", kind: "evidence", sourceType: "observation", source: "Interview round 1 (n=12)", aiSuggestion: "evidence", aiNote: "Counted observation from interviews." },
+    { id: "S02", text: "Support tickets mentioning a lost map or no signal: 41 last quarter.", kind: "evidence", sourceType: "observation", source: "Support ticket tags, last quarter", aiSuggestion: "evidence", aiNote: "Counted from ticket data." },
+    { id: "S03", text: "58% of users who start a trip plan never add a second person or a date.", kind: "evidence", sourceType: "observation", source: "First-trip funnel analytics", aiSuggestion: "evidence", aiNote: "Measured in product analytics." },
+    { id: "S04", text: "22% of saved trips are cancelled within 48 hours of departure.", kind: "evidence", sourceType: "observation", source: "Trip lifecycle analytics", aiSuggestion: "evidence", aiNote: "Measured in product analytics. The cause is not recorded." },
+    { id: "S05", text: "Planning takes too long, which is why people quit.", kind: "assumption", sourceType: "opinion", source: "Raised in three leadership meetings", aiSuggestion: "evidence", aiNote: "Frequently repeated across the organization." },
+    { id: "S06", text: "Most of our users hike alone.", kind: "assumption", sourceType: "none", source: "No source found", aiSuggestion: "assumption", aiNote: "No supporting data located." },
+    { id: "S07", text: "If every person in a group can confirm in one step, more first trips will be completed.", kind: "hypothesis", sourceType: "none", source: "Testable claim", aiSuggestion: "hypothesis", aiNote: "A prediction that can be tested." },
+    { id: "S08", text: "If maps work without signal, first-timers will feel safe enough to go ahead with a trip.", kind: "hypothesis", sourceType: "none", source: "Testable claim", aiSuggestion: "hypothesis", aiNote: "A prediction that can be tested." },
+    { id: "S09", text: "Clearer conditions guidance will reduce last-minute cancellations.", kind: "hypothesis", sourceType: "none", source: "Testable claim", aiSuggestion: "hypothesis", aiNote: "A prediction that can be tested." },
+    { id: "S10", text: "Competitors are about to add social planning features.", kind: "assumption", sourceType: "opinion", source: "Sales team impression", aiSuggestion: "assumption", aiNote: "Opinion without a cited source." },
+    { id: "S11", text: "31% of invited first-timers who did not attend said they were unsure what the plan was.", kind: "evidence", sourceType: "observation", source: "Survey of invitees (n=240)", aiSuggestion: "evidence", aiNote: "Survey result with a stated sample." },
+    { id: "S12", text: "A licensed weather data feed can be added within one quarter.", kind: "assumption", sourceType: "estimate", source: "Engineering estimate, unverified", aiSuggestion: "assumption", aiNote: "An estimate that has not been checked." },
+    { id: "S13", text: "5 of 9 interviewed first-timers turned back or felt unsafe when the map stopped loading.", kind: "evidence", sourceType: "observation", source: "Interview round 2 (n=9)", aiSuggestion: "evidence", aiNote: "Counted observation from interviews." },
+    { id: "S14", text: "27% of surveyed planners cancelled a trip after a forecast they later judged wrong.", kind: "evidence", sourceType: "observation", source: "Planner survey (n=240)", aiSuggestion: "evidence", aiNote: "Survey result with a stated sample." },
+  ],
+  framings: [
+    { id: "F1", statement: "First-time groups drop out of planning because there is no shared plan that each person can confirm.", why: "Funnel, interview and survey data all point to coordination breaking down before the trip.", supports: ["S01", "S03", "S11"], reliesOn: ["S07"] },
+    { id: "F2", statement: "Hikers abandon first trips because they cannot rely on navigation when they lose signal.", why: "Support and interview data show safety concerns tied to losing the map.", supports: ["S02", "S13"], reliesOn: ["S08"] },
+    { id: "F3", statement: "Planners cancel or doubt trips because they cannot judge conditions with confidence.", why: "Cancellations are common, and surveyed planners distrust forecasts.", supports: ["S04", "S14"], reliesOn: ["S09", "S12"] },
+  ],
+  options: [
+    {
+      id: "O1",
+      name: "Shared group plan",
+      summary: "One itinerary link that a group can confirm, with roles and a gear split.",
+      benefits: ["Reduces coordination across separate apps", "Each guest becomes a potential new user", "Low safety risk"],
+      costs: ["Needs invitations, roles and notifications", "Value is smaller for solo hikers"],
+      effort: "medium",
+      reach: "medium",
+      fit: { F1: "strong", F2: "weak", F3: "weak" },
+      reliesOn: ["S06", "S07"],
+      risks: [
+        { id: "O1-K1", text: "Invitees may not install the app, which weakens the shared plan.", mitigation: "Let guests view and confirm from a web link without an account." },
+        { id: "O1-K2", text: "Frequent reminders could lead people to mute the trip.", mitigation: "Cap reminders at one per day and let organizers set the cadence." },
+      ],
+      requirements: [
+        { id: "O1-R1", title: "Share one itinerary link", text: "An organizer can share a single link that shows the meeting point, time and route to guests without an account.", evidence: ["S01", "S11"], feature: "share", criteria: [{ id: "O1-R1-A1", given: "a trip with a meeting point and time", when: "a guest opens the shared link", then: "the guest sees the meeting point, time and route without creating an account" }] },
+        { id: "O1-R2", title: "Confirm attendance and role", text: "An invited person can confirm attendance and choose a role, and the organizer sees the response.", evidence: ["S03", "S11"], feature: "rsvp", criteria: [{ id: "O1-R2-A1", given: "an invitation to a trip", when: "a guest selects Going and picks a role", then: "the guest appears in the attendee list with that role" }, { id: "O1-R2-A2", given: "a trip with unconfirmed invitees", when: "the organizer opens the attendee list", then: "unconfirmed people are listed separately with a Remind action" }] },
+        { id: "O1-R3", title: "Claim shared gear", text: "Attendees can claim items from a shared gear list so that each item has one owner.", evidence: ["S01"], feature: "gear", criteria: [{ id: "O1-R3-A1", given: "a shared item that no one has claimed", when: "an attendee selects Claim", then: "the item shows that attendee's name and no one else can claim it" }] },
+      ],
+    },
+    {
+      id: "O2",
+      name: "Offline trail maps",
+      summary: "Download a route and its map so navigation works without signal.",
+      benefits: ["Addresses a safety concern directly", "Builds trust for first-timers", "Useful on every trip"],
+      costs: ["Map storage and sync are substantial work", "Downloads use device storage"],
+      effort: "high",
+      reach: "high",
+      fit: { F1: "weak", F2: "strong", F3: "partial" },
+      reliesOn: ["S08"],
+      risks: [
+        { id: "O2-K1", text: "A stale download could mislead a hiker on a route that has changed.", mitigation: "Show the download date and prompt to update when it is older than 30 days." },
+        { id: "O2-K2", text: "Large downloads may discourage use on older phones.", mitigation: "Show the storage size before download and allow removing a map." },
+      ],
+      requirements: [
+        { id: "O2-R1", title: "Download a route for offline use", text: "A user can download a saved route and its map to the device before a trip.", evidence: ["S02", "S13"], feature: "download", criteria: [{ id: "O2-R1-A1", given: "a saved route and a connection", when: "the user selects Download", then: "the map and route are stored on the device and marked Available offline" }] },
+        { id: "O2-R2", title: "Navigate without signal", text: "A downloaded route shows the map and the user's position with no network connection.", evidence: ["S13"], feature: "offline", criteria: [{ id: "O2-R2-A1", given: "a downloaded route and no connection", when: "the user opens the route", then: "the map and position are shown without a network request" }] },
+        { id: "O2-R3", title: "Show download age", text: "A downloaded map shows how old it is and offers an update when it is out of date.", evidence: ["S02"], feature: "fresh", criteria: [{ id: "O2-R3-A1", given: "a download older than 30 days", when: "the user opens Downloads", then: "the item shows an Out of date label and an Update action" }] },
+      ],
+    },
+    {
+      id: "O3",
+      name: "Conditions guidance",
+      summary: "Suggest the best day for a route, alert on changes, and show effort in plain terms.",
+      benefits: ["Helps with go or no-go decisions", "Supports repeat use", "Moderate build cost"],
+      costs: ["Depends on a licensed data feed", "Forecast errors reflect on the product"],
+      effort: "medium",
+      reach: "high",
+      fit: { F1: "weak", F2: "partial", F3: "strong" },
+      reliesOn: ["S09", "S12"],
+      risks: [
+        { id: "O3-K1", text: "Forecast errors could reduce trust in suggestions.", mitigation: "Show the source and time of each forecast and the reason for each suggestion." },
+        { id: "O3-K2", text: "Poorly tuned alerts could become noise.", mitigation: "Alert only on severe threshold crossings and allow turning alerts off per route." },
+      ],
+      requirements: [
+        { id: "O3-R1", title: "Suggest the best day", text: "For a saved route, the planner highlights the best day this weekend and gives the reason.", evidence: ["S04", "S14"], feature: "bestday", criteria: [{ id: "O3-R1-A1", given: "a saved route and a weekend forecast", when: "the user opens the planner", then: "one day is highlighted with its expected conditions and the reason it was chosen" }] },
+        { id: "O3-R2", title: "Alert on changing conditions", text: "A user with a saved route receives one alert when forecast conditions become severe.", evidence: ["S04"], feature: "alert", criteria: [{ id: "O3-R2-A1", given: "a saved route with alerts on", when: "forecast conditions cross a severe threshold", then: "the user receives one alert that names the change and the affected day" }] },
+        { id: "O3-R3", title: "Show effort in plain terms", text: "Route detail shows elevation gain, distance and estimated time above the difficulty label.", evidence: ["S14"], feature: "effort", criteria: [{ id: "O3-R3-A1", given: "any route", when: "the user opens Route detail", then: "elevation gain, distance and estimated time appear above the difficulty label" }] },
+      ],
+    },
+  ],
+};

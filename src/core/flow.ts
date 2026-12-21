@@ -1,0 +1,264 @@
+import { scenario as defaultScenario } from "../data/scenario";
+import type { Disposition, Fit, Kind, Option, Review, Scenario, State, TracedRequirement } from "./types";
+
+export const STEPS = ["Frame", "Define", "Decide", "Specify", "Prototype", "Validate"] as const;
+export const MIN_CITED = 2;
+export const MIN_RATIONALE = 10;
+export const MIN_OVERRIDE_RATIONALE = 20;
+export const MIN_REASON = 5;
+
+export function initialState(): State {
+  return {
+    classifications: {},
+    problem: { framingId: null, statement: "", cited: [], rationale: "" },
+    dispositions: {},
+    decision: { optionId: null, rationale: "" },
+    reviews: {},
+    verified: {},
+    riskActions: {},
+  };
+}
+
+/* ---------- pure updates (each returns a new state) ---------- */
+const clone = (s: State): State => structuredClone(s);
+
+export function classify(s: State, id: string, kind: Kind): State {
+  const n = clone(s);
+  n.classifications[id] = kind;
+  return n;
+}
+
+export function adoptFraming(s: State, sc: Scenario, framingId: string): State {
+  const f = sc.framings.find((x) => x.id === framingId);
+  if (!f) throw new Error(`Unknown framing ${framingId}`);
+  const n = clone(s);
+  const changed = n.problem.framingId !== framingId;
+  n.problem.framingId = framingId;
+  n.problem.statement = f.statement;
+  if (changed) {
+    n.problem.cited = [];
+    // Everything downstream depended on the old problem.
+    n.dispositions = {};
+    n.decision = { optionId: null, rationale: "" };
+    n.reviews = {};
+    n.verified = {};
+    n.riskActions = {};
+  }
+  return n;
+}
+
+export const editProblem = (s: State, statement: string): State => ({ ...clone(s), problem: { ...s.problem, statement, cited: [...s.problem.cited] } });
+export const setProblemRationale = (s: State, rationale: string): State => ({ ...clone(s), problem: { ...s.problem, rationale, cited: [...s.problem.cited] } });
+
+export function toggleCite(s: State, id: string): State {
+  const n = clone(s);
+  n.problem.cited = n.problem.cited.includes(id) ? n.problem.cited.filter((x) => x !== id) : [...n.problem.cited, id];
+  return n;
+}
+
+export function chooseOption(s: State, optionId: string): State {
+  const n = clone(s);
+  if (n.decision.optionId !== optionId) {
+    n.decision.optionId = optionId;
+    n.reviews = {};
+    n.verified = {};
+    n.riskActions = {};
+    n.dispositions = {};
+  }
+  return n;
+}
+
+export function setDecisionRationale(s: State, rationale: string): State {
+  const n = clone(s);
+  n.decision.rationale = rationale;
+  return n;
+}
+
+export function setDisposition(s: State, id: string, d: Disposition): State {
+  const n = clone(s);
+  n.dispositions[id] = d;
+  return n;
+}
+
+export function review(s: State, reqId: string, r: Review): State {
+  const n = clone(s);
+  n.reviews[reqId] = r;
+  return n;
+}
+
+export function clearReview(s: State, reqId: string): State {
+  const n = clone(s);
+  delete n.reviews[reqId];
+  return n;
+}
+
+export function setVerified(s: State, acId: string, v: boolean): State {
+  const n = clone(s);
+  n.verified[acId] = v;
+  return n;
+}
+
+export function setRiskAction(s: State, riskId: string, a: "mitigate" | "accept"): State {
+  const n = clone(s);
+  n.riskActions[riskId] = a;
+  return n;
+}
+
+/* ---------- derived views ---------- */
+export const optionOf = (s: State, sc: Scenario = defaultScenario): Option | undefined => sc.options.find((o) => o.id === s.decision.optionId);
+
+export function isCounted(s: State, statementId: string): boolean {
+  return s.classifications[statementId] === "evidence";
+}
+
+export function countedCitations(s: State): string[] {
+  return s.problem.cited.filter((id) => isCounted(s, id));
+}
+
+export type ProblemOrigin = "none" | "ai-accepted" | "ai-modified";
+export function problemOrigin(s: State, sc: Scenario = defaultScenario): ProblemOrigin {
+  const f = sc.framings.find((x) => x.id === s.problem.framingId);
+  if (!f) return "none";
+  return s.problem.statement.trim() === f.statement ? "ai-accepted" : "ai-modified";
+}
+
+const FIT_SCORE: Record<Fit, number> = { strong: 3, partial: 2, weak: 1 };
+const EFFORT_RANK = { low: 1, medium: 2, high: 3 };
+
+/** Deterministic simulated recommendation: highest fit for the chosen problem, then lower effort, then id. */
+export function aiRecommendation(framingId: string | null, sc: Scenario = defaultScenario): { optionId: string; explanation: string } | null {
+  if (!framingId) return null;
+  const ranked = [...sc.options].sort((a, b) => FIT_SCORE[b.fit[framingId] as Fit] - FIT_SCORE[a.fit[framingId] as Fit] || EFFORT_RANK[a.effort] - EFFORT_RANK[b.effort] || a.id.localeCompare(b.id));
+  const top = ranked[0] as Option;
+  return { optionId: top.id, explanation: `${top.name} has the strongest fit (${top.fit[framingId]}) for the chosen problem, with ${top.effort} effort. Rule: highest fit, then lower effort.` };
+}
+
+export function followedAi(s: State, sc: Scenario = defaultScenario): boolean | null {
+  const rec = aiRecommendation(s.problem.framingId, sc);
+  if (!rec || !s.decision.optionId) return null;
+  return rec.optionId === s.decision.optionId;
+}
+
+/** Assumptions/hypotheses that the chosen problem and option depend on. */
+export function reliedOn(s: State, sc: Scenario = defaultScenario): string[] {
+  const f = sc.framings.find((x) => x.id === s.problem.framingId);
+  const o = optionOf(s, sc);
+  return [...new Set([...(f?.reliesOn ?? []), ...(o?.reliesOn ?? [])])];
+}
+
+export function requirements(s: State, sc: Scenario = defaultScenario): TracedRequirement[] {
+  const o = optionOf(s, sc);
+  if (!o || !s.problem.framingId) return []; // AC-18: no requirements without problem + decision
+  return o.requirements.map((r) => {
+    const rv = s.reviews[r.id];
+    return {
+      id: r.id,
+      optionId: o.id,
+      title: r.title,
+      originalText: r.text,
+      text: rv?.status === "modified" && rv.text ? rv.text : r.text,
+      review: rv,
+      feature: r.feature,
+      evidence: r.evidence.map((id) => ({ id, counted: isCounted(s, id) })),
+      criteria: r.criteria,
+      trace: { problemId: s.problem.framingId, problemStatement: s.problem.statement, decisionId: s.decision.optionId ? `D-${s.decision.optionId}` : null },
+    };
+  });
+}
+
+export const activeRequirements = (s: State, sc: Scenario = defaultScenario) => requirements(s, sc).filter((r) => r.review?.status === "accepted" || r.review?.status === "modified");
+
+export function activeCriteria(s: State, sc: Scenario = defaultScenario) {
+  return activeRequirements(s, sc).flatMap((r) => r.criteria.map((c) => ({ ...c, requirementId: r.id })));
+}
+
+export interface StepStatus {
+  complete: boolean;
+  unlocked: boolean;
+  reasons: string[];
+}
+
+export function stepStatus(s: State, sc: Scenario = defaultScenario): StepStatus[] {
+  const reasons: string[][] = [[], [], [], [], [], []];
+  const missing = sc.statements.filter((x) => !s.classifications[x.id]).length;
+  if (missing) reasons[0]!.push(`${missing} statement${missing > 1 ? "s" : ""} still to classify`);
+
+  if (!s.problem.framingId) reasons[1]!.push("Adopt a problem framing");
+  if (s.problem.statement.trim().length < 15) reasons[1]!.push("Problem statement is too short");
+  const counted = countedCitations(s).length;
+  if (counted < MIN_CITED) reasons[1]!.push(`Cite at least ${MIN_CITED} statements you classed as evidence (${counted} so far)`);
+  if (s.problem.rationale.trim().length < MIN_RATIONALE) reasons[1]!.push("Record your rationale");
+
+  if (!s.decision.optionId) reasons[2]!.push("Choose an option");
+  else {
+    const over = followedAi(s, sc) === false;
+    const need = over ? MIN_OVERRIDE_RATIONALE : MIN_RATIONALE;
+    if (s.decision.rationale.trim().length < need) reasons[2]!.push(over ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters` : "Record your rationale");
+    const open = reliedOn(s, sc).filter((id) => !s.dispositions[id]).length;
+    if (open) reasons[2]!.push(`Set a disposition for ${open} assumption${open > 1 ? "s" : ""}`);
+  }
+
+  const reqs = requirements(s, sc);
+  const unreviewed = reqs.filter((r) => !r.review).length;
+  if (unreviewed) reasons[3]!.push(`${unreviewed} requirement${unreviewed > 1 ? "s" : ""} to review`);
+  if (reqs.length && !reqs.some((r) => r.review?.status === "accepted" || r.review?.status === "modified")) reasons[3]!.push("Accept or modify at least one requirement");
+  for (const r of reqs) {
+    if (r.review && r.review.status !== "accepted") {
+      if ((r.review.reason ?? "").trim().length < MIN_REASON) reasons[3]!.push(`Give a reason for ${r.id}`);
+      if (r.review.status === "modified" && !(r.review.text ?? "").trim()) reasons[3]!.push(`${r.id} has no text`);
+    }
+  }
+  if (!s.decision.optionId) reasons[3]!.push("Decide on an option first");
+  else if (!reqs.length) reasons[3]!.push("No requirements available");
+
+  const own = reasons.map((r) => r.length === 0);
+  own[4] = own[3] as boolean; // prototype: nothing to enforce beyond having reviewed requirements
+  if (!own[4]) reasons[4]!.push("Review the requirements first");
+  const out: StepStatus[] = [];
+  for (let i = 0; i < 6; i++) {
+    const prior = own.slice(0, i).every(Boolean);
+    // A step only counts as complete when everything before it is complete too.
+    out.push({ complete: i === 5 ? false : (own[i] as boolean) && prior, unlocked: i === 0 || prior, reasons: reasons[i] as string[] });
+  }
+  return out;
+}
+
+export interface Contributions {
+  ai: { suggestions: number; framings: number; options: number; draftedRequirements: number };
+  human: { classified: number; overridesOfAi: number; problem: ProblemOrigin; decisionFollowedAi: boolean | null; accepted: number; modified: number; rejected: number; verified: number };
+}
+
+export function contributions(s: State, sc: Scenario = defaultScenario): Contributions {
+  const reqs = requirements(s, sc);
+  const count = (st: string) => reqs.filter((r) => r.review?.status === st).length;
+  return {
+    ai: { suggestions: sc.statements.length, framings: sc.framings.length, options: sc.options.length, draftedRequirements: reqs.length },
+    human: {
+      classified: Object.keys(s.classifications).length,
+      overridesOfAi: sc.statements.filter((x) => s.classifications[x.id] && s.classifications[x.id] !== x.aiSuggestion).length,
+      problem: problemOrigin(s, sc),
+      decisionFollowedAi: followedAi(s, sc),
+      accepted: count("accepted"),
+      modified: count("modified"),
+      rejected: count("rejected"),
+      verified: activeCriteria(s, sc).filter((c) => s.verified[c.id]).length,
+    },
+  };
+}
+
+/** Test and demo helper: drives the whole journey with sensible choices. */
+export function completeJourney(sc: Scenario = defaultScenario, opts: { framingId?: string; optionId?: string } = {}): State {
+  let s = initialState();
+  for (const st of sc.statements) s = classify(s, st.id, st.kind);
+  const f = sc.framings.find((x) => x.id === (opts.framingId ?? "F1"))!;
+  s = adoptFraming(s, sc, f.id);
+  for (const id of f.supports) s = toggleCite(s, id);
+  s = setProblemRationale(s, "Three independent data sources agree on this.");
+  s = chooseOption(s, opts.optionId ?? aiRecommendation(f.id, sc)!.optionId);
+  s = setDecisionRationale(s, "Strongest fit for the defined problem, and the effort is acceptable.");
+  for (const id of reliedOn(s, sc)) s = setDisposition(s, id, "validate");
+  for (const r of requirements(s, sc)) s = review(s, r.id, { status: "accepted" });
+  for (const c of activeCriteria(s, sc)) s = setVerified(s, c.id, true);
+  for (const o of optionOf(s, sc)!.risks) s = setRiskAction(s, o.id, "mitigate");
+  return s;
+}

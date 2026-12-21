@@ -1,0 +1,104 @@
+# ProductFoundry AI MVP: Acceptance Criteria
+
+## Purpose
+ProductFoundry is **not a PRD generator**. It shows how a product leader moves from an ambiguous problem to an evidence-based decision, traceable requirements, and a validated prototype, using AI-assisted drafting while keeping human judgment visible and recorded.
+
+**Non-negotiable principles**
+1. **Decisions before deliverables.** Requirements cannot be generated until a problem is defined and an option is chosen with a rationale.
+2. **Human judgment stays visible.** Every AI contribution can be accepted, modified, or rejected, with the reason recorded. AI and human actions are always visually distinct.
+3. **Traceability throughout.** Every accepted requirement links to a problem, a decision, evidence, and at least one acceptance criterion.
+
+**Honesty rule:** All AI output is *simulated*: deterministic scenario content, labeled "Simulated AI draft" everywhere. No model is called. No account, API key, or paid service is needed.
+
+## Scenario
+*Fernwood*, a fictional trail-trip planning app. Initial ambiguous brief: **"Fewer new users complete a first trip plan. Leadership wants a fix this quarter."** All data is synthetic.
+
+## Visitor journey
+| Step | Visitor does | AI (simulated) contributes | Gate to continue |
+|---|---|---|---|
+| 1. Frame | Classifies 14 statements as Evidence, Assumption, or Hypothesis | Suggests a classification for each (one is deliberately wrong) | All statements classified by the visitor |
+| 2. Define | Chooses or edits a problem definition, cites supporting evidence, records rationale | Proposes 3 problem framings with their supporting statements | At least 2 cited statements the *visitor* classed as evidence; rationale present |
+| 3. Decide | Chooses one of 3 options; sets a disposition for each assumption the choice relies on; records rationale | Drafts 3 options with tradeoffs, a fit rating for the chosen problem, and a recommendation | Option chosen; rationale present (20+ characters when overriding the AI recommendation); every relied-on assumption has a disposition |
+| 4. Specify | Accepts, modifies, or rejects each drafted requirement, with a reason for modify/reject | Drafts requirements and acceptance criteria for the chosen option | Every requirement reviewed; at least one accepted |
+| 5. Prototype | Uses an interactive prototype that contains only accepted requirements; marks each acceptance criterion verified | Supplies the prototype behaviors | None (verification is reported, not forced) |
+| 6. Validate | Reviews the dashboard, sets risk dispositions, exports the decision record | None | Export blocked while any check fails |
+
+## Deliberately excluded from the MVP
+Live LLM calls; accounts or saved projects; multiple scenarios; importing real data; collaboration; a general visual prototype builder; integrations (Jira, Confluence); analytics or tracking. The prototype is a scripted simulation of three solution options, not a design tool.
+
+## Technical approach
+Static, client-side TypeScript and Vite app (same stack and standards as QueryForge). `src/core` is a pure, DOM-free state machine: immutable state plus pure reducer-style functions, derived views (step status, requirements with traceability), a validation engine, and Markdown export. `src/data` holds the deterministic scenario. `src/ui` is thin vanilla TS with a `textContent`-only DOM helper. A `Drafter` interface isolates the simulated AI so a real model could replace it later without touching validation. See `docs/ARCHITECTURE.md`.
+
+---
+
+Test column: `U` unit, `I` integration, `M` manual browser check.
+
+## A. Scenario and content
+| ID | Criterion | Test |
+|---|---|---|
+| AC-01 | One fictional scenario with an ambiguous brief; no real company, person, or employer content | M |
+| AC-02 | At least 14 statements, each with kind (evidence/assumption/hypothesis), source type (observation/opinion/estimate/none), and source text | U |
+| AC-03 | The statement set contains at least 5 evidence, 3 assumption, and 3 hypothesis items, and every evidence item has an observation source | U |
+| AC-04 | Three problem framings, each citing at least 2 evidence statements and listing the statements it relies on | U |
+| AC-05 | Three solution options, each with benefits, costs, effort, reach, 2 risks (each with a suggested mitigation), and a fit rating (strong/partial/weak) for every framing | U |
+| AC-06 | Every option has at least 3 requirements; each has at least 1 acceptance criterion in Given/When/Then form and a prototype feature | U |
+| AC-07 | All scenario ids referenced anywhere exist; ids are unique | U |
+
+## B. Step 1: Frame
+| ID | Criterion | Test |
+|---|---|---|
+| AC-08 | Visitor can classify each statement; the AI's suggestion is shown separately and labeled simulated | U/M |
+| AC-09 | At least one AI suggestion differs from the statement's scenario kind, and the UI shows when the visitor's choice differs from the AI's | U/M |
+| AC-10 | Step cannot be completed until all statements are classified | U |
+
+## C. Step 2: Define the problem
+| ID | Criterion | Test |
+|---|---|---|
+| AC-11 | Visitor can adopt an AI framing, then edit its statement; the record shows "AI draft accepted" or "AI draft modified by human" | U |
+| AC-12 | Only statements the visitor classified as evidence count toward evidence strength; others are shown as "not counted" | U |
+| AC-13 | Step requires at least 2 counted evidence citations and a rationale | U |
+
+## D. Step 3: Decide
+| ID | Criterion | Test |
+|---|---|---|
+| AC-14 | Options display tradeoffs side by side with the fit for the visitor's chosen problem | M |
+| AC-15 | The AI recommendation is deterministic (highest fit, then lower effort) and explained | U |
+| AC-16 | Visitor can follow or override the recommendation; overriding requires a rationale of 20+ characters; the decision record stores which | U |
+| AC-17 | Statements (assumptions/hypotheses) the problem and option rely on are listed, each requiring a disposition (plan to validate / accept as risk) | U |
+| AC-18 | Requirements cannot be viewed before a decision exists | U |
+
+## E. Step 4: Specify
+| ID | Criterion | Test |
+|---|---|---|
+| AC-19 | Requirements shown are those of the chosen option only, each labeled "Simulated AI draft" until reviewed | U/M |
+| AC-20 | Visitor can accept, modify (edit text), or reject each; modify/reject need a reason | U |
+| AC-21 | Each requirement shows its trace: problem → decision → evidence → acceptance criteria | U/M |
+| AC-22 | A requirement's evidence trace flags statements the visitor did not classify as evidence | U |
+
+## F. Step 5: Prototype
+| ID | Criterion | Test |
+|---|---|---|
+| AC-23 | The prototype is interactive (state changes on user action) for each of the three options | M |
+| AC-24 | The prototype contains exactly the features of accepted/modified requirements; rejected ones are absent | U/M |
+| AC-25 | Visitor can mark each acceptance criterion as verified; the count is tracked | U |
+
+## G. Step 6: Validation dashboard
+| ID | Criterion | Test |
+|---|---|---|
+| AC-26 | Coded checks (`PF###`, pass/warn/fail) cover classification, evidence strength, decision rationale, decision-problem fit, requirement review, traceability, AC verification, wording | U |
+| AC-27 | Dashboard lists passed checks, unresolved assumptions, remaining risks, and overall readiness (Not ready / Ready with open items / Ready) | U/M |
+| AC-28 | A "who did what" summary separates AI drafts from human decisions with counts (suggestions overridden, requirements accepted/modified/rejected, decision followed/overridden) | U |
+| AC-29 | Export (Markdown decision record with traceability matrix) is blocked while any check fails; warnings do not block | U |
+| AC-30 | Export is a pure, escaped function of state | U |
+
+## H. Experience and engineering
+| ID | Criterion | Test |
+|---|---|---|
+| AC-31 | Whole journey runs with no account, API key, or network call; a Reset action restores the start | M |
+| AC-32 | Keyboard operable end to end; visible focus; no status by color alone; works at 375px and 1280px | M |
+| AC-33 | All dynamic text rendered through `textContent`; vague-word lint on edited text | U |
+| AC-34 | The core can be driven to completion by a scripted test with no DOM | U |
+| AC-35 | `npm test`, `npm run typecheck`, `npm run build` pass; README, architecture, ADRs, verification log exist; CI and Pages workflows exist | CI/M |
+
+## Sign-off rule
+A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.
