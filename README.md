@@ -13,7 +13,7 @@ Three principles are enforced in code, not just copy:
 ## The journey
 Ambiguous brief → **1 Frame** (classify evidence, assumptions, hypotheses) → **2 Define** (choose and edit a problem, cite evidence) → **3 Decide** (compare options, follow or override the AI recommendation, set assumption dispositions) → **4 Specify** (accept, modify, or reject drafted requirements) → **5 Prototype** (use an interactive simulation of only what you kept, verify acceptance criteria) → **6 Validate** (checks, open assumptions, risks, who-did-what, Markdown export).
 
-Try it, about 3 minutes: **https://jesseliebman.github.io/productfoundry-ai/** (once deployed). Things worth trying: classify "Planning takes too long" as evidence (the AI suggests that too) and see the warning; pick the option the AI did not recommend; reject a requirement and watch it disappear from the prototype.
+Try it, about 3 minutes: **https://jesseliebman.github.io/productfoundry-ai/**. Things worth trying: classify "Planning takes too long" as evidence (the AI suggests that too) and see the warning; pick the option the AI did not recommend; reject a requirement and watch it disappear from the prototype.
 
 ## Run locally (Node 22+)
 ```powershell
