@@ -20,6 +20,7 @@ Try it, about 3 minutes: **https://jesseliebman.github.io/productfoundry-ai/**. 
 npm install
 npm run dev        # http://localhost:5173
 npm test           # 66 tests, including an axe accessibility audit of all six steps
+npm run e2e        # 9 real-browser tests of the production build (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 npm run typecheck
 npm run build      # static site in dist/
 ```

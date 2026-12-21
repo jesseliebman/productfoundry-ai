@@ -35,5 +35,8 @@
 ## ADR-010: No persistence
 - State lives in memory; Reset restores the start. Avoids storage concerns and keeps the demo stateless. Saved projects are on the Later list.
 
+## ADR-011: End-to-end tests drive the installed Chrome against the production build
+- Rejected: downloading Playwright's bundled browsers (large, and Chrome is on developers' machines and CI runners) and testing the dev server (visitors get the built artifact). Real Chrome gives colour contrast and layout, which jsdom cannot. Cost: Chrome only.
+
 ## Later
-LLM-backed `Drafter`; more scenarios; saved projects; shareable decision-record links; automated browser E2E; richer prototype generation.
+LLM-backed `Drafter`; more scenarios; saved projects; shareable decision-record links; Firefox and Safari E2E; richer prototype generation.
