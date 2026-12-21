@@ -19,7 +19,7 @@ Try it, about 3 minutes: **https://jesseliebman.github.io/productfoundry-ai/**. 
 ```powershell
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 49 tests
+npm test           # 66 tests, including an axe accessibility audit of all six steps
 npm run typecheck
 npm run build      # static site in dist/
 ```
