@@ -15,21 +15,30 @@ Then open the address it prints. `npm run e2e:prototype` runs its browser tests.
 
 *Too many people quit before they finish setup. Everybody has a theory. What should we build?*
 
-Shelfmate is a fictional tool that helps small shops sell online. The page follows one sentence from leadership until it is something you could pay for. It starts finished, so there is something to read. Change any decision and everything after it moves.
+Shelfmate is a fictional tool that helps small shops sell online. The page follows one sentence from leadership until it is something you could pay for. You make the decisions: is it a fact or a guess, which problem, which fix, and why. Change one and everything after it moves.
 
 ## The most important product decision
 
-**The AI can draft anything, and it can't decide.** Drafts and decisions are marked differently on every item. Go against the AI and the work stops until you write down why. The reason then travels with the proposal.
+**The AI can draft anything, and it can't decide.** The AI's pick is marked as its pick, and nothing is chosen until a person chooses it. Go against the AI and the work stops until you write down why. The reason then travels with the proposal.
+
+## How somebody gets through it without help
+
+One screen at a time, with one thing to do on it. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too.
+
+The first version was one long page with controls at the top. Its buttons worked, but what they changed was further down, so pressing them looked like nothing happened. Two rules came out of that, and browser tests hold both at phone and laptop size:
+
+1. Whatever a press changes is on the screen when you press it.
+2. Every screen shows what to do next without scrolling.
 
 ## What to check, and where
 
 | Question | What happens |
 |---|---|
 | Does changing the problem change the solution? | Yes. Each of the three problems has a different best option, and a test holds that |
-| Is it coherent to turn the AI down? | Yes. Everything below waits for a written reason, then the requirements, prototype and proposal follow the person's choice |
+| Is it coherent to turn the AI down? | Yes. Everything after it waits for a written reason, then the requirements, prototype and proposal follow the person's choice |
 | Do the requirements update? | Yes. Each option brings its own three, each traced to something that was seen |
 | Does the prototype reflect the decision? | Yes. It shows only the requirements you kept. Drop one and that part of the phone goes away |
-| Can you tell evidence from assumptions? | "Everybody says it" is separated from what somebody watched or counted. What is still unproven is listed beside the decision |
+| Can you tell evidence from assumptions? | "Everybody says it" is separated from what somebody watched or counted. What is still unproven is listed in the proposal |
 | Does the proposal stand alone? | It prints by itself with the problem, the reason, the cost, the risks and the number to move |
 
 ## Functional and simulated
@@ -40,8 +49,8 @@ Shelfmate is a fictional tool that helps small shops sell online. The page follo
 | Every button on the phone changes the phone | Sending, reminding and selling. Nothing leaves the page |
 | Printing the proposal, saving the full record | Shelfmate, its customers and every number |
 
-- "A person" in the untouched example is a fictional product manager. Once a visitor changes something, the page says "you".
-- Nothing is marked as seen working until the visitor ticks it, so the example opens as "Ready to try. Not ready to pitch."
+- The reason is filled in for you when you go with the AI, and you can change it. When you don't, the box is empty and you write it.
+- Nothing is marked as working until the visitor ticks it, and the proposal says how many are left.
 - No target is shown for the number to move, because nobody in the scenario set one.
 
 ## Choices and their cost

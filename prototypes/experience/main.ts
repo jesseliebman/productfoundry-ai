@@ -1,190 +1,129 @@
 import "./style.css";
 import { exportMarkdown } from "../../src/core/export";
-import { activeCriteria, activeRequirements, aiRecommendation, followedAi, MIN_OVERRIDE_RATIONALE, optionOf, reliedOn, requirements, review, setDecisionRationale, setDisposition, setVerified } from "../../src/core/flow";
-import type { Level, State } from "../../src/core/types";
-import { scenario } from "./scenario";
+import { activeCriteria, activeRequirements, aiRecommendation, followedAi, MIN_OVERRIDE_RATIONALE, optionOf, reliedOn, requirements, review, setDecisionRationale, setVerified } from "../../src/core/flow";
+import type { State } from "../../src/core/types";
 import { el } from "../../src/ui/dom";
+import { createFlow, title, type Kid } from "./flow";
 import { buildPhone } from "./phone";
-import { BASELINE, decided, judge, MEETING_CLAIMS, SHORT, specified, statement, TESTED_CLAIM, verdict, withFraming, withOption } from "./story";
+import { scenario } from "./scenario";
+import { BASELINE, decided, judge, SHORT, specified, statement, TESTED_CLAIM, verdict, withFraming, withOption } from "./story";
 
-type Kid = Node | string | null | undefined | false;
-const STAGES = ["Problem", "Evidence", "Options", "Decision", "Requirements", "Prototype", "Validation"] as const;
-type Stage = (typeof STAGES)[number];
+/** What the visitor has decided so far. Nothing is chosen for them. */
+const done = { judged: false, problem: false, option: false };
 let s: State = withFraming("F1");
-let picked = "O1-R1";
-let edited = false; // has the visitor changed the example's choices?
 
-const live = el("p", { class: "sr", role: "status" });
-const ai = (t = "Simulated AI draft") => el("span", { class: "tag ai" }, t);
-const person = (t: string) => el("span", { class: "tag person" }, t);
-/** An observation is a finding, not something a person said, so it carries no quotation marks. */
+const show = (selector: string) => document.querySelector(selector)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+const ai = (t: string) => el("span", { class: "tag ai" }, t);
 const seen = (id: string) => { const x = statement(id); return el("li", {}, x.text, el("small", {}, x.source)); };
+function change(next: State, message: string) { s = next; flow.redraw(); flow.say(message); }
 
-/* ---------- drawing helpers ---------- */
-const NS = "http://www.w3.org/2000/svg";
-function svg(w: number, h: number, cls: string, paths: [string, string][]): Node {
-  const e = document.createElementNS(NS, "svg");
-  e.setAttribute("viewBox", `0 0 ${w} ${h}`); e.setAttribute("class", cls); e.setAttribute("aria-hidden", "true"); e.setAttribute("preserveAspectRatio", "xMidYMid slice");
-  for (const [d, c] of paths) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", c); e.append(p); }
-  return e;
-}
-/** Setup as a maze: rings with one gap each, and a single thread that finds the way through. */
-function maze(): Node {
-  const cx = 1130, cy = 380, at = (r: number, a: number) => `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
-  const gaps = [2.5, 5.4, 1.1, 4.1, 0.2, 3.3], step = 52;
-  const walls = gaps.map((g, i): [string, string] => { const r = 60 + i * step, w = 34 / r; return [`M${at(r, g + w)}A${r} ${r} 0 1 1 ${at(r, g - w)}`, "wall"]; });
-  let path = `M${at(60 + 6 * step + 60, 3.3)}`;
-  for (let i = gaps.length - 1; i >= 0; i--) {
-    const outer = 60 + i * step + step / 2, inner = outer - step, g = gaps[i]!, next = gaps[i - 1];
-    path += `L${at(outer, g)}L${at(Math.max(inner, 0), g)}`;
-    if (next !== undefined) { const d = next - g; path += `A${inner} ${inner} 0 ${Math.abs(d) > Math.PI ? 1 : 0} ${d > 0 ? 1 : 0} ${at(inner, next)}`; }
-  }
-  return svg(1440, 760, "maze", [...walls, [path, "thread"]]);
-}
-
-/* ---------- stages ---------- */
-const box = Object.fromEntries(STAGES.map((n) => [n, el("div", { class: "body" })])) as Record<Stage, HTMLDivElement>;
-const sections = Object.fromEntries(STAGES.map((n) => [n, el("section", { id: n.toLowerCase(), class: `stage s-${n.toLowerCase()}`, "aria-label": n }, el("div", { class: "in" }, el("div", { class: "trail", "aria-hidden": "true" }, el("i", {})), box[n]))])) as Record<Stage, HTMLElement>;
-const head = (name: Stage, title: string, sub?: string) => [el("p", { class: "where" }, name), el("h2", {}, title), sub ? el("p", { class: "sub" }, sub) : null];
-
-function change(next: State, message: string, skip?: Stage) {
-  s = next; edited = true;
-  draw(skip);
-  live.textContent = message;
-}
-
-const draws: Record<Stage, () => Kid[]> = {
-  Problem: () => [
-    ...head("Problem", "One sentence came down from the top."),
-    el("blockquote", {}, scenario.brief),
-    el("p", { class: "sub" }, "By the end of the week, everybody had a reason. Nobody had checked one."),
-    el("ul", { class: "claims" }, ...MEETING_CLAIMS.map((id) => { const x = statement(id); return el("li", {}, el("q", {}, x.text), el("small", {}, x.source)); })),
-  ],
-  Evidence: () => {
-    const asEvidence = s.classifications[TESTED_CLAIM] === "evidence";
-    const choice = (kind: "evidence" | "assumption", t: string) => el("button", { type: "button", id: `j-${kind}`, class: "pick", "aria-pressed": String(asEvidence === (kind === "evidence")), onclick: () => change(judge(s, kind), kind === "evidence" ? "Counted as evidence. It has no observation behind it." : "Treated as an assumption.") }, t);
-    return [
-      ...head("Evidence", "Everybody says it. Did anybody check?"),
-      el("div", { class: "judge" }, el("div", {}, ai("Simulated AI says: evidence"), el("q", { class: "huge" }, statement(TESTED_CLAIM).text), el("p", {}, `${statement(TESTED_CLAIM).source}. Nobody measured it.`)),
-        el("div", {}, el("h3", { id: "judge-h" }, "Your call. Is it evidence?"), el("div", { class: "picks", role: "group", "aria-labelledby": "judge-h" }, choice("evidence", "Yes, count it"), choice("assumption", "No, it's an assumption")), el("p", { class: "effect" }, asEvidence ? "Counted. The final check will flag it, because no observation backs it up." : "The AI took repetition for proof. A person caught it."))),
-      el("h3", { class: "gap" }, "So what was actually seen? Pick the problem worth solving."),
-      el("div", { class: "three", role: "group", "aria-label": "Problems to choose from" }, ...scenario.framings.map((f) => {
-        const on = s.problem.framingId === f.id;
-        return el("article", { class: `card${on ? " on" : ""}` }, on ? person("Chosen") : ai(), el("h4", {}, SHORT[f.id]!), el("p", {}, f.statement), el("ul", { class: "quotes" }, ...f.supports.map(seen)), el("button", { type: "button", id: `f-${f.id}`, class: "pick", "aria-pressed": String(on), "aria-label": on ? `Chosen: ${SHORT[f.id]}` : `Solve this one: ${SHORT[f.id]}`, onclick: () => { if (on) return; const n = withFraming(f.id, s.classifications[TESTED_CLAIM] === "evidence"); picked = requirements(n)[0]!.id; change(n, `Problem changed to: ${SHORT[f.id]}. Everything after it was rebuilt.`); } }, on ? "Solving this one" : "Solve this one"));
-      })),
-    ];
-  },
-  Options: () => {
-    const f = s.problem.framingId!, rec = aiRecommendation(f)!;
-    const dots = (n: number, label: string) => el("span", { class: "meter" }, el("span", { class: "dots", "aria-hidden": "true" }, ...[1, 2, 3].map((i) => el("i", { class: i <= n ? "f" : "" }))), label);
-    const lv = (l: Level) => ({ low: 1, medium: 2, high: 3 })[l];
-    return [
-      ...head("Options", "Three ways to go. One fits this problem best.", `Judged against "${SHORT[f]!.toLowerCase()}". Change the problem and the ranking changes with it.`),
-      el("div", { class: "three", role: "group", "aria-label": "Options to choose from" }, ...scenario.options.map((o) => {
-        const on = s.decision.optionId === o.id, fit = o.fit[f]!;
-        return el("article", { class: `card${on ? " on" : ""}` }, o.id === rec.optionId ? ai("Simulated AI's pick") : ai(), el("h4", {}, o.name), el("p", {}, o.summary),
-          el("dl", {}, el("dt", {}, "Fit"), el("dd", {}, dots({ strong: 3, partial: 2, weak: 1 }[fit], fit)), el("dt", {}, "Reach"), el("dd", {}, dots(lv(o.reach), o.reach)), el("dt", {}, "Effort"), el("dd", {}, dots(lv(o.effort), o.effort))),
-          el("p", { class: "cost" }, el("b", {}, "The catch: "), `${o.costs[0]}.`),
-          el("button", { type: "button", id: `o-${o.id}`, class: "pick", "aria-pressed": String(on), "aria-label": `${on ? "Chosen" : "Choose"}: ${o.name}`, onclick: () => { if (on) return; const n = withOption(s, o.id); picked = requirements(n)[0]!.id; change(n, followedAi(n) ? `${o.name} chosen.` : `${o.name} chosen against the suggestion. The decision now needs a reason from you.`); } }, on ? "Chosen" : "Choose this"));
-      })),
-    ];
-  },
-  Decision: () => {
-    const o = optionOf(s)!, over = followedAi(s) === false;
-    const note = el("p", { class: "effect", id: "why-note" });
-    const setNote = () => { const left = MIN_OVERRIDE_RATIONALE - s.decision.rationale.trim().length; note.textContent = decided(s) ? (over ? "Recorded. You went against the suggestion and said why." : "This goes in the proposal, in your words.") : over ? `You went against the suggestion. Say why, in at least ${MIN_OVERRIDE_RATIONALE} characters${left > 0 && left < MIN_OVERRIDE_RATIONALE ? ` (${left} to go)` : ""}. Everything below waits for it.` : "A decision needs a reason. Everything below waits for it."; };
-    const why = el("textarea", { id: "why", rows: 4, value: s.decision.rationale, "aria-describedby": "why-note", oninput: () => { const was = decided(s); s = setDecisionRationale(s, why.value); edited = true; setNote(); draw("Decision"); if (was !== decided(s)) live.textContent = decided(s) ? "Reason recorded. The requirements are open." : "The requirements are waiting for a reason."; } });
-    setNote();
-    return [
-      ...head("Decision", `Build the ${o.name.toLowerCase()}.`),
-      el("div", { class: "split" }, el("div", {}, person(edited ? "Your decision" : "A person decided"), el("label", { for: "why" }, "Because"), why, note),
-        el("div", {}, el("h3", {}, "What nobody has proven yet"), el("ul", { class: "bets" }, ...reliedOn(s).map((id) => {
-          const set = (d: "validate" | "accept-risk", t: string) => el("button", { type: "button", id: `d-${id}-${d}`, "aria-pressed": String(s.dispositions[id] === d), onclick: () => change(setDisposition(s, id, d), d === "validate" ? "Will be tested." : "Accepted as a risk.") }, t);
-          return el("li", {}, el("p", { id: `b-${id}` }, statement(id).text), el("div", { class: "seg", role: "group", "aria-labelledby": `b-${id}` }, set("validate", "Test it first"), set("accept-risk", "Accept the risk")));
-        })))),
-    ];
-  },
-  Requirements: () => {
-    const rs = requirements(s), cur = rs.find((r) => r.id === picked) ?? rs[0]!;
-    const dropped = cur.review?.status === "rejected";
-    return [
-      ...head("Requirements", "Why are we building this? Pull the thread.", "Pick one and follow it back to a real seller who got stuck. If you can't get back to one, don't build it."),
-      el("div", { class: "split thread" }, el("div", { class: "reqs", role: "group", "aria-label": "Requirements" }, ...rs.map((r) => el("button", { type: "button", id: `r-${r.id}`, class: `req${r.review?.status === "rejected" ? " gone" : ""}`, "aria-pressed": String(r.id === cur.id), onclick: () => { picked = r.id; draw(); live.textContent = `Showing why ${r.title} exists.`; } }, el("b", {}, r.title), el("span", {}, r.review?.status === "rejected" ? "Dropped" : r.text)))),
-        el("div", {}, el("ol", { class: "chain" },
-          el("li", {}, el("h3", {}, "We saw this"), el("ul", { class: "quotes" }, ...cur.evidence.map((e) => seen(e.id)))),
-          el("li", {}, el("h3", {}, "So the problem is"), el("p", {}, s.problem.statement)),
-          el("li", {}, el("h3", {}, "So we decided"), el("p", {}, `Build the ${optionOf(s)!.name.toLowerCase()}. `, s.decision.rationale)),
-          el("li", { class: dropped ? "gone" : "" }, el("h3", {}, "So it must"), el("p", {}, cur.text)),
-          el("li", { class: dropped ? "gone" : "" }, el("h3", {}, "We'll know it works when"), ...cur.criteria.map((c) => el("p", {}, `Given ${c.given}, when ${c.when}, then ${c.then}.`)))),
-          el("div", { class: "keep" }, dropped ? person("A person dropped this") : person(edited ? "Kept" : "A person kept this"), ai("Wording: simulated AI"), el("button", { type: "button", id: "keep", class: "pick", onclick: () => change(review(s, cur.id, dropped ? { status: "accepted" } : { status: "rejected", reason: "Left out of the first release" }), dropped ? `${cur.title} is back in.` : `${cur.title} dropped. It is gone from the prototype too.`) }, dropped ? "Put it back" : "Drop it")))),
-    ];
-  },
-  Prototype: () => {
-    const crit = activeCriteria(s);
-    return [
-      ...head("Prototype", "Try it before you pay for it.", "Only the requirements you kept are in here. Try each one, then tick what you saw work."),
-      el("div", { class: "split" }, phone(), el("div", {}, el("h3", {}, `Seen working: ${crit.filter((c) => s.verified[c.id]).length} of ${crit.length}`), el("ul", { class: "ticks" }, ...crit.map((c) => el("li", {}, el("input", { type: "checkbox", id: `v-${c.id}`, checked: !!s.verified[c.id], onchange: (e) => change(setVerified(s, c.id, (e.target as HTMLInputElement).checked), "Saved.") }), el("label", { for: `v-${c.id}` }, `When ${c.when}, ${c.then}.`)))))),
-    ];
-  },
-  Validation: () => {
-    const v = verdict(s), o = optionOf(s)!, base = statement(BASELINE[s.problem.framingId!]!), kept = activeRequirements(s), md = exportMarkdown(s);
-    const toTest = reliedOn(s).filter((id) => s.dispositions[id] === "validate").length;
-    const plain: Record<string, string> = {
-      PF002: "A claim nobody measured is being counted as evidence.",
-      PF006: "This option is a weak fit for the problem. Expect it not to fix it.",
-      PF007: `${toTest} unproven claim${toTest === 1 ? "" : "s"} still to test.`,
-      PF011: `${activeCriteria(s).filter((c) => !s.verified[c.id]).length} of ${activeCriteria(s).length} checks not yet seen working in the prototype.`,
-    };
-    return [
-      ...head("Validation", v.title),
-      v.open.length ? el("ul", { class: "still" }, ...v.open.map((c) => el("li", {}, plain[c.code] ?? c.message))) : el("p", { class: "sub" }, "Every check passes."),
-      el("article", { class: "proposal", id: "proposal", tabindex: "-1", "aria-label": "The proposal" },
-        el("header", {}, el("p", {}, `Proposal: ${scenario.product}`), el("h3", {}, `Build the ${o.name.toLowerCase()}.`), el("p", { class: "lede" }, o.summary)),
-        el("div", { class: "cols" },
-          el("section", {}, el("h4", {}, "The problem"), el("p", {}, s.problem.statement), el("ul", { class: "quotes" }, ...s.problem.cited.map(seen))),
-          el("section", {}, el("h4", {}, "Why this"), el("p", {}, s.decision.rationale), el("p", {}, el("b", {}, "The cost: "), `${o.effort} effort. ${o.costs.join(". ")}.`), el("h4", {}, "In the first release"), el("ul", { class: "plain" }, ...kept.map((r) => el("li", {}, r.title)))),
-          el("section", {}, el("h4", {}, "The number to move"), el("p", {}, base.text), el("p", {}, "No target yet. Someone has to own that number before this is funded."), el("h4", {}, "What could go wrong"), el("ul", { class: "plain" }, ...o.risks.map((r) => el("li", {}, `${r.text} ${r.mitigation}`))))),
-        el("footer", {}, person(edited ? "Problem, option and reason: you" : "Problem, option and reason: a person"), ai("Options and wording: simulated AI"))),
-      el("div", { class: "acts" }, md ? el("button", { type: "button", id: "save", class: "btn", onclick: () => { const a = el("a", { href: URL.createObjectURL(new Blob([md], { type: "text/markdown" })), download: "shelfmate-decision-record.md" }); a.click(); URL.revokeObjectURL(a.href); live.textContent = "Decision record saved."; } }, "Save the full record") : null, el("button", { type: "button", id: "print", class: "btn ghost", onclick: () => window.print() }, "Print the proposal"), edited ? el("button", { type: "button", id: "again", class: "btn ghost", onclick: () => { s = withFraming("F1"); picked = "O1-R1"; edited = false; draw(); document.getElementById("problem")!.scrollIntoView(); live.textContent = "Back to the worked example."; } }, "Start over") : null),
-    ];
-  },
+/* ---------- 1. the ask ---------- */
+const drawAsk = (): Kid[] => {
+  const counted = s.classifications[TESTED_CLAIM] === "evidence", claim = statement(TESTED_CLAIM);
+  const choice = (kind: "evidence" | "assumption", t: string) => el("button", { type: "button", id: `j-${kind}`, class: "choice", "aria-pressed": String(done.judged && counted === (kind === "evidence")), onclick: () => { done.judged = true; change(judge(s, kind), kind === "evidence" ? "Counted as a fact." : "Marked as a guess."); show(".told"); } }, t);
+  return [
+    ...title("Your boss wants this fixed by the end of the quarter."),
+    el("p", { class: "sub" }, `You work at ${scenario.product}, a made-up tool that helps small shops sell online. Too many people start the free trial and quit before they finish setting up.`),
+    el("div", { class: "claim" }, el("p", {}, "Everybody in the meeting already knows why:"), el("q", {}, claim.text), el("p", {}, "It's come up in three meetings, and the AI marked it as a fact. Nobody has measured it."),
+      el("div", { class: "choices", role: "group", "aria-label": "Is it a fact or a guess?" }, choice("assumption", "That's a guess"), choice("evidence", "Good enough, call it a fact")),
+      done.judged && el("p", { class: "told" }, counted ? "Okay, it's in as a fact. Keep an eye on it, because it'll come back up when you go to pitch this." : "Right. The AI heard it three times and took that for proof, and it needed a person to catch it.")),
+  ];
 };
 
-/** The phone keeps what you did in it until the kept requirements change. */
+/* ---------- 2. the problem ---------- */
+const drawProblem = (): Kid[] => [
+  ...title("So why are people really quitting?", "This is what somebody actually watched or counted. It points to three different problems, and you only have time to fix one. Which one?"),
+  el("div", { class: "cards", role: "group", "aria-label": "Problems to choose from" }, ...scenario.framings.map((f) => {
+    const on = done.problem && s.problem.framingId === f.id;
+    return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, SHORT[f.id]!), el("ul", { class: "quotes" }, ...f.supports.map(seen)),
+      el("button", { type: "button", id: `f-${f.id}`, class: "choice", "aria-pressed": String(on), "aria-label": `${on ? "You picked" : "Fix this one"}: ${SHORT[f.id]}`, onclick: () => { if (on) return; done.problem = true; done.option = false; change(withFraming(f.id, s.classifications[TESTED_CLAIM] === "evidence"), `You picked: ${SHORT[f.id]}.`); } }, on ? "You picked this" : "Fix this one"));
+  })),
+];
+
+/* ---------- 3. the fix ---------- */
+const drawFix = (): Kid[] => {
+  const f = s.problem.framingId!, rec = aiRecommendation(f)!;
+  const word = { strong: "Goes right at it", partial: "Helps a little", weak: "Mostly misses it" };
+  return [
+    ...title("What would you build?", `You're fixing this: "${SHORT[f]!.toLowerCase()}". The AI drew up three ways to do it, and you can pick any of them, including the ones it didn't recommend.`),
+    el("div", { class: "cards", role: "group", "aria-label": "Fixes to choose from" }, ...scenario.options.map((o) => {
+      const on = done.option && s.decision.optionId === o.id;
+      return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, o.name), o.id === rec.optionId ? ai("The AI would pick this") : null, el("p", {}, o.summary),
+        el("dl", {}, el("dt", {}, "Your problem"), el("dd", {}, word[o.fit[f]!]), el("dt", {}, "The work"), el("dd", {}, { low: "Small", medium: "Medium", high: "Big" }[o.effort]), el("dt", {}, "The catch"), el("dd", {}, `${o.costs[0]}.`)),
+        el("button", { type: "button", id: `o-${o.id}`, class: "choice", "aria-pressed": String(on), "aria-label": `${on ? "You picked" : "Build this"}: ${o.name}`, onclick: () => { if (on) return; done.option = true; change(withOption(s, o.id), `You picked: ${o.name}.`); } }, on ? "You picked this" : "Build this"));
+    })),
+  ];
+};
+
+/* ---------- 4. the reason ---------- */
+const drawWhy = (): Kid[] => {
+  const o = optionOf(s)!, over = followedAi(s) === false;
+  const why = el("textarea", { id: "why", rows: 4, value: s.decision.rationale, oninput: () => { s = setDecisionRationale(s, why.value); flow.refresh(); } });
+  return [
+    ...title(over ? "You went against the AI. Why?" : "Somebody's going to ask you why."),
+    el("p", { class: "sub" }, over ? "That's allowed, and you may well be right. But the work stops here until you write down a reason, so whoever reads this later knows it was on purpose." : "Here's a reason to start from. Change it if you'd say it differently, because it goes in the proposal under your name."),
+    el("div", { class: "why" }, el("label", { for: "why" }, `We're building the ${o.name.toLowerCase()} because...`), why),
+  ];
+};
+
+/* ---------- 5. try it ---------- */
 let phoneKey = "", phoneEl: HTMLElement;
+/** The phone keeps what you did in it until the list of things it can do changes. */
 function phone(): HTMLElement {
   const keys = activeRequirements(s).map((r) => r.feature), k = keys.join();
   if (k !== phoneKey || !phoneEl) { phoneKey = k; phoneEl = buildPhone(keys); }
   return phoneEl;
 }
+const worked = (r: ReturnType<typeof requirements>[number]) => r.criteria.every((c) => s.verified[c.id]);
+const drawTry = (): Kid[] => [
+  ...title("Try it before anybody pays for it.", "Press the buttons on the phone. Tick off what works, and leave out anything you don't think it needs."),
+  el("div", { class: "trying" }, phone(), el("ul", { class: "reqs" }, ...requirements(s).map((r) => {
+    const out = r.review?.status === "rejected";
+    return el("li", { class: out ? "out" : "" }, el("h2", {}, r.title), el("p", {}, out ? "Left out, so it's gone from the phone and from the proposal." : r.text),
+      el("div", { class: "row" }, !out && el("label", { class: "tick" }, el("input", { type: "checkbox", id: `v-${r.id}`, checked: worked(r), onchange: (e) => { const on = (e.target as HTMLInputElement).checked; change(r.criteria.reduce((a, c) => setVerified(a, c.id, on), s), on ? `${r.title} works.` : "Unticked."); } }), "It works"),
+        el("button", { type: "button", id: `k-${r.id}`, class: "small", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => change(review(s, r.id, out ? { status: "accepted" } : { status: "rejected", reason: "Left out of the first release" }), out ? `${r.title} is back.` : `${r.title} is left out.`) }, out ? "Put it back" : "Leave it out")),
+      !out && el("details", {}, el("summary", {}, "Why is this here?"), el("ul", { class: "quotes" }, ...r.evidence.map((e) => seen(e.id)))));
+  }))),
+];
 
-const waits = (name: Stage) => [...head(name, "Waiting on a person."), el("p", { class: "sub" }, !decided(s) ? "The decision has no reason yet. Nothing gets specified until it does." : "Every requirement was dropped. Keep at least one to go on.")];
-function draw(skip?: Stage) {
-  const focus = document.activeElement?.id;
-  STAGES.forEach((n, i) => {
-    const locked = (i > 3 && !decided(s)) || (i > 4 && !specified(s));
-    sections[n].classList.toggle("locked", locked);
-    if (n === skip) return;
-    box[n].replaceChildren(...((locked ? waits(n) : draws[n]()).filter(Boolean) as (Node | string)[]));
-  });
-  if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
-}
+/* ---------- 6. the proposal ---------- */
+const drawProposal = (): Kid[] => {
+  const v = verdict(s), o = optionOf(s)!, base = statement(BASELINE[s.problem.framingId!]!), kept = activeRequirements(s), md = exportMarkdown(s);
+  const untried = kept.filter((r) => !worked(r)).length, unproven = reliedOn(s).length;
+  const plain: Record<string, string> = {
+    PF002: "You called \"setup takes too long\" a fact, and nobody ever measured it.",
+    PF006: "This fix mostly misses the problem you picked.",
+    PF007: `${unproven === 1 ? "One thing" : `${unproven} things`} you're counting on ${unproven === 1 ? "hasn't" : "haven't"} been proven yet.`,
+    PF011: `You haven't ticked off ${untried} of the ${kept.length} things it has to do.`,
+  };
+  return [
+    ...title("Here's what you'd bring to your boss.", v.open.length ? "It's all yours: your problem, your fix and your reason. Before you pitch it, somebody will ask about this:" : "It's all yours: your problem, your fix and your reason."),
+    v.open.length > 0 && el("ul", { class: "still" }, ...v.open.map((c) => el("li", {}, plain[c.code] ?? c.message))),
+    el("article", { class: "proposal", id: "proposal", "aria-label": "The proposal" },
+      el("header", {}, el("p", {}, `Proposal for ${scenario.product}`), el("h2", {}, `Build the ${o.name.toLowerCase()}.`), el("p", {}, o.summary)),
+      el("div", { class: "cols" },
+        el("section", {}, el("h3", {}, "The problem"), el("p", {}, s.problem.statement), el("ul", { class: "quotes" }, ...s.problem.cited.map(seen))),
+        el("section", {}, el("h3", {}, "Why this"), el("p", {}, s.decision.rationale), el("h3", {}, "What it does first"), el("ul", { class: "plain" }, ...kept.map((r) => el("li", {}, r.title))), el("h3", {}, "What it costs"), el("p", {}, `${{ low: "Small", medium: "Medium", high: "Big" }[o.effort]} build. ${o.costs.join(". ")}.`)),
+        el("section", {}, el("h3", {}, "The number to move"), el("p", {}, `${base.text} Nobody has set a target yet, and somebody should before this gets paid for.`), el("h3", {}, "What still has to be proven"), el("ul", { class: "plain" }, ...reliedOn(s).map((id) => el("li", {}, statement(id).text))), el("h3", {}, "What could go wrong"), el("ul", { class: "plain" }, ...o.risks.map((r) => el("li", {}, `${r.text} ${r.mitigation}`)))))),
+    el("div", { class: "row acts" }, el("button", { type: "button", id: "print", class: "small", onclick: () => window.print() }, "Print it"),
+      md && el("button", { type: "button", id: "save", class: "small", onclick: () => { const a = el("a", { href: URL.createObjectURL(new Blob([md], { type: "text/markdown" })), download: "shelfmate-decision-record.md" }); a.click(); URL.revokeObjectURL(a.href); saved.textContent = "Saved to your downloads."; } }, "Save the full record"), saved),
+    el("p", { class: "so" }, el("b", {}, "So what? "), "Most of these get built because somebody important said the same thing three times. Here you can see what was a guess, who decided, and why, before any money gets spent."),
+  ];
+};
+const saved = el("p", { role: "status" });
 
-/* ---------- page ---------- */
-const links = (cls: string) => el("ol", { class: cls }, ...STAGES.map((n) => el("li", {}, el("a", { href: `#${n.toLowerCase()}` }, n))));
-document.getElementById("app")!.append(
-  el("p", { class: "proto" }, el("b", {}, "Concept prototype. "), "Shelfmate is a fictional tool that helps small shops sell online. Its data is invented, and the AI drafts were written in advance."),
-  el("nav", { class: "bar", "aria-label": "The seven steps" }, links("steps")),
-  el("header", { class: "hero" }, maze(), el("div", { class: "in" }, el("h1", {}, "Everyone agrees there's a problem. Nobody agrees which one."), el("p", { class: "sub" }, "Shelfmate helps small shops sell online. Too many people try it and quit before they finish setting up. What would you build? Pick an answer and watch everything after it change."), el("div", { class: "acts" }, el("a", { class: "btn hot", href: "#problem" }, "Start with the ask"), el("a", { class: "btn line", href: "#proposal" }, "Skip to the proposal")),
-    el("p", { class: "key" }, ai("Simulated AI draft"), person("A person decided")))),
-  el("main", { id: "main", tabindex: "-1" }, ...STAGES.map((n) => sections[n])),
-  el("footer", { class: "foot" }, el("div", { class: "in" }, el("p", {}, "A design prototype for ProductFoundry AI, by Jesse Liebman. The live app walks through the same rules one step at a time."), el("a", { href: "https://github.com/jesseliebman/productfoundry-ai" }, "Code on GitHub"))),
-  live);
-document.querySelector<HTMLAnchorElement>("a.skip")!.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("main")!.focus(); });
-draw();
-
-if ("IntersectionObserver" in window) {
-  const navs = [...document.querySelectorAll<HTMLAnchorElement>(".steps a")];
-  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) navs.forEach((a) => (a.hash === `#${e.target.id}` ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"))); }, { rootMargin: "-40% 0px -55% 0px" });
-  for (const n of STAGES) io.observe(sections[n]);
-}
+/* ---------- the path ---------- */
+const flow = createFlow(document.getElementById("app")!, {
+  product: "ProductFoundry",
+  note: `${scenario.product} and its numbers are made up. The AI's drafts were written ahead of time.`,
+  allowed: () => (!done.judged ? 0 : !done.problem ? 1 : !done.option ? 2 : !decided(s) ? 3 : !specified(s) ? 4 : 5),
+  steps: [
+    { id: "ask", label: "The ask", draw: drawAsk, next: () => (done.judged ? { label: "See what was checked" } : "Fact or guess? You decide.") },
+    { id: "problem", label: "The problem", draw: drawProblem, next: () => (done.problem ? { label: "See three ways to fix it" } : "Pick one to fix.") },
+    { id: "fix", label: "The fix", draw: drawFix, next: () => (done.option ? { label: "Say why" } : "Pick one to build.") },
+    { id: "why", label: "The reason", draw: drawWhy, next: () => { const left = MIN_OVERRIDE_RATIONALE - s.decision.rationale.trim().length; return decided(s) ? { label: "Try it out" } : followedAi(s) === false && left > 0 ? `Write your reason (${left} more letters).` : "Write your reason."; } },
+    { id: "try", label: "Try it", draw: drawTry, next: () => (specified(s) ? { label: "See the proposal" } : "Keep at least one.") },
+    { id: "proposal", label: "The proposal", draw: drawProposal, next: () => ({ label: "Start over", go: () => { Object.assign(done, { judged: false, problem: false, option: false }); s = withFraming("F1"); saved.textContent = ""; phoneKey = ""; flow.restart(); } }) },
+  ],
+});
+flow.start();
