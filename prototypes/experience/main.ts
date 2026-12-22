@@ -4,6 +4,7 @@ import { activeCriteria, activeRequirements, aiRecommendation, followedAi, MIN_O
 import type { State } from "../../src/core/types";
 import { el } from "../../src/ui/dom";
 import { createFlow, title, type Kid } from "./flow";
+import { createIntro } from "./intro";
 import { buildPhone } from "./phone";
 import { scenario } from "./scenario";
 import { BASELINE, decided, judge, SHORT, specified, statement, TESTED_CLAIM, verdict, withFraming, withOption } from "./story";
@@ -112,10 +113,26 @@ const drawProposal = (): Kid[] => {
 };
 const saved = el("p", { role: "status" });
 
+const startOver = () => { Object.assign(done, { judged: false, problem: false, option: false }); s = withFraming("F1"); saved.textContent = ""; phoneKey = ""; };
+const intro = createIntro({
+  product: "ProductFoundry",
+  question: "Why do people quit before they get started?",
+  about: "Your boss wants it fixed, and everybody in the meeting thinks they know why. This app makes you check the reason before you pay for a fix.",
+  doing: ["Decide what's a fact and what's a guess.", "Pick the problem, then pick the fix.", "Get a proposal you can defend."],
+  stops: [
+    { at: ".choices", title: "Start here", text: "Read the quote above, then press one of these." },
+    { at: ".bar", title: "Look down here when you're stuck", text: "It tells you what to do. Once you've done it, a yellow button shows up here to move you on." },
+    { at: ".path", title: "This is where you are", text: "There are six steps. You can press any step you've already seen to go back." },
+    { at: ".cards .card", title: "Then compare the cards", text: "Each one is a possible problem and what somebody really saw. You pick one.", before: () => { done.judged = true; flow.peek(1); } },
+  ],
+  reset: () => { startOver(); flow.rewind(); },
+});
+
 /* ---------- the path ---------- */
 const flow = createFlow(document.getElementById("app")!, {
   product: "ProductFoundry",
   note: `${scenario.product} and its numbers are made up. The AI's drafts were written ahead of time.`,
+  extra: intro.replay,
   allowed: () => (!done.judged ? 0 : !done.problem ? 1 : !done.option ? 2 : !decided(s) ? 3 : !specified(s) ? 4 : 5),
   steps: [
     { id: "ask", label: "The ask", draw: drawAsk, next: () => (done.judged ? { label: "See what was checked" } : "Fact or guess? You decide.") },
@@ -123,7 +140,8 @@ const flow = createFlow(document.getElementById("app")!, {
     { id: "fix", label: "The fix", draw: drawFix, next: () => (done.option ? { label: "Say why" } : "Pick one to build.") },
     { id: "why", label: "The reason", draw: drawWhy, next: () => { const left = MIN_OVERRIDE_RATIONALE - s.decision.rationale.trim().length; return decided(s) ? { label: "Try it out" } : followedAi(s) === false && left > 0 ? `Write your reason (${left} more letters).` : "Write your reason."; } },
     { id: "try", label: "Try it", draw: drawTry, next: () => (specified(s) ? { label: "See the proposal" } : "Keep at least one.") },
-    { id: "proposal", label: "The proposal", draw: drawProposal, next: () => ({ label: "Start over", go: () => { Object.assign(done, { judged: false, problem: false, option: false }); s = withFraming("F1"); saved.textContent = ""; phoneKey = ""; flow.restart(); } }) },
+    { id: "proposal", label: "The proposal", draw: drawProposal, next: () => ({ label: "Start over", go: () => { startOver(); flow.restart(); } }) },
   ],
 });
 flow.start();
+intro.start();

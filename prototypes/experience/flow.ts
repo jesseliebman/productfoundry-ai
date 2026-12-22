@@ -15,7 +15,7 @@ export interface Step {
   /** Return true to handle Back inside the step. */
   back?: () => boolean;
 }
-export interface FlowOptions { product: string; note: string; steps: Step[]; allowed: () => number }
+export interface FlowOptions { product: string; note: string; steps: Step[]; allowed: () => number; /** Sits in the header, for the way back into the walkthrough. */ extra?: Node }
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
@@ -61,7 +61,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(fromAddress()));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("p", { class: "made-up" }, o.note), el("a", { href: "https://jesseliebman.github.io/jesse-liebman-portfolio/" }, "By Jesse Liebman")),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("p", { class: "made-up" }, o.note), o.extra, el("a", { href: "https://jesseliebman.github.io/jesse-liebman-portfolio/" }, "By Jesse Liebman")),
     el("nav", { class: "path", "aria-label": "Steps" }, progress),
     screen,
     el("div", { class: "bar", role: "group", "aria-label": "Move between steps" }, back, el("div", { class: "where" }, count, hint), next),
@@ -69,8 +69,11 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
   return {
     go, redraw, refresh,
+    /** Shows a step for the walkthrough without adding to the browser's history. */
+    peek: (i: number) => show(i, false),
     start: () => show(fromAddress(), false),
     restart: () => { seen = 0; go(0); },
+    rewind: () => { seen = 0; show(0, false); },
     say: (t: string) => { live.textContent = t; },
   };
 }

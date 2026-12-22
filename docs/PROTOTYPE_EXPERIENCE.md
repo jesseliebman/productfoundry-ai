@@ -23,6 +23,8 @@ Shelfmate is a fictional tool that helps small shops sell online. The page follo
 
 ## How somebody gets through it without help
 
+It opens with a short card that says what the app answers, then offers a walkthrough of the real controls. Skip is there at every step, and "Show me around" brings it back. A first-time reader asked for it: they couldn't tell where the controls were or what to look at.
+
 One screen at a time, with one thing to do on it. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too.
 
 The first version was one long page with controls at the top. Its buttons worked, but what they changed was further down, so pressing them looked like nothing happened. Two rules came out of that, and browser tests hold both at phone and laptop size:

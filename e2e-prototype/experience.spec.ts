@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => { await page.goto("./"); });
+test.beforeEach(async ({ page }) => { await page.goto("./"); await page.locator("#intro-skip").click(); });
 const next = (page: Page) => page.locator("#next");
 const proposal = "#proposal";
 /** One choice, then the one button, on every screen. */
