@@ -37,6 +37,10 @@ tests/core.test.ts     tests named by acceptance criterion
 docs/                  ACCEPTANCE_CRITERIA, ARCHITECTURE, DECISIONS, VERIFICATION
 ```
 
+## Experience prototype
+
+A proposed one-page telling of the whole journey, kept out of the live build: `npm run prototype`. See [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
+
 ## Documentation
 [Acceptance criteria and journey](docs/ACCEPTANCE_CRITERIA.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Verification log](docs/VERIFICATION.md)
 

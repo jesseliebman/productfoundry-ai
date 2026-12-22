@@ -38,5 +38,8 @@
 ## ADR-011: End-to-end tests drive the installed Chrome against the production build
 - Rejected: downloading Playwright's bundled browsers (large, and Chrome is on developers' machines and CI runners) and testing the dev server (visitors get the built artifact). Real Chrome gives colour contrast and layout, which jsdom cannot. Cost: Chrome only.
 
+## ADR-012: The experience prototype is a separate build
+- Rejected: a second page inside the live build, which would publish it on the next merge. `npm run build` never includes it. It imports the live app's scenario, rules, checks, export and phone prototype, so it cannot drift from them. Cost: a second config. See [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; shareable decision-record links; Firefox and Safari E2E; richer prototype generation.

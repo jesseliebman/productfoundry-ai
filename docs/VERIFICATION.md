@@ -38,3 +38,6 @@ Date: 2026-12-21 · Build: v0.1.0
 - E2E runs in Chrome only, not Firefox or Safari, and at two phone widths rather than on real devices.
 - Accessibility is partly verified: automated axe audits pass in jsdom and in real Chrome (with contrast), and the journey runs by keyboard, but there is no real screen-reader pass.
 - Content is one scripted scenario; the AI is simulated and cannot respond to novel input.
+
+## Experience prototype
+Run on the prototype branch: type check clean; 76 unit tests pass (including the prototype's); 14 prototype browser tests pass, covering every decision, the override gate by keyboard, reflow at 320, 375, 768, 1024 and 1440px for all three problems, axe at phone and desktop widths both complete and blocked, the saved record and the print view; the live app's 9 browser tests still pass; the live build contains none of the prototype. Chromium only. Not checked with a screen reader or with real readers.
