@@ -13,36 +13,46 @@ Then open the address it prints. `npm run e2e:prototype` runs its browser tests.
 
 ## The question it answers
 
-*Could someone who has two minutes, not twenty, see how a vague request becomes a proposal, and trust it?*
+*Too many people quit before they finish setup. Everybody has a theory. What should we build?*
 
-The live app asks a visitor to do all the work before there is anything to see. The prototype starts finished: one worked example, from a one-line ask to a printable proposal. Then any decision can be changed, and everything after it moves.
+Shelfmate is a fictional tool that helps small shops sell online. The page follows one sentence from leadership until it is something you could pay for. It starts finished, so there is something to read. Change any decision and everything after it moves.
 
-## What it demonstrates
+## The most important product decision
 
-| Asked for | Where to look |
+**The AI can draft anything, and it can't decide.** Drafts and decisions are marked differently on every item. Go against the AI and the work stops until you write down why. The reason then travels with the proposal.
+
+## What to check, and where
+
+| Question | What happens |
 |---|---|
-| Ambiguous problem to validation, end to end | Seven stops on one trail line. The line turns dotted where the work is blocked. |
-| Requirements trace to decisions and user problems | "Pull any thread": each requirement shows what was seen, the problem, the decision, and the check that proves it. |
-| Simulated AI kept apart from human decisions | Dashed tag for a simulated draft, solid orange for a person's decision, on every item and again on the proposal. |
-| A person overrules the AI | It suggests a much-repeated opinion is evidence. The example product manager disagrees. Agree with it instead and the final check says so. |
-| Decisions need reasons | Choose against the suggestion and everything below waits until a reason is written. |
-| A standalone, persuasive proposal | The last stop. It prints on its own, and the full record saves as Markdown. |
+| Does changing the problem change the solution? | Yes. Each of the three problems has a different best option, and a test holds that |
+| Is it coherent to turn the AI down? | Yes. Everything below waits for a written reason, then the requirements, prototype and proposal follow the person's choice |
+| Do the requirements update? | Yes. Each option brings its own three, each traced to something that was seen |
+| Does the prototype reflect the decision? | Yes. It shows only the requirements you kept. Drop one and that part of the phone goes away |
+| Can you tell evidence from assumptions? | "Everybody says it" is separated from what somebody watched or counted. What is still unproven is listed beside the decision |
+| Does the proposal stand alone? | It prints by itself with the problem, the reason, the cost, the risks and the number to move |
 
-## What is real and what is not
+## Functional and simulated
 
-- Fernwood, its users and its data are invented.
-- The AI is simulated: drafts were written in advance and the recommendation is a fixed rule.
-- The gates, checks, traceability and saved record are the live app's own code, not copies.
+| Works | Simulated |
+|---|---|
+| The gates, checks, traceability and saved record: the live app's own code | The AI. Its drafts were written in advance and its pick is a fixed rule |
+| Every button on the phone changes the phone | Sending, reminding and selling. Nothing leaves the page |
+| Printing the proposal, saving the full record | Shelfmate, its customers and every number |
+
 - "A person" in the untouched example is a fictional product manager. Once a visitor changes something, the page says "you".
 - Nothing is marked as seen working until the visitor ticks it, so the example opens as "Ready to try. Not ready to pitch."
 - No target is shown for the number to move, because nobody in the scenario set one.
 
-## Left out on purpose
+## Choices and their cost
 
-Classifying all 14 statements, editing requirement wording, and choosing risk mitigations stay in the live app. The prototype uses the scenario's answers and adopts each mitigation.
+- **Its own scenario, the live app's rules.** `prototypes/experience/scenario.ts` replaces the live scenario in the prototype's build and tests only. The live app still uses Fernwood. Cost: two scenarios until one is chosen.
+- **Seller setup instead of trail planning.** The lane is one the author has worked in. The company, figures and findings are invented.
+- **One family look.** Archivo, ink, off-white and yellow are shared with the portfolio and the other apps. Green is ProductFoundry's own.
+- **Left out on purpose:** classifying all 14 statements, editing requirement wording and choosing risk responses stay in the live app.
+- **Prototype browser tests are not in CI.** Its unit tests are.
 
 ## Decisions needed before any of this goes live
 
 1. Does this replace the live app's opening, sit in front of it, or stay a prototype?
-2. Keep Fernwood, or move to a different fictional company?
-3. In the live scenario the shared group plan "relies on" the claim that most users hike alone. If that claim is true it weakens the option rather than supporting it. The prototype calls these "what nobody has proven yet", which is accurate either way. Should the scenario be corrected?
+2. Does the live app move from Fernwood to Shelfmate? That would also correct one oddity: the live group-plan option "relies on" a claim that, if true, weakens it.

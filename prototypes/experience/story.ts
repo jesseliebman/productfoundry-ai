@@ -1,8 +1,8 @@
 /**
- * The worked example. Facts, options, requirements and rules all come from the live app's scenario and engine;
+ * The worked example. The rules come from the live app's engine and the facts from ./scenario;
  * this file only adds the example product manager's choices, so the page reads complete before anyone touches it.
  */
-import { scenario } from "../../src/data/scenario";
+import { scenario } from "./scenario";
 import { adoptFraming, aiRecommendation, chooseOption, classify, initialState, optionOf, reliedOn, requirements, review, setDecisionRationale, setDisposition, setProblemRationale, setRiskAction, stepStatus, toggleCite } from "../../src/core/flow";
 import { readiness, validate } from "../../src/core/validate";
 import type { Kind, State } from "../../src/core/types";
@@ -11,13 +11,13 @@ export const statement = (id: string) => scenario.statements.find((x) => x.id ==
 /** Repeated in meetings; none of the three rests on an observation. */
 export const MEETING_CLAIMS = ["S05", "S10", "S06"];
 export const TESTED_CLAIM = "S05";
-export const SHORT: Record<string, string> = { F1: "Groups never agree on a plan", F2: "The map disappears", F3: "Nobody trusts the forecast" };
+export const SHORT: Record<string, string> = { F1: "Nobody can see how much is left", F2: "The product list won't load", F3: "They never see it work" };
 /** The number each problem would have to move. No targets: nobody in the scenario has set one. */
 export const BASELINE: Record<string, string> = { F1: "S03", F2: "S02", F3: "S04" };
 const REASON: Record<string, string> = {
-  F1: "Three separate sources show groups losing the plan before the trip. This is the option aimed at that.",
-  F2: "People felt unsafe when the map stopped loading. This fixes that directly, and it is worth the larger build.",
-  F3: "Planners cancel on forecasts they stop trusting. This gives them a reason with every suggestion.",
+  F1: "Three separate sources show people getting stuck or lost partway through. This is the option aimed at that.",
+  F2: "People gave up when the same list failed twice. This fixes that directly, and it is worth the bigger build.",
+  F3: "People did all that work and never saw anything for sale. This shows them on the first day.",
 };
 
 /** Everything after the choice of option: kept drafts, tests planned, mitigations adopted. Nothing is marked as verified. */

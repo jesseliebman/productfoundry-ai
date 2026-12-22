@@ -1,13 +1,10 @@
-import "@fontsource/bricolage-grotesque/latin-400.css";
-import "@fontsource/bricolage-grotesque/latin-600.css";
-import "@fontsource/bricolage-grotesque/latin-800.css";
 import "./style.css";
 import { exportMarkdown } from "../../src/core/export";
 import { activeCriteria, activeRequirements, aiRecommendation, followedAi, MIN_OVERRIDE_RATIONALE, optionOf, reliedOn, requirements, review, setDecisionRationale, setDisposition, setVerified } from "../../src/core/flow";
 import type { Level, State } from "../../src/core/types";
-import { scenario } from "../../src/data/scenario";
+import { scenario } from "./scenario";
 import { el } from "../../src/ui/dom";
-import { buildPrototype } from "../../src/ui/prototype";
+import { buildPhone } from "./phone";
 import { BASELINE, decided, judge, MEETING_CLAIMS, SHORT, specified, statement, TESTED_CLAIM, verdict, withFraming, withOption } from "./story";
 
 type Kid = Node | string | null | undefined | false;
@@ -31,12 +28,19 @@ function svg(w: number, h: number, cls: string, paths: [string, string][]): Node
   for (const [d, c] of paths) { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", c); e.append(p); }
   return e;
 }
-/** Contour lines: rings around a summit, bent by two fixed waves. */
-function ring(cx: number, cy: number, r: number, seed: number): string {
-  const pts = Array.from({ length: 72 }, (_, i) => { const a = (i / 72) * Math.PI * 2, k = r * (1 + 0.16 * Math.sin(a * 3 + seed) + 0.07 * Math.sin(a * 5 + seed * 2 + r / 160)); return `${(cx + Math.cos(a) * k * 1.5).toFixed(1)} ${(cy + Math.sin(a) * k).toFixed(1)}`; });
-  return `M${pts.join("L")}Z`;
+/** Setup as a maze: rings with one gap each, and a single thread that finds the way through. */
+function maze(): Node {
+  const cx = 1130, cy = 380, at = (r: number, a: number) => `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
+  const gaps = [2.5, 5.4, 1.1, 4.1, 0.2, 3.3], step = 52;
+  const walls = gaps.map((g, i): [string, string] => { const r = 60 + i * step, w = 34 / r; return [`M${at(r, g + w)}A${r} ${r} 0 1 1 ${at(r, g - w)}`, "wall"]; });
+  let path = `M${at(60 + 6 * step + 60, 3.3)}`;
+  for (let i = gaps.length - 1; i >= 0; i--) {
+    const outer = 60 + i * step + step / 2, inner = outer - step, g = gaps[i]!, next = gaps[i - 1];
+    path += `L${at(outer, g)}L${at(Math.max(inner, 0), g)}`;
+    if (next !== undefined) { const d = next - g; path += `A${inner} ${inner} 0 ${Math.abs(d) > Math.PI ? 1 : 0} ${d > 0 ? 1 : 0} ${at(inner, next)}`; }
+  }
+  return svg(1440, 760, "maze", [...walls, [path, "thread"]]);
 }
-const contours = () => svg(1440, 760, "contours", [...Array.from({ length: 13 }, (_, i): [string, string] => [ring(1130, 250, 26 + i * 40, 1), i % 4 === 0 ? "major" : "minor"])]);
 
 /* ---------- stages ---------- */
 const box = Object.fromEntries(STAGES.map((n) => [n, el("div", { class: "body" })])) as Record<Stage, HTMLDivElement>;
@@ -53,14 +57,14 @@ const draws: Record<Stage, () => Kid[]> = {
   Problem: () => [
     ...head("Problem", "One sentence came down from the top."),
     el("blockquote", {}, scenario.brief),
-    el("p", { class: "sub" }, "By the end of the week, everyone had an explanation."),
+    el("p", { class: "sub" }, "By the end of the week, everybody had a reason. Nobody had checked one."),
     el("ul", { class: "claims" }, ...MEETING_CLAIMS.map((id) => { const x = statement(id); return el("li", {}, el("q", {}, x.text), el("small", {}, x.source)); })),
   ],
   Evidence: () => {
     const asEvidence = s.classifications[TESTED_CLAIM] === "evidence";
     const choice = (kind: "evidence" | "assumption", t: string) => el("button", { type: "button", id: `j-${kind}`, class: "pick", "aria-pressed": String(asEvidence === (kind === "evidence")), onclick: () => change(judge(s, kind), kind === "evidence" ? "Counted as evidence. It has no observation behind it." : "Treated as an assumption.") }, t);
     return [
-      ...head("Evidence", "Heard often is not the same as seen once."),
+      ...head("Evidence", "Everybody says it. Did anybody check?"),
       el("div", { class: "judge" }, el("div", {}, ai("Simulated AI says: evidence"), el("q", { class: "huge" }, statement(TESTED_CLAIM).text), el("p", {}, `${statement(TESTED_CLAIM).source}. Nobody measured it.`)),
         el("div", {}, el("h3", { id: "judge-h" }, "Your call. Is it evidence?"), el("div", { class: "picks", role: "group", "aria-labelledby": "judge-h" }, choice("evidence", "Yes, count it"), choice("assumption", "No, it's an assumption")), el("p", { class: "effect" }, asEvidence ? "Counted. The final check will flag it, because no observation backs it up." : "The AI took repetition for proof. A person caught it."))),
       el("h3", { class: "gap" }, "So what was actually seen? Pick the problem worth solving."),
@@ -104,7 +108,7 @@ const draws: Record<Stage, () => Kid[]> = {
     const rs = requirements(s), cur = rs.find((r) => r.id === picked) ?? rs[0]!;
     const dropped = cur.review?.status === "rejected";
     return [
-      ...head("Requirements", "Pull any thread. It leads back to a person.", "Choose a requirement to see why it exists. If the thread breaks, it doesn't belong in the build."),
+      ...head("Requirements", "Why are we building this? Pull the thread.", "Pick one and follow it back to a real seller who got stuck. If you can't get back to one, don't build it."),
       el("div", { class: "split thread" }, el("div", { class: "reqs", role: "group", "aria-label": "Requirements" }, ...rs.map((r) => el("button", { type: "button", id: `r-${r.id}`, class: `req${r.review?.status === "rejected" ? " gone" : ""}`, "aria-pressed": String(r.id === cur.id), onclick: () => { picked = r.id; draw(); live.textContent = `Showing why ${r.title} exists.`; } }, el("b", {}, r.title), el("span", {}, r.review?.status === "rejected" ? "Dropped" : r.text)))),
         el("div", {}, el("ol", { class: "chain" },
           el("li", {}, el("h3", {}, "We saw this"), el("ul", { class: "quotes" }, ...cur.evidence.map((e) => seen(e.id)))),
@@ -118,7 +122,7 @@ const draws: Record<Stage, () => Kid[]> = {
   Prototype: () => {
     const crit = activeCriteria(s);
     return [
-      ...head("Prototype", "Hold it before you fund it.", "Only the requirements you kept are in here. Try each one, then tick what you saw work."),
+      ...head("Prototype", "Try it before you pay for it.", "Only the requirements you kept are in here. Try each one, then tick what you saw work."),
       el("div", { class: "split" }, phone(), el("div", {}, el("h3", {}, `Seen working: ${crit.filter((c) => s.verified[c.id]).length} of ${crit.length}`), el("ul", { class: "ticks" }, ...crit.map((c) => el("li", {}, el("input", { type: "checkbox", id: `v-${c.id}`, checked: !!s.verified[c.id], onchange: (e) => change(setVerified(s, c.id, (e.target as HTMLInputElement).checked), "Saved.") }), el("label", { for: `v-${c.id}` }, `When ${c.when}, ${c.then}.`)))))),
     ];
   },
@@ -141,7 +145,7 @@ const draws: Record<Stage, () => Kid[]> = {
           el("section", {}, el("h4", {}, "Why this"), el("p", {}, s.decision.rationale), el("p", {}, el("b", {}, "The cost: "), `${o.effort} effort. ${o.costs.join(". ")}.`), el("h4", {}, "In the first release"), el("ul", { class: "plain" }, ...kept.map((r) => el("li", {}, r.title)))),
           el("section", {}, el("h4", {}, "The number to move"), el("p", {}, base.text), el("p", {}, "No target yet. Someone has to own that number before this is funded."), el("h4", {}, "What could go wrong"), el("ul", { class: "plain" }, ...o.risks.map((r) => el("li", {}, `${r.text} ${r.mitigation}`))))),
         el("footer", {}, person(edited ? "Problem, option and reason: you" : "Problem, option and reason: a person"), ai("Options and wording: simulated AI"))),
-      el("div", { class: "acts" }, md ? el("button", { type: "button", id: "save", class: "btn", onclick: () => { const a = el("a", { href: URL.createObjectURL(new Blob([md], { type: "text/markdown" })), download: "fernwood-decision-record.md" }); a.click(); URL.revokeObjectURL(a.href); live.textContent = "Decision record saved."; } }, "Save the full record") : null, el("button", { type: "button", id: "print", class: "btn ghost", onclick: () => window.print() }, "Print the proposal"), edited ? el("button", { type: "button", id: "again", class: "btn ghost", onclick: () => { s = withFraming("F1"); picked = "O1-R1"; edited = false; draw(); document.getElementById("problem")!.scrollIntoView(); live.textContent = "Back to the worked example."; } }, "Start over") : null),
+      el("div", { class: "acts" }, md ? el("button", { type: "button", id: "save", class: "btn", onclick: () => { const a = el("a", { href: URL.createObjectURL(new Blob([md], { type: "text/markdown" })), download: "shelfmate-decision-record.md" }); a.click(); URL.revokeObjectURL(a.href); live.textContent = "Decision record saved."; } }, "Save the full record") : null, el("button", { type: "button", id: "print", class: "btn ghost", onclick: () => window.print() }, "Print the proposal"), edited ? el("button", { type: "button", id: "again", class: "btn ghost", onclick: () => { s = withFraming("F1"); picked = "O1-R1"; edited = false; draw(); document.getElementById("problem")!.scrollIntoView(); live.textContent = "Back to the worked example."; } }, "Start over") : null),
     ];
   },
 };
@@ -150,7 +154,7 @@ const draws: Record<Stage, () => Kid[]> = {
 let phoneKey = "", phoneEl: HTMLElement;
 function phone(): HTMLElement {
   const keys = activeRequirements(s).map((r) => r.feature), k = keys.join();
-  if (k !== phoneKey || !phoneEl) { phoneKey = k; phoneEl = buildPrototype(keys); }
+  if (k !== phoneKey || !phoneEl) { phoneKey = k; phoneEl = buildPhone(keys); }
   return phoneEl;
 }
 
@@ -169,9 +173,9 @@ function draw(skip?: Stage) {
 /* ---------- page ---------- */
 const links = (cls: string) => el("ol", { class: cls }, ...STAGES.map((n) => el("li", {}, el("a", { href: `#${n.toLowerCase()}` }, n))));
 document.getElementById("app")!.append(
-  el("p", { class: "proto" }, el("b", {}, "Concept prototype. "), "Fernwood is a fictional trail-planning app. Its data is invented, and the AI drafts were written in advance."),
+  el("p", { class: "proto" }, el("b", {}, "Concept prototype. "), "Shelfmate is a fictional tool that helps small shops sell online. Its data is invented, and the AI drafts were written in advance."),
   el("nav", { class: "bar", "aria-label": "The seven steps" }, links("steps")),
-  el("header", { class: "hero" }, contours(), el("div", { class: "in" }, el("h1", {}, "Everyone agrees there's a problem. Nobody agrees which one."), el("p", { class: "sub" }, "Follow one vague request until it is something you could fund. The AI drafts. A person decides. Change any decision and watch the rest move."), el("div", { class: "acts" }, el("a", { class: "btn hot", href: "#problem" }, "Start with the ask"), el("a", { class: "btn line", href: "#proposal" }, "Skip to the proposal")),
+  el("header", { class: "hero" }, maze(), el("div", { class: "in" }, el("h1", {}, "Everyone agrees there's a problem. Nobody agrees which one."), el("p", { class: "sub" }, "Shelfmate helps small shops sell online. Too many people try it and quit before they finish setting up. What would you build? Pick an answer and watch everything after it change."), el("div", { class: "acts" }, el("a", { class: "btn hot", href: "#problem" }, "Start with the ask"), el("a", { class: "btn line", href: "#proposal" }, "Skip to the proposal")),
     el("p", { class: "key" }, ai("Simulated AI draft"), person("A person decided")))),
   el("main", { id: "main", tabindex: "-1" }, ...STAGES.map((n) => sections[n])),
   el("footer", { class: "foot" }, el("div", { class: "in" }, el("p", {}, "A design prototype for ProductFoundry AI, by Jesse Liebman. The live app walks through the same rules one step at a time."), el("a", { href: "https://github.com/jesseliebman/productfoundry-ai" }, "Code on GitHub"))),
