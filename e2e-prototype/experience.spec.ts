@@ -80,8 +80,6 @@ test("what you leave out is gone, what you tick stays, and the record saves", as
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save the full record" }).click()]);
   expect(readFileSync(await file.path(), "utf8")).toContain("Traceability matrix");
   await expect(page.getByText("Saved to your downloads.")).toBeVisible();
-  await next(page).click();
-  await expect(page.getByText("Fact or guess? You decide.")).toBeVisible();
 });
 
 test("leaving everything out stops you, and Back works", async ({ page }) => {
@@ -140,3 +138,19 @@ test("swapping the problem and back keeps what you wrote, by keyboard alone", as
   await page.locator("#swap-F1").press("Enter");
   await expect(page.locator(proposal)).toContainText("My own reason, in my own words.");
 });
+
+for (const width of [320, 375, 1280])
+  test(`the last screen leads to the case study, and going round again clears nothing, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 667 });
+    await walk(page);
+    const read = page.getByRole("link", { name: "Read how I built this" });
+    await expect(read).toHaveAttribute("href", /case-studies\/productfoundry-ai\/$/);
+    await expect(read).toBeInViewport({ ratio: 1 });
+    await expect(next(page)).toBeHidden();
+    const again = page.getByRole("button", { name: "Try another scenario" });
+    await expect(again).toBeInViewport({ ratio: 1 });
+    await again.press("Enter");
+    await expect(page.getByRole("heading", { name: "Which problem is making people quit?" })).toBeFocused();
+    await expect(page.locator("#f-F1")).toHaveText("You picked this");
+    await expect(read).toBeHidden();
+  });

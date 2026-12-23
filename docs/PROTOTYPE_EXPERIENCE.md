@@ -38,6 +38,10 @@ The first version was one long page with controls at the top. Its buttons worked
 
 The proposal asks "What if you'd picked a different problem?" Press another problem and the whole proposal changes in place, with a small table of your first pick beside the new one: what to build, what it has to do, how much work it is, and which number has to move. "Try this one on the phone" opens the prototype for the new choice. Each version keeps what you did to it, so going back brings back your own reason. A version you haven't touched starts from the AI's pick and a sample reason, and the page says so.
 
+## How it ends
+
+The last screen's main button is "Read how I built this", which opens the case study. "Try another scenario" sits beside it and goes back to the first real choice without clearing anything. It used to be one yellow "Start over", which wiped the work and led nowhere.
+
 ## Taken out because it got in the way
 
 The question "Is it a fact, or a guess?" was on the first screen twice, and pushed the two answers off the bottom of a phone. It's asked once now. The buttons on the problem and fix cards moved up under their headings, because on a laptop they were below the edge of the screen.
@@ -72,7 +76,7 @@ The question "Is it a fact, or a guess?" was on the first screen twice, and push
 - **Seller setup instead of trail planning.** The lane is one the author has worked in. The company, figures and findings are invented.
 - **One family look.** Archivo, ink, off-white and yellow are shared with the portfolio and the other apps. Green is ProductFoundry's own.
 - **Left out on purpose:** classifying all 14 statements, editing requirement wording and choosing risk responses stay in the live app.
-- **Prototype browser tests are not in CI.** Its unit tests are.
+- **The prototype's browser tests run in CI**, after the live app's.
 
 ## Decisions needed before any of this goes live
 

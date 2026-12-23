@@ -137,7 +137,7 @@ const drawProposal = (): Kid[] => {
     v.open.length > 0 && el("section", { class: "still" }, el("h2", {}, "Before you pitch it, somebody will ask about this"), el("ul", {}, ...v.open.map((c) => el("li", {}, plain[c.code] ?? c.message)))),
     el("div", { class: "row acts" }, el("button", { type: "button", id: "print", class: "small", onclick: () => window.print() }, "Print it"),
       md && el("button", { type: "button", id: "save", class: "small", onclick: () => { const a = el("a", { href: URL.createObjectURL(new Blob([md], { type: "text/markdown" })), download: "shelfmate-decision-record.md" }); a.click(); URL.revokeObjectURL(a.href); saved.textContent = "Saved to your downloads."; } }, "Save the full record"), saved),
-    el("p", { class: "so" }, el("b", {}, "So what? "), "Most of these get built because somebody important said the same thing three times. Here you can see what was a guess, who decided, and why, before any money gets spent. ", el("a", { href: `${PORTFOLIO}case-studies/productfoundry-ai/` }, "See how ProductFoundry was built")),
+    el("p", { class: "so" }, el("b", {}, "So what? "), "Most of these get built because somebody important said the same thing three times. Here you can see what was a guess, who decided, and why, before any money gets spent."),
   ];
 };
 const saved = el("p", { role: "status" });
@@ -158,6 +158,7 @@ const intro = createIntro({
 const flow = createFlow(document.getElementById("app")!, {
   product: "ProductFoundry",
   note: `${scenario.product} is made up, and the AI is simulated.`,
+  built: `${PORTFOLIO}case-studies/productfoundry-ai/`,
   extra: intro.replay,
   allowed: () => (!done.judged ? 0 : !done.problem ? 1 : !done.option ? 2 : !decided(s) ? 3 : !specified(s) ? 4 : 5),
   steps: [
@@ -166,7 +167,7 @@ const flow = createFlow(document.getElementById("app")!, {
     { id: "fix", label: "The fix", why: "The best-looking fix isn't always the one that fits the problem.", draw: drawFix, next: () => (done.option ? { label: "Write down your reason" } : "Pick one to build.") },
     { id: "why", label: "The reason", why: "The reason goes in the proposal, next to your choice.", draw: drawWhy, next: () => { const left = MIN_OVERRIDE_RATIONALE - s.decision.rationale.trim().length; return decided(s) ? { label: "Try it on a phone" } : followedAi(s) === false && left > 0 ? `Write your reason (${left} more letters).` : "Write your reason."; } },
     { id: "try", label: "Try it", why: "It costs a lot less to change your mind now.", draw: drawTry, next: () => (specified(s) ? { label: "See the resulting proposal" } : "Keep at least one.") },
-    { id: "proposal", label: "The proposal", why: "Every choice you made is in here, and so is what you still don't know.", draw: drawProposal, next: () => ({ label: "Start over", go: () => { startOver(); flow.restart(); } }) },
+    { id: "proposal", label: "The proposal", why: "Every choice you made is in here, and so is what you still don't know.", draw: drawProposal, next: () => ({ again: () => flow.go(1) }) },
   ],
 });
 flow.start();
