@@ -23,8 +23,8 @@ const drawAsk = (): Kid[] => {
   const counted = s.classifications[TESTED_CLAIM] === "evidence", claim = statement(TESTED_CLAIM);
   const choice = (kind: "evidence" | "assumption", t: string) => el("button", { type: "button", id: `j-${kind}`, class: "choice", "aria-pressed": String(done.judged && counted === (kind === "evidence")), onclick: () => { done.judged = true; change(judge(s, kind), kind === "evidence" ? "Counted as a fact." : "Marked as a guess."); show(".told"); } }, t);
   return [
-    ...title("Your boss wants this fixed by the end of the quarter."),
-    el("p", { class: "sub" }, `You work at ${scenario.product}, a made-up tool that helps small shops sell online. Too many people start the free trial and quit before they finish setting up.`),
+    ...title("People quit before they finish setup. Your boss wants to know why."),
+    el("p", { class: "sub" }, `You work at ${scenario.product}, a made-up tool that helps small shops sell online. Start with the reason everybody gives. Is it a fact, or a guess?`),
     el("div", { class: "claim" }, el("p", {}, "Everybody in the meeting already knows why:"), el("q", {}, claim.text), el("p", {}, "It's come up in three meetings, and the AI marked it as a fact. Nobody has measured it."),
       el("div", { class: "choices", role: "group", "aria-label": "Is it a fact or a guess?" }, choice("assumption", "That's a guess"), choice("evidence", "Good enough, call it a fact")),
       done.judged && el("p", { class: "told" }, counted ? "Okay, it's in as a fact. Keep an eye on it, because it'll come back up when you go to pitch this." : "Right. The AI heard it three times and took that for proof, and it needed a person to catch it.")),
@@ -33,7 +33,7 @@ const drawAsk = (): Kid[] => {
 
 /* ---------- 2. the problem ---------- */
 const drawProblem = (): Kid[] => [
-  ...title("So why are people really quitting?", "This is what somebody actually watched or counted. It points to three different problems, and you only have time to fix one. Which one?"),
+  ...title("Which problem is making people quit?", "Somebody watched and counted, and found three different problems. You only have time to fix one."),
   el("div", { class: "cards", role: "group", "aria-label": "Problems to choose from" }, ...scenario.framings.map((f) => {
     const on = done.problem && s.problem.framingId === f.id;
     return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, SHORT[f.id]!), el("ul", { class: "quotes" }, ...f.supports.map(seen)),
@@ -46,7 +46,7 @@ const drawFix = (): Kid[] => {
   const f = s.problem.framingId!, rec = aiRecommendation(f)!;
   const word = { strong: "Goes right at it", partial: "Helps a little", weak: "Mostly misses it" };
   return [
-    ...title("What would you build?", `You're fixing this: "${SHORT[f]!.toLowerCase()}". The AI drew up three ways to do it, and you can pick any of them, including the ones it didn't recommend.`),
+    ...title("Which fix would you build?", `You're fixing this: "${SHORT[f]!.toLowerCase()}". The AI drew up three ways to do it, and you can pick any of them, including the ones it didn't recommend.`),
     el("div", { class: "cards", role: "group", "aria-label": "Fixes to choose from" }, ...scenario.options.map((o) => {
       const on = done.option && s.decision.optionId === o.id;
       return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, o.name), o.id === rec.optionId ? ai("The AI would pick this") : null, el("p", {}, o.summary),
@@ -77,7 +77,7 @@ function phone(): HTMLElement {
 }
 const worked = (r: ReturnType<typeof requirements>[number]) => r.criteria.every((c) => s.verified[c.id]);
 const drawTry = (): Kid[] => [
-  ...title("Try it before anybody pays for it.", "Press the buttons on the phone. Tick off what works, and leave out anything you don't think it needs."),
+  ...title(`Try the ${optionOf(s)!.name.toLowerCase()} before anybody pays for it.`, "Press the buttons on the phone. Tick off what works, and leave out anything you don't think it needs."),
   el("div", { class: "trying" }, phone(), el("ul", { class: "reqs" }, ...requirements(s).map((r) => {
     const out = r.review?.status === "rejected";
     return el("li", { class: out ? "out" : "" }, el("h2", {}, r.title), el("p", {}, out ? "Left out, so it's gone from the phone and from the proposal." : r.text),
@@ -114,18 +114,15 @@ const drawProposal = (): Kid[] => {
 const saved = el("p", { role: "status" });
 
 const startOver = () => { Object.assign(done, { judged: false, problem: false, option: false }); s = withFraming("F1"); saved.textContent = ""; phoneKey = ""; };
+/** The worked example the tour points at. */
+const example = (step: number) => { Object.assign(done, { judged: true, problem: step > 1, option: step > 1 }); s = step > 1 ? withOption(withFraming("F1"), "O1") : withFraming("F1"); flow.peek(step); };
 const intro = createIntro({
-  product: "ProductFoundry",
-  question: "Why do people quit before they get started?",
-  about: "Your boss wants it fixed, and everybody in the meeting thinks they know why. This app makes you check the reason before you pay for a fix.",
-  doing: ["Decide what's a fact and what's a guess.", "Pick the problem, then pick the fix.", "Get a proposal you can defend."],
   stops: [
-    { at: ".choices", title: "Start here", text: "Read the quote above, then press one of these." },
-    { at: ".bar", title: "Look down here when you're stuck", text: "It tells you what to do. Once you've done it, a yellow button shows up here to move you on." },
-    { at: ".path", title: "This is where you are", text: "There are six steps. You can press any step you've already seen to go back." },
-    { at: ".cards .card", title: "Then compare the cards", text: "Each one is a possible problem and what somebody really saw. You pick one.", before: () => { done.judged = true; flow.peek(1); } },
+    { at: ".claim q", title: "The problem", text: "Everybody's sure why people quit. Nobody checked. Pay for a fix now and it might fix the wrong thing.", before: () => { startOver(); flow.peek(0); } },
+    { at: "#f-F1", title: "What you can change", text: "You decide what's a fact, which problem gets fixed, and how. Press the one you'd fix first.", before: () => example(1) },
+    { at: ".proposal > header", title: "What changes when you do", text: "The proposal. Pick a different problem or a different fix, and you get a different plan, cost and list of risks.", before: () => example(5) },
   ],
-  reset: () => { startOver(); flow.rewind(); },
+  save: () => { const was = { ...done }, state = s, note = saved.textContent, step = flow.save(); return () => { Object.assign(done, was); s = state; saved.textContent = note; step(); }; },
 });
 
 /* ---------- the path ---------- */
@@ -135,13 +132,12 @@ const flow = createFlow(document.getElementById("app")!, {
   extra: intro.replay,
   allowed: () => (!done.judged ? 0 : !done.problem ? 1 : !done.option ? 2 : !decided(s) ? 3 : !specified(s) ? 4 : 5),
   steps: [
-    { id: "ask", label: "The ask", draw: drawAsk, next: () => (done.judged ? { label: "See what was checked" } : "Fact or guess? You decide.") },
-    { id: "problem", label: "The problem", draw: drawProblem, next: () => (done.problem ? { label: "See three ways to fix it" } : "Pick one to fix.") },
-    { id: "fix", label: "The fix", draw: drawFix, next: () => (done.option ? { label: "Say why" } : "Pick one to build.") },
-    { id: "why", label: "The reason", draw: drawWhy, next: () => { const left = MIN_OVERRIDE_RATIONALE - s.decision.rationale.trim().length; return decided(s) ? { label: "Try it out" } : followedAi(s) === false && left > 0 ? `Write your reason (${left} more letters).` : "Write your reason."; } },
-    { id: "try", label: "Try it", draw: drawTry, next: () => (specified(s) ? { label: "See the proposal" } : "Keep at least one.") },
-    { id: "proposal", label: "The proposal", draw: drawProposal, next: () => ({ label: "Start over", go: () => { startOver(); flow.restart(); } }) },
+    { id: "ask", label: "The ask", why: "Believe the wrong reason and you'll pay for the wrong fix.", draw: drawAsk, next: () => (done.judged ? { label: "Compare the evidence" } : "Fact or guess? You decide.") },
+    { id: "problem", label: "The problem", why: "Each problem needs a different fix, so pick the problem first.", draw: drawProblem, next: () => (done.problem ? { label: "See three ways to fix it" } : "Pick one to fix.") },
+    { id: "fix", label: "The fix", why: "The best-looking fix isn't always the one that fits the problem.", draw: drawFix, next: () => (done.option ? { label: "Write down your reason" } : "Pick one to build.") },
+    { id: "why", label: "The reason", why: "The reason goes in the proposal, next to your choice.", draw: drawWhy, next: () => { const left = MIN_OVERRIDE_RATIONALE - s.decision.rationale.trim().length; return decided(s) ? { label: "Try it on a phone" } : followedAi(s) === false && left > 0 ? `Write your reason (${left} more letters).` : "Write your reason."; } },
+    { id: "try", label: "Try it", why: "It costs a lot less to change your mind now.", draw: drawTry, next: () => (specified(s) ? { label: "See the resulting proposal" } : "Keep at least one.") },
+    { id: "proposal", label: "The proposal", why: "Every choice you made is in here, and so is what you still don't know.", draw: drawProposal, next: () => ({ label: "Start over", go: () => { startOver(); flow.restart(); } }) },
   ],
 });
 flow.start();
-intro.start();

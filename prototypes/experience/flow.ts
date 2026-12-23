@@ -9,13 +9,15 @@ export interface Next { label: string; go?: () => void }
 export interface Step {
   id: string;
   label: string;
+  /** One line on why this step matters, above the headline. */
+  why: string;
   draw: () => Kid[];
   /** The one button. A string instead means there is something to do first, and says what. */
   next: () => Next | string;
   /** Return true to handle Back inside the step. */
   back?: () => boolean;
 }
-export interface FlowOptions { product: string; note: string; steps: Step[]; allowed: () => number; /** Sits in the header, for the way back into the walkthrough. */ extra?: Node }
+export interface FlowOptions { product: string; note: string; steps: Step[]; allowed: () => number; /** Sits in the header, for the tour. */ extra?: Node }
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
@@ -29,7 +31,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 
   function redraw() {
     const step = o.steps[at]!, focus = document.activeElement?.id;
-    screen.replaceChildren(el("section", { class: `screen s-${step.id}` }, el("div", { class: "in" }, ...step.draw())));
+    screen.replaceChildren(el("section", { class: `screen s-${step.id}` }, el("div", { class: "in" }, el("p", { class: "matters" }, step.why), ...step.draw())));
     refresh();
     if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
   }
@@ -61,7 +63,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(fromAddress()));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("p", { class: "made-up" }, o.note), o.extra, el("a", { href: "https://jesseliebman.github.io/jesse-liebman-portfolio/" }, "By Jesse Liebman")),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("p", { class: "made-up" }, o.note), o.extra, el("a", { href: "https://jesseliebman.github.io/jesse-liebman-portfolio/" }, "Back to Jesse's portfolio")),
     el("nav", { class: "path", "aria-label": "Steps" }, progress),
     screen,
     el("div", { class: "bar", role: "group", "aria-label": "Move between steps" }, back, el("div", { class: "where" }, count, hint), next),
@@ -69,11 +71,12 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
   return {
     go, redraw, refresh,
-    /** Shows a step for the walkthrough without adding to the browser's history. */
+    /** Shows a step for the tour without adding to the browser's history. */
     peek: (i: number) => show(i, false),
     start: () => show(fromAddress(), false),
     restart: () => { seen = 0; go(0); },
-    rewind: () => { seen = 0; show(0, false); },
+    /** Remembers the step for the tour, and returns the way back to it. */
+    save: () => { const was = at, reached = seen; return () => { seen = reached; show(was, false); seen = reached; }; },
     say: (t: string) => { live.textContent = t; },
   };
 }
