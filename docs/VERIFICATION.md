@@ -39,5 +39,10 @@ Date: 2026-12-21 · Build: v0.1.0
 - Accessibility is partly verified: automated axe audits pass in jsdom and in real Chrome (with contrast), and the journey runs by keyboard, but there is no real screen-reader pass.
 - Content is one scripted scenario; the AI is simulated and cannot respond to novel input.
 
-## Experience prototype
-Run on the prototype branch: type check clean; 78 unit tests pass (including the prototype's); 24 prototype browser tests pass, all without the tour except the tour's own, covering every decision, changing the decision from the proposal, the optional tour, the override gate by keyboard, reflow at 320 and 375px, axe, the saved record and the print view; the live app's own code is unchanged; the live build contains none of the prototype. Chromium only. Not checked with a screen reader or with real readers.
+## The new design as the front page
+
+Run on the release candidate: type check clean; 78 unit tests pass; 38 browser tests pass against the production build (27 of the new design, 9 of the first version and 2 of what the site serves). They cover every step with the tour never opened, the optional tour, keyboard use, the ending and its case study link, reflow at 320 and 375px, and axe. The first version's own code is unchanged.
+
+Checked by hand-run script on the same build, with every page answering at its public address: open the app, finish it with and without the tour, read the case study, open the app again from there, and go back to the portfolio, at 320, 375 and 1280px. Putting the first version at the front on purpose made the build check fail.
+
+Chromium only. Not checked with a screen reader, on a real phone, or with somebody seeing it for the first time.

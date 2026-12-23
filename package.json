@@ -5,15 +5,13 @@
   "type": "module",
   "description": "AI-assisted product discovery, decision and requirements lab (synthetic data demo)",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "dev": "vite --config prototypes/experience/vite.config.ts",
+    "dev:first-version": "vite",
+    "build": "tsc --noEmit && vite build --config prototypes/experience/vite.config.ts && vite build && node scripts/check-build.mjs",
+    "preview": "vite preview --config prototypes/experience/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
-    "prototype": "vite --config prototypes/experience/vite.config.ts",
-    "prototype:build": "tsc --noEmit && vite build --config prototypes/experience/vite.config.ts",
-    "e2e:prototype": "playwright test -c playwright.prototype.config.ts"
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

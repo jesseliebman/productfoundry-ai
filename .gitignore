@@ -1,6 +1,5 @@
 node_modules/
 dist/
-dist-prototype/
 .env
 .env.*
 *.log

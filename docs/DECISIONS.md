@@ -41,5 +41,8 @@
 ## ADR-012: The experience prototype is a separate build
 - Rejected: a second page inside the live build, which would publish it on the next merge. `npm run build` never includes it. It runs the live app's rules, checks and export, so it cannot drift from them, on its own scenario and phone. Cost: a second config. See [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
 
+## ADR-013: The new design is the front page, and the first version stays
+- Replaces ADR-012's "not in the live build". One build makes both: the new design at `/`, the first version unchanged at `/first-version/`. Rejected: deleting the first version (it has the full classification, rewording and risk steps, which the new design leaves out) and a second repository (the shared rules would drift). The build checks which app is at the front and fails if it's wrong. Cost: two apps to keep working, and the folder is still called `prototypes`.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; shareable decision-record links; Firefox and Safari E2E; richer prototype generation.

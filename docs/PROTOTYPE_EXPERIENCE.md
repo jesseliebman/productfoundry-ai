@@ -1,15 +1,15 @@
-# Experience prototype
+# The new design
 
-**Status: a design prototype for review. It is not the live app and is not deployed.** The live build (`npm run build`) does not include it.
+**Status: a release candidate. It is what `npm run build` puts at the front of the site.** The first version is in the same build, unchanged, at `first-version/`. Nothing goes live until this is merged.
 
 ## Run it
 
 ```bash
 npm ci
-npm run prototype
+npm run dev
 ```
 
-Then open the address it prints. `npm run e2e:prototype` runs its browser tests.
+Then open the address it prints. `npm run e2e` runs the browser tests for both apps against the production build.
 
 ## The question it answers
 
@@ -62,7 +62,7 @@ The question "Is it a fact, or a guess?" was on the first screen twice, and push
 
 | Works | Simulated |
 |---|---|
-| The gates, checks, traceability and saved record: the live app's own code | The AI. Its drafts were written in advance and its pick is a fixed rule |
+| The gates, checks, traceability and saved record: the first version's own code | The AI. Its drafts were written in advance and its pick is a fixed rule |
 | Every button on the phone changes the phone | Sending, reminding and selling. Nothing leaves the page |
 | Printing the proposal, saving the full record | Shelfmate, its customers and every number |
 
@@ -72,13 +72,13 @@ The question "Is it a fact, or a guess?" was on the first screen twice, and push
 
 ## Choices and their cost
 
-- **Its own scenario, the live app's rules.** `prototypes/experience/scenario.ts` replaces the live scenario in the prototype's build and tests only. The live app still uses Fernwood. Cost: two scenarios until one is chosen.
+- **Its own scenario, the first version's rules.** `prototypes/experience/scenario.ts` replaces the scenario in this build and its tests only. The first version still uses Fernwood. Cost: two scenarios.
 - **Seller setup instead of trail planning.** The lane is one the author has worked in. The company, figures and findings are invented.
 - **One family look.** Archivo, ink, off-white and yellow are shared with the portfolio and the other apps. Green is ProductFoundry's own.
-- **Left out on purpose:** classifying all 14 statements, editing requirement wording and choosing risk responses stay in the live app.
-- **The prototype's browser tests run in CI**, after the live app's.
+- **Left out on purpose:** classifying all 14 statements, editing requirement wording and choosing risk responses stay in the first version.
+- **Browser tests for both apps run in CI**, on the build that gets deployed.
 
-## Decisions needed before any of this goes live
+## Still open
 
-1. Does this replace the live app's opening, sit in front of it, or stay a prototype?
-2. Does the live app move from Fernwood to Shelfmate? That would also correct one oddity: the live group-plan option "relies on" a claim that, if true, weakens it.
+1. The first version keeps its own company, Fernwood. Moving it to Shelfmate would correct one oddity: its group-plan option "relies on" a claim that, if true, weakens it.
+2. Nothing in the new design links to the first version. The README does.

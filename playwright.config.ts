@@ -6,19 +6,23 @@ import { defineConfig } from "@playwright/test";
  * Set E2E_CHANNEL=msedge to use Edge instead.
  */
 const PORT = 4173;
+const SITE = `http://127.0.0.1:${PORT}/`;
 export default defineConfig({
-  testDir: "e2e",
+  // One build, two apps: the front page, and the first version kept at first-version/.
+  projects: [
+    { name: "front page", testDir: "e2e-prototype", use: { baseURL: SITE } },
+    { name: "first version", testDir: "e2e", use: { baseURL: `${SITE}first-version/` } },
+  ],
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
     channel: process.env.E2E_CHANNEL ?? "chrome",
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
-    url: `http://127.0.0.1:${PORT}`,
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort --host 127.0.0.1`,
+    url: SITE,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

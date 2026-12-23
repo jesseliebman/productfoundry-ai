@@ -61,7 +61,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     redraw();
     window.scrollTo({ top: 0, behavior: "instant" });
     if (focus) screen.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-    document.title = `${o.steps[at]!.label} · ${o.product} prototype`;
+    document.title = `${o.steps[at]!.label} · ${o.product}`;
   }
   function go(i: number) {
     const to = Math.max(0, Math.min(i, o.steps.length - 1, o.allowed()));
