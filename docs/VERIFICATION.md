@@ -40,4 +40,4 @@ Date: 2026-12-21 · Build: v0.1.0
 - Content is one scripted scenario; the AI is simulated and cannot respond to novel input.
 
 ## Experience prototype
-Run on the prototype branch: type check clean; 78 unit tests pass (including the prototype's); 16 prototype browser tests pass, covering every decision, the opening walkthrough, the override gate by keyboard, reflow, axe, the saved record and the print view; the live app's own code is unchanged; the live build contains none of the prototype. Chromium only. Not checked with a screen reader or with real readers.
+Run on the prototype branch: type check clean; 78 unit tests pass (including the prototype's); 24 prototype browser tests pass, all without the tour except the tour's own, covering every decision, changing the decision from the proposal, the optional tour, the override gate by keyboard, reflow at 320 and 375px, axe, the saved record and the print view; the live app's own code is unchanged; the live build contains none of the prototype. Chromium only. Not checked with a screen reader or with real readers.

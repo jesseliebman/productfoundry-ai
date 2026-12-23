@@ -2,7 +2,7 @@ import base from "./playwright.config";
 import { defineConfig } from "@playwright/test";
 
 /** Same browser setup as the live app's tests, pointed at the separately built prototype. */
-const PORT = 4174;
+const PORT = 4175;
 export default defineConfig({
   ...base,
   testDir: "e2e-prototype",

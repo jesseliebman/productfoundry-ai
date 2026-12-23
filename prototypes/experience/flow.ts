@@ -4,6 +4,7 @@ import { el } from "../../src/ui/dom";
  * One screen at a time. The button that moves you on is always in the same corner, and there is only ever one.
  * The address changes with each step, so the browser's own Back button works.
  */
+export const PORTFOLIO = "https://jesseliebman.github.io/jesse-liebman-portfolio/";
 export type Kid = Node | string | null | undefined | false;
 export interface Next { label: string; go?: () => void }
 export interface Step {
@@ -63,7 +64,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(fromAddress()));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("p", { class: "made-up" }, o.note), o.extra, el("a", { href: "https://jesseliebman.github.io/jesse-liebman-portfolio/" }, "Back to Jesse's portfolio")),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("p", { class: "made-up" }, o.note), o.extra, el("a", { href: PORTFOLIO }, "Back to Jesse's portfolio")),
     el("nav", { class: "path", "aria-label": "Steps" }, progress),
     screen,
     el("div", { class: "bar", role: "group", "aria-label": "Move between steps" }, back, el("div", { class: "where" }, count, hint), next),

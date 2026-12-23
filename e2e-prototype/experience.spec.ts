@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => { await page.goto("./"); await page.locator("#intro-skip").click(); });
+test.beforeEach(async ({ page }) => { await page.goto("./"); });
 const next = (page: Page) => page.locator("#next");
 const proposal = "#proposal";
 /** One choice, then the one button, on every screen. */
@@ -21,7 +21,7 @@ test("a first-time visitor can finish by making one choice a screen", async ({ p
   await expect(page.getByText("You haven't ticked off 3 of the 3 things it has to do.")).toBeVisible();
 });
 
-for (const [width, height] of [[1280, 720], [390, 700]] as const)
+for (const [width, height] of [[1280, 720], [375, 667]] as const)
   test(`every screen says what to do, and shows what you did, without scrolling, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const prompts = ["Fact or guess? You decide.", "Pick one to fix.", "Pick one to build."];
@@ -94,17 +94,49 @@ test("leaving everything out stops you, and Back works", async ({ page }) => {
   await expect(page.locator("#o-O1")).toHaveText("You picked this");
 });
 
-for (const width of [320, 390, 768, 1280])
+for (const width of [320, 375, 768, 1280])
   test(`no sideways scroll and no accessibility violations on any screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const check = async (at: string) => { expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0); expect(await scan(page), at).toEqual([]); };
     await walk(page, PATH, async (i) => { await check(`screen ${i + 1}`); });
     await check("proposal");
+    await page.locator("#swap-F2").click();
+    await check("proposal, another problem");
   });
 
 test("prints the proposal on its own", async ({ page }) => {
   await walk(page);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(proposal)).toBeVisible();
-  for (const x of [".top", ".path", ".bar", ".still"]) await expect(page.locator(x)).toBeHidden();
+  for (const x of [".top", ".path", ".bar", ".still", ".change"]) await expect(page.locator(x)).toBeHidden();
+});
+
+for (const [width, height] of [[1280, 720], [375, 667]] as const)
+  test(`changing the decision changes the requirements, the cost and the phone, on the screen, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await walk(page);
+    await expect(page.locator(".change table")).toHaveCount(0);
+    await page.locator("#swap-F2").click();
+    await expect(page.locator(".change tbody tr").first()).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".change tbody tr").first()).toHaveText("BuildSetup mapProduct list fixer");
+    await expect(page.locator(".change")).toContainText("MediumBig");
+    await expect(page.locator(proposal)).toContainText("Build the product list fixer.");
+    await expect(page.locator(proposal)).toContainText("Fix it without starting over");
+    await expect(page.locator(proposal)).not.toContainText("Hand a step to somebody");
+    await page.locator("#swap-try").click();
+    await expect(page.locator(".phone")).toContainText("3 need a fix");
+    await next(page).click();
+    await page.locator("#swap-F1").click();
+    await expect(page.locator(".change table")).toHaveCount(0);
+  });
+
+test("swapping the problem and back keeps what you wrote, by keyboard alone", async ({ page }) => {
+  await walk(page, PATH.slice(0, 3));
+  await page.getByLabel(/^We're building the setup map because/).fill("My own reason, in my own words.");
+  await next(page).click(); await next(page).click();
+  await page.locator("#swap-F3").press("Enter");
+  await expect(page.locator("#swap-F3")).toBeFocused();
+  await expect(page.locator(proposal)).not.toContainText("My own reason");
+  await page.locator("#swap-F1").press("Enter");
+  await expect(page.locator(proposal)).toContainText("My own reason, in my own words.");
 });

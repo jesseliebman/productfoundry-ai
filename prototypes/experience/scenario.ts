@@ -8,7 +8,7 @@ export const scenario: Scenario = {
   product: "Shelfmate",
   brief: "Too many people start a free trial and quit before they finish setup. Fix it this quarter.",
   statements: [
-    { id: "S01", text: "8 of the 12 sellers we watched needed three or more other websites open to finish setup.", kind: "evidence", sourceType: "observation", source: "Setup sessions we watched (n=12)", aiSuggestion: "evidence", aiNote: "Counted from watched sessions." },
+    { id: "S01", text: "8 of the 12 sellers we watched needed three or more other websites open to finish setup.", kind: "evidence", sourceType: "observation", source: "Setup sessions we watched (12 sellers)", aiSuggestion: "evidence", aiNote: "Counted from watched sessions." },
     { id: "S02", text: "41 people wrote to support last quarter because their product list would not load.", kind: "evidence", sourceType: "observation", source: "Support ticket tags, last quarter", aiSuggestion: "evidence", aiNote: "Counted from ticket data." },
     { id: "S03", text: "58% of the people who quit stopped at a step that needed something from somebody else.", kind: "evidence", sourceType: "observation", source: "Setup records, last quarter", aiSuggestion: "evidence", aiNote: "Measured in the product." },
     { id: "S04", text: "22% of trials end before a single product is up for sale.", kind: "evidence", sourceType: "observation", source: "Trial records, last quarter", aiSuggestion: "evidence", aiNote: "Measured in the product. The cause is not recorded." },
@@ -18,10 +18,10 @@ export const scenario: Scenario = {
     { id: "S08", text: "If we point at the exact row that is wrong, sellers will fix it and keep going.", kind: "hypothesis", sourceType: "none", source: "Testable claim", aiSuggestion: "hypothesis", aiNote: "A prediction that can be tested." },
     { id: "S09", text: "If sellers see one product for sale on day one, they will stay to add the rest.", kind: "hypothesis", sourceType: "none", source: "Testable claim", aiSuggestion: "hypothesis", aiNote: "A prediction that can be tested." },
     { id: "S10", text: "A competitor is about to do setup for people, free.", kind: "assumption", sourceType: "opinion", source: "Sales team impression", aiSuggestion: "assumption", aiNote: "Opinion without a cited source." },
-    { id: "S11", text: "31% of the people who quit said they had no idea how much was left.", kind: "evidence", sourceType: "observation", source: "Goodbye survey (n=240)", aiSuggestion: "evidence", aiNote: "Survey result with a stated sample." },
+    { id: "S11", text: "31% of the people who quit said they had no idea how much was left.", kind: "evidence", sourceType: "observation", source: "Goodbye survey (240 people)", aiSuggestion: "evidence", aiNote: "Survey result with a stated sample." },
     { id: "S12", text: "One product can go up for sale before taxes and shipping are set up.", kind: "assumption", sourceType: "estimate", source: "Engineering estimate, unverified", aiSuggestion: "assumption", aiNote: "An estimate that has not been checked." },
-    { id: "S13", text: "5 of 9 sellers we interviewed gave up after the same list failed twice.", kind: "evidence", sourceType: "observation", source: "Interviews (n=9)", aiSuggestion: "evidence", aiNote: "Counted observation from interviews." },
-    { id: "S14", text: "27% of the people who quit said they never saw it do anything for them.", kind: "evidence", sourceType: "observation", source: "Goodbye survey (n=240)", aiSuggestion: "evidence", aiNote: "Survey result with a stated sample." },
+    { id: "S13", text: "5 of 9 sellers we interviewed gave up after the same list failed twice.", kind: "evidence", sourceType: "observation", source: "Interviews (9 sellers)", aiSuggestion: "evidence", aiNote: "Counted observation from interviews." },
+    { id: "S14", text: "27% of the people who quit said they never saw it do anything for them.", kind: "evidence", sourceType: "observation", source: "Goodbye survey (240 people)", aiSuggestion: "evidence", aiNote: "Survey result with a stated sample." },
   ],
   framings: [
     { id: "F1", statement: "Sellers quit setup because they can't see how much is left, and they get stuck waiting on somebody else.", why: "Setup records, watched sessions and the goodbye survey all point the same way.", supports: ["S01", "S03", "S11"], reliesOn: ["S07"] },

@@ -23,7 +23,9 @@ Shelfmate is a fictional tool that helps small shops sell online. The page follo
 
 ## How somebody gets through it without help
 
-It opens with a short card that says what the app answers, then offers a walkthrough of the real controls. Skip is there at every step, and "Show me around" brings it back. A first-time reader asked for it: they couldn't tell where the controls were or what to look at.
+It opens on the first question, not on a tour. A short tour is there for anybody who wants it: three stops on the real controls, with Back, Next and Skip, and it puts you back exactly where you were. Nothing in the app depends on it, and the browser tests run without it.
+
+An earlier version opened with a card and a longer walkthrough. The first reviewer still couldn't tell what to press after closing it, so the help moved into the screens: each one says why it matters, and each button is named for what it leads to.
 
 One screen at a time, with one thing to do on it. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too.
 
@@ -32,12 +34,21 @@ The first version was one long page with controls at the top. Its buttons worked
 1. Whatever a press changes is on the screen when you press it.
 2. Every screen shows what to do next without scrolling.
 
+## Changing your mind, at the end
+
+The proposal asks "What if you'd picked a different problem?" Press another problem and the whole proposal changes in place, with a small table of your first pick beside the new one: what to build, what it has to do, how much work it is, and which number has to move. "Try this one on the phone" opens the prototype for the new choice. Each version keeps what you did to it, so going back brings back your own reason. A version you haven't touched starts from the AI's pick and a sample reason, and the page says so.
+
+## Taken out because it got in the way
+
+The question "Is it a fact, or a guess?" was on the first screen twice, and pushed the two answers off the bottom of a phone. It's asked once now. The buttons on the problem and fix cards moved up under their headings, because on a laptop they were below the edge of the screen.
+
 ## What to check, and where
 
 | Question | What happens |
 |---|---|
 | Does changing the problem change the solution? | Yes. Each of the three problems has a different best option, and a test holds that |
 | Is it coherent to turn the AI down? | Yes. Everything after it waits for a written reason, then the requirements, prototype and proposal follow the person's choice |
+| Can I see what the decision changed? | Yes. Swap the problem on the proposal and the old and new versions sit side by side |
 | Do the requirements update? | Yes. Each option brings its own three, each traced to something that was seen |
 | Does the prototype reflect the decision? | Yes. It shows only the requirements you kept. Drop one and that part of the phone goes away |
 | Can you tell evidence from assumptions? | "Everybody says it" is separated from what somebody watched or counted. What is still unproven is listed in the proposal |
