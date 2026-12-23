@@ -1,8 +1,13 @@
 # ProductFoundry AI
 
-**An interactive lab that moves from an ambiguous problem to an evidence-based decision, traceable requirements, and a validated prototype, with AI and human contributions kept visibly separate.**
+**Everybody has a theory about why people quit. Follow one vague request to a proposal somebody could approve, and make every decision yourself.**
 
-> Portfolio project. **Fictional product ("Fernwood"), synthetic data, independently built.** No employer code, data, or branding. **All AI output is simulated**: deterministic scenario content labeled "Simulated AI draft". No model is called, and no account, API key, or paid service is needed.
+> Portfolio project. **Fictional companies, synthetic data, independently built.** No employer code, data, or branding. **All AI output is simulated**: it was written in advance and labeled. No model is called, and no account, API key, or paid service is needed.
+
+- **Try it:** https://jesseliebman.github.io/productfoundry-ai/
+- **The first version,** with all six steps and the full decision record: https://jesseliebman.github.io/productfoundry-ai/first-version/
+
+Both run on the same rules in `src/core`. The new design asks for four decisions. The first version also lets you classify every statement, reword requirements and respond to each risk.
 
 ## Why this is not a PRD generator
 Three principles are enforced in code, not just copy:
@@ -10,24 +15,25 @@ Three principles are enforced in code, not just copy:
 2. **Human judgment stays visible.** Every AI draft can be accepted, modified, or rejected, with a recorded reason. AI and human actions carry different labels everywhere.
 3. **Traceability throughout.** Each kept requirement links to a problem, a decision, evidence, and at least one acceptance criterion, and the export includes the matrix.
 
-## The journey
+## The first version's journey
 Ambiguous brief → **1 Frame** (classify evidence, assumptions, hypotheses) → **2 Define** (choose and edit a problem, cite evidence) → **3 Decide** (compare options, follow or override the AI recommendation, set assumption dispositions) → **4 Specify** (accept, modify, or reject drafted requirements) → **5 Prototype** (use an interactive simulation of only what you kept, verify acceptance criteria) → **6 Validate** (checks, open assumptions, risks, who-did-what, Markdown export).
 
-Try it, about 3 minutes: **https://jesseliebman.github.io/productfoundry-ai/**. Things worth trying: classify "Planning takes too long" as evidence (the AI suggests that too) and see the warning; pick the option the AI did not recommend; reject a requirement and watch it disappear from the prototype.
+Things worth trying: classify "Planning takes too long" as evidence (the AI suggests that too) and see the warning; pick the option the AI did not recommend; reject a requirement and watch it disappear from the prototype.
 
 ## Run locally (Node 22+)
 ```powershell
 npm install
-npm run dev        # http://localhost:5173
-npm test           # 66 tests, including an axe accessibility audit of all six steps
-npm run e2e        # 9 real-browser tests of the production build (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
+npm run dev        # the new design (npm run dev:first-version for the first one)
+npm test           # 78 tests of the rules and both apps
+npm run e2e        # 38 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 npm run typecheck
-npm run build      # static site in dist/
+npm run build      # both apps in dist/, checked
 ```
 
 ## Layout
 ```
-src/data/scenario.ts   the synthetic scenario (statements, framings, options, requirements)
+prototypes/experience/ the new design, at the front of the site
+src/data/scenario.ts   the first version's scenario (statements, framings, options, requirements)
 src/core/flow.ts       immutable state, updates, step gating, traced requirements, contributions
 src/core/validate.ts   coded checks (PF001..PF013), readiness, vague-word lint
 src/core/export.ts     Markdown decision record with traceability matrix
@@ -36,6 +42,10 @@ src/ui/                vanilla TS + CSS; prototype.ts holds the scripted simulat
 tests/core.test.ts     tests named by acceptance criterion
 docs/                  ACCEPTANCE_CRITERIA, ARCHITECTURE, DECISIONS, VERIFICATION
 ```
+
+## Two designs, one build
+
+The front page is the new design. The first version is kept whole at `first-version/`. Why, and what each one does: [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
 
 ## Documentation
 [Acceptance criteria and journey](docs/ACCEPTANCE_CRITERIA.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Verification log](docs/VERIFICATION.md)

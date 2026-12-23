@@ -1,5 +1,18 @@
 # ProductFoundry AI Architecture
 
+## What the site serves
+
+`npm run build` makes both apps in one folder, and that folder is what gets deployed.
+
+| Address | App | Code | Browser tests |
+|---|---|---|---|
+| `/` | The new design | `prototypes/experience/` | `e2e-prototype/` |
+| `/first-version/` | The first version, unchanged | `src/ui/`, `index.html` | `e2e/` |
+
+Both use the rules in `src/core`. The new design's build swaps in its own scenario and phone; nothing else differs. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
+
+## The rules, shared by both
+
 ```
 scenario.ts (synthetic, deterministic)
       │ read-only
@@ -44,7 +57,7 @@ export.ts ── Markdown (null while any check fails)
 
 Export is blocked by any `fail`; warnings are reported but do not block.
 
-## Prototype
+## The first version's phone
 `src/ui/prototype.ts` holds nine small scripted simulations (share link, confirm, gear claims, download, offline map, freshness, best day, alerts, effort display). A requirement's `feature` key selects which render. The prototype is built once per set of accepted features and cached, so its local state survives re-renders. Rejecting a requirement removes its feature, which also shows consequences (for example, an offline map with no download feature cannot show a map).
 
 ## Extending

@@ -39,7 +39,7 @@ async function defineProblem(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 });
 
 test.describe("the whole journey, by keyboard", () => {
@@ -176,7 +176,7 @@ test.describe("reflow", () => {
   for (const width of [320, 375]) {
     test(`no horizontal page scroll at ${width}px on any step`, async ({ page }) => {
       await page.setViewportSize({ width, height: 700 });
-      await page.goto("/");
+      await page.goto("./");
       const check = async (label: string) => {
         const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
         const wide = sw <= cw ? [] : await page.evaluate((limit) => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > limit + 0.5).slice(0, 6).map((e) => `${e.tagName.toLowerCase()}.${e.className} right=${Math.round(e.getBoundingClientRect().right)}`), cw);
@@ -212,7 +212,7 @@ test.describe("privacy and safety", () => {
       const u = new URL(r.url());
       if (u.hostname !== "127.0.0.1" && u.protocol.startsWith("http")) external.push(r.url());
     });
-    await page.goto("/");
+    await page.goto("./");
     await classifyAll(page);
     await goNext(page, 2);
     await defineProblem(page);
