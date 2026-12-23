@@ -12,15 +12,13 @@ export interface End { again: () => void }
 export interface Step {
   id: string;
   label: string;
-  /** One line on why this step matters, above the headline. */
-  why: string;
   draw: () => Kid[];
   /** The one button. A string instead means there is something to do first, and says what. */
   next: () => Next | End | string;
   /** Return true to handle Back inside the step. */
   back?: () => boolean;
 }
-export interface FlowOptions { product: string; note: string; /** The case study, offered on the last step. */ built: string; steps: Step[]; allowed: () => number; /** Sits in the header, for the tour. */ extra?: Node }
+export interface FlowOptions { product: string; note: string; /** The case study, offered on the last step. */ built: string; steps: Step[]; allowed: () => number }
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
@@ -33,12 +31,12 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = o.steps[at]!.next(); if (typeof n === "string" || "again" in n) return; if (n.go) n.go(); else go(at + 1); } });
 
   const built = el("a", { id: "built", class: "next", href: o.built }, "Read how I built this");
-  const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = o.steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another scenario");
+  const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = o.steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
   const bar = el("div", { class: "bar", role: "group", "aria-label": "Move between steps" }, back, el("div", { class: "where" }, count, hint), again, next, built);
 
   function redraw() {
     const step = o.steps[at]!, focus = document.activeElement?.id;
-    screen.replaceChildren(el("section", { class: `screen s-${step.id}` }, el("div", { class: "in" }, el("p", { class: "matters" }, step.why), ...step.draw())));
+    screen.replaceChildren(el("section", { class: `screen s-${step.id}` }, el("div", { class: "in" }, ...step.draw())));
     refresh();
     if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
   }
@@ -73,7 +71,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(fromAddress()));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("p", { class: "made-up" }, o.note), o.extra, el("a", { href: PORTFOLIO }, "Back to Jesse's portfolio")),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "By Jesse Liebman"), el("p", { class: "made-up" }, o.note)),
     el("nav", { class: "path", "aria-label": "Steps" }, progress),
     screen,
     bar,
@@ -81,11 +79,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
   return {
     go, redraw, refresh,
-    /** Shows a step for the tour without adding to the browser's history. */
-    peek: (i: number) => show(i, false),
     start: () => show(fromAddress(), false),
-    /** Remembers the step for the tour, and returns the way back to it. */
-    save: () => { const was = at, reached = seen; return () => { seen = reached; show(was, false); seen = reached; }; },
     say: (t: string) => { live.textContent = t; },
   };
 }

@@ -23,28 +23,30 @@ Shelfmate is a fictional tool that helps small shops sell online. The page follo
 
 ## How somebody gets through it without help
 
-It opens on the first question, not on a tour. A short tour is there for anybody who wants it: three stops on the real controls, with Back, Next and Skip, and it puts you back exactly where you were. Nothing in the app depends on it, and the browser tests run without it.
+Four screens: the ask, the problem, the fix, the proposal. One choice on each of the first three. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too.
 
-An earlier version opened with a card and a longer walkthrough. The first reviewer still couldn't tell what to press after closing it, so the help moved into the screens: each one says why it matters, and each button is named for what it leads to.
+There is no tour. An earlier one was optional, and with four screens it was a second thing to get through.
 
-One screen at a time, with one thing to do on it. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too.
-
-The first version was one long page with controls at the top. Its buttons worked, but what they changed was further down, so pressing them looked like nothing happened. Two rules came out of that, and browser tests hold both at phone and laptop size:
+Browser tests hold two rules at phone and laptop size:
 
 1. Whatever a press changes is on the screen when you press it.
 2. Every screen shows what to do next without scrolling.
 
-## Changing your mind, at the end
+## What is folded under the proposal
 
-The proposal asks "What if you'd picked a different problem?" Press another problem and the whole proposal changes in place, with a small table of your first pick beside the new one: what to build, what it has to do, how much work it is, and which number has to move. "Try this one on the phone" opens the prototype for the new choice. Each version keeps what you did to it, so going back brings back your own reason. A version you haven't touched starts from the AI's pick and a sample reason, and the page says so.
+The proposal fits one page. Three folds sit under it, closed until somebody wants one:
+
+- **Try it on a phone first.** The prototype, and what it has to do. Leave something out and it's gone from the phone. "Why is this here?" shows what somebody saw that put it on the list.
+- **What if you'd picked a different problem?** The whole proposal changes in place, with your first pick beside the new one. Going back brings back what you wrote.
+- **The evidence, the cost and the risks.** Also where the full record is saved.
 
 ## How it ends
 
-The last screen's main button is "Read how I built this", which opens the case study. "Try another scenario" sits beside it and goes back to the first real choice without clearing anything. It used to be one yellow "Start over", which wiped the work and led nowhere.
+The last screen's main button is "Read how I built this", which opens the case study. "Try another" sits beside it and goes back to the first real choice without clearing anything.
 
 ## Taken out because it got in the way
 
-The question "Is it a fact, or a guess?" was on the first screen twice, and pushed the two answers off the bottom of a phone. It's asked once now. The buttons on the problem and fix cards moved up under their headings, because on a laptop they were below the edge of the screen.
+It was six screens, and the last one was 5.5 phone screens long. The reason used to have a screen of its own, even for somebody who agreed with the AI. Now the box appears where you pressed, only when you go against it. The line above each headline, the "So what?" at the end and the Print button are gone too. The browser's own print still prints just the proposal.
 
 ## What to check, and where
 
@@ -66,7 +68,7 @@ The question "Is it a fact, or a guess?" was on the first screen twice, and push
 | Every button on the phone changes the phone | Sending, reminding and selling. Nothing leaves the page |
 | Printing the proposal, saving the full record | Shelfmate, its customers and every number |
 
-- The reason is filled in for you when you go with the AI, and you can change it. When you don't, the box is empty and you write it.
+- When you go with the AI, the proposal uses a sample reason and says so. When you don't, you write it.
 - Nothing is marked as working until the visitor ticks it, and the proposal says how many are left.
 - No target is shown for the number to move, because nobody in the scenario set one.
 
