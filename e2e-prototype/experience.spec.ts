@@ -96,6 +96,22 @@ test("what you leave out is gone, what you tick stays, and the record saves", as
   await expect(page.getByText("Saved to your downloads.")).toBeVisible();
 });
 
+test("everything it has to do can say why it's there, and swapping the problem swaps the list", async ({ page }) => {
+  await walk(page);
+  await open(page, "try");
+  const whys = page.locator(".reqs details");
+  await expect(whys).toHaveCount(3);
+  for (const w of await whys.all()) {
+    await w.locator("summary").click();
+    await expect(w.locator("small").first()).toBeVisible();
+  }
+  await open(page, "swap");
+  await page.locator("#swap-F2").click();
+  const cells = page.getByRole("row", { name: /^It has to/ }).getByRole("cell");
+  await expect(cells).toHaveCount(2);
+  expect(await cells.nth(0).innerText()).not.toBe(await cells.nth(1).innerText());
+});
+
 test("the last thing it has to do can't be left out, and Back works", async ({ page }) => {
   await walk(page);
   await open(page, "try");

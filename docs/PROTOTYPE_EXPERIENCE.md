@@ -36,7 +36,7 @@ Browser tests hold two rules at phone and laptop size:
 
 The proposal fits one page. Three folds sit under it, closed until somebody wants one:
 
-- **Try it on a phone first.** The prototype, and what it has to do. Leave something out and it's gone from the phone.
+- **Try it on a phone first.** The prototype, and what it has to do. Leave something out and it's gone from the phone. "Why is this here?" shows what somebody saw that put it on the list.
 - **What if you'd picked a different problem?** The whole proposal changes in place, with your first pick beside the new one. Going back brings back what you wrote.
 - **The evidence, the cost and the risks.** Also where the full record is saved.
 

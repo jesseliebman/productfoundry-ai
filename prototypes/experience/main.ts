@@ -84,7 +84,8 @@ const drawTry = (): HTMLElement => el("div", { class: "trying" }, phone(), el("u
   const out = r.review?.status === "rejected", last = !out && activeRequirements(s).length === 1;
   return el("li", { class: out ? "out" : "" }, el("h3", {}, r.title),
     el("div", { class: "row" }, !out && el("label", { class: "tick" }, el("input", { type: "checkbox", id: `v-${r.id}`, checked: worked(r), onchange: (e) => { const on = (e.target as HTMLInputElement).checked; change(r.criteria.reduce((a, c) => setVerified(a, c.id, on), s), on ? `${r.title} works.` : "Unticked."); } }), "It works"),
-      last ? el("p", { class: "aside" }, "Keep at least one.") : el("button", { type: "button", id: `k-${r.id}`, class: "small", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => change(review(s, r.id, out ? { status: "accepted" } : { status: "rejected", reason: "Left out of the first release" }), out ? `${r.title} is back.` : `${r.title} is left out.`) }, out ? "Put it back" : "Leave it out")));
+      last ? el("p", { class: "aside" }, "Keep at least one.") : el("button", { type: "button", id: `k-${r.id}`, class: "small", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => change(review(s, r.id, out ? { status: "accepted" } : { status: "rejected", reason: "Left out of the first release" }), out ? `${r.title} is back.` : `${r.title} is left out.`) }, out ? "Put it back" : "Leave it out")),
+    !out && el("details", {}, el("summary", {}, "Why is this here?"), el("ul", { class: "quotes" }, ...r.evidence.map((e) => seen(e.id)))));
 })));
 
 /** Swap the problem here and the whole proposal follows. Each version keeps what the visitor did to it. */
@@ -103,7 +104,7 @@ const drawChange = (): HTMLElement => {
     el("div", { class: "choices", role: "group", "aria-label": "Swap the problem" }, ...scenario.framings.map((f) => el("button", { type: "button", id: `swap-${f.id}`, class: "choice", "aria-pressed": String(f.id === now), onclick: () => swap(f.id) }, SHORT[f.id]!))),
     first && el("table", {}, el("caption", { class: "sr" }, "What changed in the proposal"),
       el("thead", {}, el("tr", {}, el("td", {}), el("th", { scope: "col" }, "Your first pick"), el("th", { scope: "col" }, "Now"))),
-      el("tbody", {}, row("Build", (x) => [optionOf(x)!.name]), row("The work", (x) => [SIZE[optionOf(x)!.effort]]), row("Number to move", (x) => [statement(BASELINE[x.problem.framingId!]!).text]))));
+      el("tbody", {}, row("Build", (x) => [optionOf(x)!.name]), row("It has to", (x) => activeRequirements(x).map((r) => r.title)), row("The work", (x) => [SIZE[optionOf(x)!.effort]]), row("Number to move", (x) => [statement(BASELINE[x.problem.framingId!]!).text]))));
 };
 const drawProposal = (): Kid[] => {
   const v = verdict(s), o = optionOf(s)!, base = statement(BASELINE[s.problem.framingId!]!), kept = activeRequirements(s), md = exportMarkdown(s);

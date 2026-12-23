@@ -48,4 +48,4 @@ Checked by hand-run script on the same build, with every page answering at its p
 Chromium only. Not checked with a screen reader, on a real phone, or with somebody seeing it for the first time.
 
 ## Shorter path (2026-12-23)
-Type check clean; 78 unit tests pass; 31 browser tests pass against the production build (20 of the new design, 9 of the first version and 2 of what the site serves). The tour and its tests are gone. Not done: a real phone, a real screen reader, Safari itself.
+Type check clean; 78 unit tests pass; 32 browser tests pass against the production build (21 of the new design, 9 of the first version and 2 of what the site serves). The tour and its tests are gone. Not done: a real phone, a real screen reader, Safari itself.
