@@ -2,7 +2,7 @@ import { el } from "../../src/ui/dom";
 
 /** The twelve things the prototype phone can do, one per requirement. All of it is simulated and stays on the page. */
 type Used = () => void;
-const section = (title: string, ...kids: (Node | string)[]) => el("section", { class: "px-sec", tabindex: "-1" }, el("h4", {}, title), ...kids);
+const section = (title: string, ...kids: (Node | string)[]) => el("section", { class: "px-sec", tabindex: "-1" }, el("h3", {}, title), ...kids);
 const status = (t = "") => el("p", { class: "px-status", role: "status" }, t);
 /** Some presses replace the button that was pressed. Focus then goes to the next thing in the same part of the phone. */
 function btn(label: string, press: () => void, extra: Record<string, string | boolean> = {}): HTMLButtonElement {
@@ -37,7 +37,7 @@ const features: Record<string, (used: Used) => HTMLElement> = {
   handoff: (used) => {
     const who = el("select", { "aria-label": "Send this step to" }, ...["Dana, the bookkeeper", "Lee, the web person"].map((x) => el("option", { value: x }, x)));
     const msg = status(), row = el("div", {});
-    const ask = () => row.replaceChildren(who, btn("Send", () => { const to = (who as HTMLSelectElement).value.split(",")[0]!; row.replaceChildren(el("p", {}, `Waiting on ${to} `), btn("Remind", () => (msg.textContent = `Reminder sent to ${to} (simulated)`)), btn("Take it back", () => { msg.textContent = ""; ask(); })); msg.textContent = "Sent (simulated). Keep going with the rest."; used(); }));
+    const ask = () => row.replaceChildren(who, btn("Send", () => { const to = (who as HTMLSelectElement).value.split(",")[0]!; row.replaceChildren(el("p", {}, `Waiting on ${to} `), btn("Remind", () => (msg.textContent = `Reminder sent to ${to} (simulated)`)), btn("Take it back", () => { msg.textContent = ""; ask(); })); msg.textContent = "Sent (simulated)."; used(); }));
     ask();
     return section("Don't have the bank password?", row, msg);
   },
@@ -93,10 +93,8 @@ const features: Record<string, (used: Used) => HTMLElement> = {
 };
 
 export const PHONE_FEATURES = Object.keys(features);
-/** Builds the phone with exactly the features whose requirements were kept, and says when each one is used. */
-export function buildPhone(keys: string[], used: (feature: string, said: string) => void): HTMLElement {
-  return el("div", { class: "phone", role: "group", "aria-label": "Interactive prototype" }, el("div", { class: "phone-top" }, "Shelfmate (prototype)"), el("div", { class: "px-body" }, ...keys.map((k) => {
-    const part: HTMLElement = features[k]!(() => used(k, part.querySelector(".px-status")?.textContent ?? ""));
-    return part;
-  })));
+/** One part of the phone, which says when it is used. */
+export function buildPart(key: string, used: (said: string) => void): HTMLElement {
+  const part: HTMLElement = features[key]!(() => used(part.querySelector(".px-status")?.textContent ?? ""));
+  return part;
 }
