@@ -1,5 +1,5 @@
 import { scenario as defaultScenario } from "../data/scenario";
-import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, KEY, activeCriteria, activeRequirements, countedCitations, followedAi, isFilled, optionOf, reliedOn, requirements } from "./flow";
+import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, KEY, activeCriteria, activeRequirements, countedCitations, followedAi, isFilled, leftOut, optionOf, reliedOn, requirements, sourceOf } from "./flow";
 import type { Check, Scenario, Source, State } from "./types";
 
 export const VAGUE = ["fast", "quick", "quickly", "easy", "easily", "intuitive", "seamless", "user-friendly", "simple", "robust", "modern", "etc", "as needed", "appropriate", "flexible", "best-in-class"];
@@ -25,33 +25,34 @@ function basis(s: State, sc: Scenario, k: Check): { source: Source; message?: st
   switch (k.code) {
     case "PF001": {
       const filled = sc.statements.filter((x) => isFilled(s, KEY.statement(x.id))).length, judged = sc.statements.length - filled;
-      return filled ? { source: "demo", message: `You judged ${n(judged, "statement")}. The demo filled in the other ${filled}, ${DEMO}` } : { source: "you" };
+      return filled ? { source: "demo", message: `You judged ${n(judged, "statement")}. ${sc.statements.some((x) => sourceOf(s, KEY.statement(x.id)) === "unreviewed") ? `The other ${filled} were filled in or came with a link` : `The demo filled in the other ${filled}`}, ${DEMO}` } : { source: "you" };
     }
     case "PF002":
       if (k.status === "warn") return { source: "you" };
       return { source: "demo", message: `Everything counted as a fact was watched or counted by somebody. The demo sorted most of the facts, ${DEMO}` };
     case "PF003":
-      return { source: "demo", message: `${isFilled(s, KEY.problem) ? "Nobody picked the problem." : "You picked the problem."} The demo chose the evidence listed for it, ${DEMO}` };
+      return { source: "demo", message: `${isFilled(s, KEY.problem) ? "Nobody here picked the problem." : "You picked the problem."} The demo chose the evidence listed for it, ${DEMO}` };
     case "PF004": return { source: "demo", message: `Every fact listed for the problem counts as evidence. The demo sorted them, ${DEMO}` };
     case "PF005":
       if (k.status === "fail") return { source: "unreviewed" };
+      if (sourceOf(s, KEY.option) === "unreviewed" || sourceOf(s, KEY.reason) === "unreviewed") return { source: "unreviewed", message: "The fix or the reason came with a link. Nobody here has said it's theirs." };
       if (isFilled(s, KEY.option)) return { source: "demo", message: `You didn't pick a fix or give a reason. The demo filled in the AI's pick, ${DEMO}` };
-      if (isFilled(s, KEY.reason)) return { source: "demo", message: `You picked the fix and weren't asked why. The demo filled in a note, ${DEMO}` };
       return { source: "you", message: followedAi(s, sc) ? "You agreed with the AI and said why." : "You went against the AI and said why." };
     case "PF006": return { source: "ai" };
     case "PF007": return { source: "demo", message: `Still to be proven: ${reliedOn(s, sc).join(", ")}. The demo filled in a plan to test ${reliedOn(s, sc).length === 1 ? "it" : "them"}, ${DEMO}` };
     case "PF008": {
       const filled = reqs.filter((r) => isFilled(s, KEY.requirement(r.id))).length;
-      return filled ? { source: "demo", message: `${filled} of ${reqs.length} kept by default. Nobody reviewed ${filled === 1 ? "it" : "them"}, ${DEMO}` } : { source: "you", message: `You kept or left out all ${reqs.length}.` };
+      return filled ? { source: "demo", message: `Nobody here reviewed ${filled} of the ${reqs.length}. They stayed in by default, ${DEMO}` } : { source: "you", message: `You kept or left out all ${reqs.length}.` };
     }
     case "PF009": {
       const out = reqs.filter((r) => r.review?.status === "rejected").map((r) => r.id);
+      if (out.some((id) => isFilled(s, KEY.requirement(id)))) return { source: "unreviewed", message: `Left out in the link, with no reason: ${out.join(", ")}.` };
       return { source: "demo", message: out.length ? `You left out ${out.join(", ")} and weren't asked why. The demo filled in the reason, ${DEMO}` : `Nothing was left out or reworded, ${DEMO}` };
     }
     case "PF010": return { source: "ai" };
     case "PF011": {
       const acs = activeCriteria(s, sc), left = acs.filter((a) => !s.verified[a.id]).length;
-      return left ? { source: "unverified", message: `Nobody has said that ${left} of the ${acs.length} work.` } : { source: "you", message: `You said all ${acs.length} work.` };
+      return left ? { source: "unverified", message: `Nobody has tried ${left} of the ${acs.length} and said it works.` } : { source: "you", message: `You tried what was kept and said all ${acs.length} work.` };
     }
     case "PF012": return { source: "unreviewed", message: `You weren't asked about the risks, so by the demo's default all of them are open: ${optionOf(s, sc)!.risks.map((r) => r.id).join(", ")}.` };
     default: return { source: "demo", message: `Nobody can reword anything here, ${DEMO}` };
@@ -82,7 +83,9 @@ function rules(s: State, sc: Scenario): Check[] {
   out.push(decisionOk ? c("PF005", "pass", 3, "Decision recorded with rationale", followed === false ? "You overrode the AI recommendation and recorded why." : "Decision and rationale recorded.") : c("PF005", "fail", 3, "Decision recorded with rationale", !opt ? "No option chosen." : followed === false ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters.` : "Rationale is missing."));
   if (opt && s.problem.framingId) {
     const fit = opt.fit[s.problem.framingId];
-    out.push(fit === "weak" ? c("PF006", "warn", 3, "Decision addresses the problem", `${opt.name} has a weak fit for the problem you defined. Expect it not to resolve the problem.`) : c("PF006", "pass", 3, "Decision addresses the problem", `${opt.name} has a ${fit} fit for the defined problem.`));
+    const gone = leftOut(s, sc), names = gone.map((r) => r.title).join(", "), lost = gone.map((r) => r.without).join(" ");
+    if (fit !== "weak" && gone.length) out.push(c("PF006", "warn", 3, "Decision addresses the problem", gone.some((r) => r.main) ? `The part that goes at the problem was left out: ${names}. ${lost}` : `The ${fit} fit was for all of ${opt.name}, and some was left out: ${names}. ${lost}`));
+    else out.push(fit === "weak" ? c("PF006", "warn", 3, "Decision addresses the problem", `${opt.name} has a weak fit for the problem you defined. Expect it not to resolve the problem.`) : c("PF006", "pass", 3, "Decision addresses the problem", `${opt.name} has a ${fit} fit for the defined problem.`));
   }
   if (opt) {
     const rel = reliedOn(s, sc);
@@ -102,9 +105,15 @@ function rules(s: State, sc: Scenario): Check[] {
     const noReason = reqs.filter((r) => r.review && r.review.status !== "accepted" && (r.review.reason ?? "").trim().length < MIN_REASON);
     out.push(noReason.length ? c("PF009", "fail", 4, "Changes have reasons", `Reason needed for: ${noReason.map((r) => r.id).join(", ")}.`) : c("PF009", "pass", 4, "Changes have reasons", "Every modification or rejection has a recorded reason."));
     const broken = active.filter((r) => !r.trace.problemId || !r.trace.decisionId || r.criteria.length === 0);
+    const answers = (rs: typeof reqs) => counted.filter((id) => rs.some((r) => r.evidence.some((e) => e.id === id)));
+    const lostIds = answers(reqs).filter((id) => !answers(active).includes(id));
     const weak = active.filter((r) => !r.evidence.some((e) => e.counted));
     if (broken.length) out.push(c("PF010", "fail", 4, "Requirements are traceable", `Broken trace for: ${broken.map((r) => r.id).join(", ")}.`));
     else if (weak.length) out.push(c("PF010", "warn", 4, "Requirements are traceable", `No evidence you classed as evidence supports: ${weak.map((r) => r.id).join(", ")}.`));
+    // Links that exist aren't enough. What was kept has to answer the evidence behind this problem.
+    else if (active.length && !answers(active).length) out.push(c("PF010", "warn", 4, "Requirements are traceable", "Every link holds, but nothing that was kept rests on the evidence cited for this problem."));
+    else if (active.length && leftOut(s, sc).some((r) => r.main)) out.push(c("PF010", "warn", 4, "Requirements are traceable", `Every link holds, but the part that goes at the problem was left out: ${leftOut(s, sc).filter((r) => r.main).map((r) => r.title).join(", ")}.`));
+    else if (active.length && lostIds.length) out.push(c("PF010", "warn", 4, "Requirements are traceable", `Every link holds, but nothing that was kept answers ${lostIds.join(", ")} any more.`));
     else if (active.length) out.push(c("PF010", "pass", 4, "Requirements are traceable", "Each kept requirement links to the problem, the decision, evidence and an acceptance criterion."));
     const vague = reqs.filter((r) => r.review?.status === "modified").flatMap((r) => vagueWords(r.text).map((w) => `${r.id}: "${w}"`));
     out.push(vague.length ? c("PF013", "warn", 4, "Wording is specific", `Vague wording in your edits: ${vague.join(", ")}.`) : c("PF013", "pass", 4, "Wording is specific", "No vague wording found in edited text."));

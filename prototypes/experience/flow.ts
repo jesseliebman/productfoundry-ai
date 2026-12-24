@@ -2,59 +2,89 @@ import { el } from "../../src/ui/dom";
 
 /**
  * One screen at a time. The button that moves you on is always in the same corner, and there is only ever one.
- * The address changes with each step, so the browser's own Back button works.
+ * The address changes with each step, so the browser's own Back button works. It also holds what was picked, so a
+ * reload comes back to the same place. Nothing is stored anywhere else.
  */
 export const PORTFOLIO = "https://jesseliebman.github.io/jesse-liebman-portfolio/";
 export type Kid = Node | string | null | undefined | false;
-export interface Next { label: string; go?: () => void }
-/** The last step: where the story goes next, and a way to go round again that keeps what you did. */
-export interface End { again: () => void }
+/** `last` marks the end of the path: the case study is offered there, beside something still to do here. */
+export interface Next { label: string; go?: () => void; last?: true }
 export interface Step {
   id: string;
   label: string;
   draw: () => Kid[];
   /** The one button. A string instead means there is something to do first, and says what. */
-  next: () => Next | End | string;
+  next: () => Next | string;
   /** Return true to handle Back inside the step. */
   back?: () => boolean;
 }
-export interface FlowOptions { product: string; note: string; /** The case study, offered on the last step. */ built: string; steps: Step[]; allowed: () => number }
+export interface FlowOptions {
+  product: string;
+  note: string;
+  /** The case study, offered on the last step. */
+  built: string;
+  steps: Step[];
+  allowed: () => number;
+  /** What was picked, for the address. */
+  choices: () => Record<string, string>;
+  /** Puts back what an address holds. `own` is false when it came from somewhere else, such as a link. */
+  load: (choices: URLSearchParams, own: boolean) => void;
+  /** False while choices that came with a link are still waiting for the visitor to say they're theirs. */
+  own: () => boolean;
+}
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
   const live = el("p", { class: "sr", role: "status" });
   const screen = el("main", { id: "main", tabindex: "-1" });
   const progress = el("ol", { class: "progress" });
-  const count = el("p", { class: "count" });
+  /** On a phone the step's name is in this line. On a wide screen it's on the step itself, and the count is in the bar. */
+  const now = el("p", { class: "now" }), count = el("p", { class: "count" });
   const hint = el("p", { class: "hint", id: "hint" });
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
-  const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = o.steps[at]!.next(); if (typeof n === "string" || "again" in n) return; if (n.go) n.go(); else go(at + 1); } });
+  const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = o.steps[at]!.next(); if (typeof n === "string") return; if (n.go) n.go(); else go(at + 1); } });
+  const built = el("a", { id: "built", class: "back", href: o.built }, "Read how I built this");
+  const bar = el("nav", { class: "bar", "aria-label": "Back and next" }, back, el("div", { class: "where" }, count, hint), built, next);
 
-  const built = el("a", { id: "built", class: "next", href: o.built }, "Read how I built this");
-  const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = o.steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
-  const bar = el("div", { class: "bar", role: "group", "aria-label": "Move between steps" }, back, el("div", { class: "where" }, count, hint), again, next, built);
+  /** The address for a step, with what was picked. Empty until there's something to say. */
+  function address(i: number) {
+    const picks = new URLSearchParams(o.choices()).toString();
+    return i === 0 && !picks && !location.hash ? "" : `#${o.steps[i]!.id}${picks ? `?${picks}` : ""}`;
+  }
+  /** Some preview frames refuse address changes. The steps still have to work there. */
+  function write(how: "pushState" | "replaceState") {
+    const to = address(at), state = { own: o.own() };
+    if (how === "replaceState" && location.hash === to && (history.state as { own?: boolean } | null)?.own === state.own) return;
+    try { history[how](state, "", to || undefined); } catch { /* only reload and the browser's own Back are lost */ }
+  }
 
   function redraw() {
-    const step = o.steps[at]!, focus = document.activeElement?.id;
+    const step = o.steps[at]!, had = document.activeElement as HTMLElement | null, focus = had?.id;
     screen.replaceChildren(el("section", { class: `screen s-${step.id}` }, el("div", { class: "in" }, ...step.draw())));
     refresh();
-    if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
+    if (document.activeElement === had) return;
+    // The same control if it was kept, or the new one with the same name.
+    if (had?.isConnected) had.focus({ preventScroll: true });
+    else if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
   }
-  /** Only the step names and the button, so typing in a box never redraws the box. */
+  /** Only the step names, the button and the address, so typing in a box never redraws the box. */
   function refresh() {
-    const reach = o.allowed(), n = o.steps[at]!.next();
-    progress.replaceChildren(...o.steps.map((x, i) => el("li", {}, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > Math.min(seen, reach), onclick: () => go(i) }, el("span", { class: "sr" }, `Step ${i + 1}: `), x.label))));
-    count.textContent = `Step ${at + 1} of ${o.steps.length}`;
+    const reach = o.allowed(), n = o.steps[at]!.next(), focused = document.activeElement?.closest("li")?.dataset.step;
+    progress.replaceChildren(...o.steps.map((x, i) => el("li", { "data-step": i }, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > Math.min(seen, reach), onclick: () => go(i) }, el("span", { class: "n", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "sr" }, `Step ${i + 1}: `), el("span", { class: "name" }, x.label)))));
+    if (focused) progress.querySelector<HTMLElement>(`[data-step="${focused}"] button`)?.focus({ preventScroll: true });
+    now.textContent = count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
     back.hidden = at === 0;
-    const end = typeof n !== "string" && "again" in n;
-    bar.classList.toggle("end", end);
-    built.hidden = again.hidden = !end;
-    next.hidden = typeof n === "string" || end;
+    const last = typeof n !== "string" && !!n.last;
+    bar.classList.toggle("end", last);
+    built.hidden = !last;
+    next.hidden = typeof n === "string";
     hint.textContent = typeof n === "string" ? n : "";
-    if (typeof n !== "string" && !("again" in n)) next.textContent = n.label;
+    if (typeof n !== "string") next.textContent = n.label;
+    write("replaceState");
   }
+  const clamp = (i: number) => Math.max(0, Math.min(i, o.steps.length - 1, o.allowed()));
   function show(i: number, focus = true) {
-    at = Math.max(0, Math.min(i, o.steps.length - 1, o.allowed()));
+    at = clamp(i);
     seen = Math.max(seen, at);
     redraw();
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -62,24 +92,29 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     document.title = `${o.steps[at]!.label} · ${o.product}`;
   }
   function go(i: number) {
-    const to = Math.max(0, Math.min(i, o.steps.length - 1, o.allowed()));
-    // Some preview frames refuse address changes. The steps still have to work there.
-    if (to !== at) try { history.pushState(null, "", `#${o.steps[to]!.id}`); } catch { /* only the browser's own Back is lost */ }
+    const to = clamp(i);
+    if (to !== at) { at = to; write("pushState"); }
     show(to);
   }
-  const fromAddress = () => Math.max(0, o.steps.findIndex((x) => `#${x.id}` === location.hash));
-  window.addEventListener("popstate", () => show(fromAddress()));
+  /** Reads the address. Anything it can't make sense of is left out, and the address is put right afterwards. */
+  function read(own: boolean): number {
+    const [id, picks] = location.hash.slice(1).split("?");
+    if (picks) o.load(new URLSearchParams(picks), own);
+    return Math.max(0, o.steps.findIndex((x) => x.id === id));
+  }
+  // An entry this page wrote only says which step. Anything else is an address somebody typed or pasted.
+  window.addEventListener("popstate", () => show(history.state ? Math.max(0, o.steps.findIndex((x) => x.id === location.hash.slice(1).split("?")[0])) : read(false)));
 
   root.append(
     el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "By Jesse Liebman"), el("p", { class: "made-up" }, o.note)),
-    el("nav", { class: "path", "aria-label": "Steps" }, progress),
+    el("nav", { class: "path", "aria-label": "Steps" }, now, progress),
     screen,
     bar,
     live);
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
   return {
     go, redraw, refresh,
-    start: () => show(fromAddress(), false),
+    start: () => show(read((history.state as { own?: boolean } | null)?.own === true), false),
     say: (t: string) => { live.textContent = t; },
   };
 }

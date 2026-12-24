@@ -1,4 +1,4 @@
-import { activeRequirements, aiRecommendation, contributions, followedAi, isFilled, KEY, optionOf, reliedOn, requirements } from "./flow";
+import { activeRequirements, aiRecommendation, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf } from "./flow";
 import { md } from "./markdown";
 import { READINESS_LABEL, readiness } from "./validate";
 import type { Check, Scenario, Source, State } from "./types";
@@ -26,10 +26,10 @@ export function decisions(s: State, sc: Scenario): string[] {
   const out: string[] = [], opt = optionOf(s, sc), problem = sc.framings.find((f) => f.id === s.problem.framingId);
   for (const x of sc.statements) if (!isFilled(s, KEY.statement(x.id))) out.push(`Judged one statement: "${x.text}" You called it ${kindWord(s.classifications[x.id])}.`);
   if (problem && !isFilled(s, KEY.problem)) out.push(`Chose the problem: ${problem.statement}`);
-  if (opt && !isFilled(s, KEY.option)) out.push(`Chose the fix: ${opt.name}. ${followedAi(s, sc) ? "You agreed with the AI" : "You went against the AI"}${isFilled(s, KEY.reason) ? "." : s.decision.how === "typed" ? ", and wrote your own reason." : ", and pressed a ready-made reason."}`);
+  if (opt && !isFilled(s, KEY.option)) out.push(`Chose the fix: ${opt.name}. ${followedAi(s, sc) ? "You agreed with the AI" : "You went against the AI"}${s.decision.how === "typed" ? ", and wrote your own reason." : ", and pressed a ready-made reason."}`);
   for (const r of requirements(s, sc)) {
     if (!isFilled(s, KEY.requirement(r.id))) out.push(`${r.review?.status === "rejected" ? "Left out" : "Kept"}: ${r.title}.`);
-    if (r.review?.status !== "rejected" && r.criteria.every((c) => s.verified[c.id])) out.push(`Said it works: ${r.title}.`);
+    if (r.review?.status !== "rejected" && r.criteria.every((c) => s.verified[c.id])) out.push(`Tried it and said it works: ${r.title}.`);
   }
   return out;
 }
@@ -39,7 +39,7 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   const opt = optionOf(s, sc)!, framing = sc.framings.find((f) => f.id === s.problem.framingId)!, rec = aiRecommendation(framing.id, sc)!;
   const lines: string[] = [];
   const L = (x = "") => lines.push(x);
-  const from = (key: string): Source => (isFilled(s, key) ? "demo" : "you");
+  const from = (key: string): Source => sourceOf(s, key);
   /** One line, one origin. */
   const item = (text: string, source: Source) => L(`- ${text} [${SOURCE_LABEL[source]}]`);
   const row = (source: Source, ...cells: string[]) => L(`| ${[...cells, SOURCE_LABEL[source]].join(" | ")} |`);
@@ -75,15 +75,26 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   item(`Note: ${md(s.problem.rationale)}`, "demo");
   L();
   L(`## The fix (D-${opt.id})`);
-  item(`Which fix: **${md(opt.name)}**`, isFilled(s, KEY.option) ? "ai" : "you");
-  item(`What it is: ${md(opt.summary)}`, "ai");
-  item(`How well it fits the problem: ${opt.fit[framing.id]}. ${EFFORT[opt.effort]} build`, "ai");
+  item(`Which fix: **${md(opt.name)}**`, from(KEY.option) === "demo" ? "ai" : from(KEY.option));
+  item(`${leftOut(s, sc).length ? "What it was before some was left out" : "What it is"}: ${md(opt.summary)}`, "ai");
+  item(`How well ${leftOut(s, sc).length ? "all of it would fit" : "it fits"} the problem: ${opt.fit[framing.id]}`, "ai");
+  for (const r of leftOut(s, sc)) {
+    item(`Left out: ${md(r.title)}`, from(KEY.requirement(r.id)));
+    item(`What leaving that out weakens: ${md(r.without!)}`, "ai");
+  }
+  item(`Size of the job: ${EFFORT[opt.effort]}`, "ai");
   item(`What it costs: ${md(opt.costs.join(". "))}`, "ai");
-  item(`What the AI would pick: ${md(sc.options.find((o) => o.id === rec.optionId)!.name)}. Its rule is the best fit, then the smaller build`, "ai");
-  if (isFilled(s, KEY.option)) item("Reason: none. You didn't pick this fix, so nobody has said why", "unreviewed");
-  else if (isFilled(s, KEY.reason)) item("Reason: none. You weren't asked why", "unreviewed");
+  item(`What the AI would pick: ${md(sc.options.find((o) => o.id === rec.optionId)!.name)}. Its rule is the best fit, then the smaller job`, "ai");
+  if (from(KEY.reason) === "unreviewed") item(`Reason that came with the link: "${md(s.decision.rationale)}"`, "unreviewed");
+  else if (isFilled(s, KEY.option)) item("Reason: none. You didn't pick this fix, so nobody has said why", "unreviewed");
   else item(`Rationale (human), ${s.decision.how === "typed" ? "in your own words" : "a ready-made reason you pressed"}: "${md(s.decision.rationale)}"`, "you");
   L();
+  if (sc.outcome) {
+    L("## The number to move");
+    item(`${sc.outcome.id}: ${md(sc.outcome.text)} ${md(sc.outcome.source)}`, "demo");
+    item("Target: none. Nobody has set one", "unreviewed");
+    L();
+  }
   L("## What still has to be proven");
   for (const id of reliedOn(s, sc)) item(`${id}: ${md(sc.statements.find((x) => x.id === id)!.text)} The plan is to test it. Nobody has yet`, from(KEY.assumption(id)));
   L();
@@ -92,8 +103,8 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   L();
   table("Id", "Requirement", "In or out");
   for (const r of requirements(s, sc)) {
-    const out = r.review?.status === "rejected", filled = isFilled(s, KEY.requirement(r.id));
-    row(filled ? "demo" : "you", r.id, md(r.text), out ? "left out by you, and you weren't asked why" : filled ? "kept by default" : "kept by you");
+    const out = r.review?.status === "rejected", by = from(KEY.requirement(r.id));
+    row(by, r.id, md(r.text), by === "unreviewed" ? `${out ? "left out" : "kept"} in the link` : out ? "left out by you, and you weren't asked why" : by === "demo" ? "kept by default" : "kept by you");
   }
   L();
   L("## Traceability matrix (what was kept)");
@@ -102,12 +113,12 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   L();
   L("## Acceptance criteria");
   for (const r of activeRequirements(s, sc)) for (const a of r.criteria) {
-    const works = !!s.verified[a.id];
-    item(`**${a.id}** Given ${md(a.given)}, when ${md(a.when)}, then ${md(a.then)}.${works ? " You said it works." : ""}`, works ? "you" : "unverified");
+    const works = !!s.verified[a.id], tried = !!s.tried?.[r.id];
+    item(`**${a.id}** Given ${md(a.given)}, when ${md(a.when)}, then ${md(a.then)}.${works ? " You tried this and said it works." : tried ? " You tried this and didn't say it works." : ""}`, works ? "you" : "unverified");
   }
   L();
   L("## Checks");
-  for (const k of checks) item(`${{ pass: k.source === "demo" ? "DEFAULT" : "PASS", warn: "OPEN", fail: "FAIL" }[k.status]} ${k.code} ${md(k.title)}: ${md(k.message)}`, k.source!);
+  for (const k of checks) item(`${{ pass: k.source === "demo" ? "DEFAULT" : k.source === "unreviewed" ? "NOT REVIEWED" : "PASS", warn: "OPEN", fail: "FAIL" }[k.status]} ${k.code} ${md(k.title)}: ${md(k.message)}`, k.source!);
   L();
   L("## Risks");
   for (const k of opt.risks) {

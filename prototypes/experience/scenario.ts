@@ -44,9 +44,9 @@ export const scenario: Scenario = {
         { id: "O1-K2", text: "The person who gets handed a step may ignore the email.", mitigation: "Show the step as waiting, with a Remind button, so the seller knows where it is." },
       ],
       requirements: [
-        { id: "O1-R1", title: "See every step", text: "A seller can see every setup step, how long each one takes, and how much time is left.", evidence: ["S01", "S11"], feature: "map", criteria: [{ id: "O1-R1-A1", given: "a new trial", when: "the seller opens setup", then: "every step shows its time, and the total time left is at the top" }] },
-        { id: "O1-R2", title: "Hand a step to somebody", text: "A seller can send one step to the person who has the password, and keep going with the rest.", evidence: ["S03"], feature: "handoff", criteria: [{ id: "O1-R2-A1", given: "a step that needs a password the seller doesn't have", when: "the seller picks a person and selects Send", then: "the step shows that person's name and the seller can keep going" }, { id: "O1-R2-A2", given: "a step that was handed over", when: "the seller opens setup", then: "the step is listed as waiting, with a Remind button" }] },
-        { id: "O1-R3", title: "Stop and come back", text: "A seller can stop in the middle of setup and come back to the same place.", evidence: ["S01"], feature: "resume", criteria: [{ id: "O1-R3-A1", given: "a half-finished step", when: "the seller leaves and comes back", then: "setup opens on that step with everything still typed in" }] },
+        { id: "O1-R1", title: "See every step", text: "A seller can see every setup step, how long each one takes, and how much time is left.", without: "Sellers still can't see how much is left.", main: true, evidence: ["S01", "S11"], feature: "map", criteria: [{ id: "O1-R1-A1", given: "a new trial", when: "the seller opens setup", then: "every step shows its time, and the total time left is at the top" }] },
+        { id: "O1-R2", title: "Hand a step to somebody", text: "A seller can send one step to the person who has the password, and keep going with the rest.", without: "Sellers still get stuck waiting on somebody else.", evidence: ["S03"], feature: "handoff", criteria: [{ id: "O1-R2-A1", given: "a step that needs a password the seller doesn't have", when: "the seller picks a person and selects Send", then: "the step shows that person's name and the seller can keep going" }, { id: "O1-R2-A2", given: "a step that was handed over", when: "the seller opens setup", then: "the step is listed as waiting, with a Remind button" }] },
+        { id: "O1-R3", title: "Stop and come back", text: "A seller can stop in the middle of setup and come back to the same place.", without: "Sellers still have to finish in one sitting.", evidence: ["S01"], feature: "resume", criteria: [{ id: "O1-R3-A1", given: "a half-finished step", when: "the seller leaves and comes back", then: "setup opens on that step with everything still typed in" }] },
       ],
     },
     {
@@ -64,9 +64,9 @@ export const scenario: Scenario = {
         { id: "O2-K2", text: "A long list of mistakes could feel worse than one error message.", mitigation: "Show the three fixes that clear the most rows first." },
       ],
       requirements: [
-        { id: "O2-R1", title: "Load the good rows", text: "The rows that are fine load right away, even when others are not.", evidence: ["S02", "S13"], feature: "load", criteria: [{ id: "O2-R1-A1", given: "a list with some bad rows", when: "the seller loads it", then: "the good rows load and the bad ones are counted" }] },
-        { id: "O2-R2", title: "Say what is wrong in plain words", text: "Each mistake names the row, the problem and the fix.", evidence: ["S13"], feature: "explain", criteria: [{ id: "O2-R2-A1", given: "a row that did not load", when: "the seller opens it", then: "it says which product, what is wrong and what to change" }] },
-        { id: "O2-R3", title: "Fix it without starting over", text: "A seller can fix one row in place, without loading the list again.", evidence: ["S02"], feature: "fix", criteria: [{ id: "O2-R3-A1", given: "a row with a missing price", when: "the seller types a price and selects Save", then: "that row loads and the rest of the list is untouched" }] },
+        { id: "O2-R1", title: "Load the good rows", text: "The rows that are fine load right away, even when others are not.", without: "One bad row still stops the whole list.", main: true, evidence: ["S02", "S13"], feature: "load", criteria: [{ id: "O2-R1-A1", given: "a list with some bad rows", when: "the seller loads it", then: "the good rows load and the bad ones are counted" }] },
+        { id: "O2-R2", title: "Say what is wrong in plain words", text: "Each mistake names the row, the problem and the fix.", without: "Sellers still aren't told what's wrong.", evidence: ["S13"], feature: "explain", criteria: [{ id: "O2-R2-A1", given: "a row that did not load", when: "the seller opens it", then: "it says which product, what is wrong and what to change" }] },
+        { id: "O2-R3", title: "Fix it without starting over", text: "A seller can fix one row in place, without loading the list again.", without: "One mistake still means loading the whole list again.", evidence: ["S02"], feature: "fix", criteria: [{ id: "O2-R3-A1", given: "a row with a missing price", when: "the seller types a price and selects Save", then: "that row loads and the rest of the list is untouched" }] },
       ],
     },
     {
@@ -84,10 +84,31 @@ export const scenario: Scenario = {
         { id: "O3-K2", text: "Sellers may stop at one product.", mitigation: "Show what the next step adds as soon as the first product is up." },
       ],
       requirements: [
-        { id: "O3-R1", title: "Pick one product", text: "A seller can choose one product and put it up for sale before the rest of setup.", evidence: ["S04", "S14"], feature: "one", criteria: [{ id: "O3-R1-A1", given: "a new trial", when: "the seller picks a product and selects Put it up", then: "that product is marked for sale" }] },
-        { id: "O3-R2", title: "See what a shopper sees", text: "A seller can see the product the way a shopper will, before it goes up.", evidence: ["S14"], feature: "shopper", criteria: [{ id: "O3-R2-A1", given: "a chosen product", when: "the seller selects See it as a shopper", then: "the photo, price and shipping show the way a shopper sees them" }] },
-        { id: "O3-R3", title: "Take it down", text: "A seller can take the product down in one step.", evidence: ["S04"], feature: "down", criteria: [{ id: "O3-R3-A1", given: "a product that is up for sale", when: "the seller selects Take it down", then: "it stops being for sale right away" }] },
+        { id: "O3-R1", title: "Pick one product", text: "A seller can choose one product and put it up for sale before the rest of setup.", without: "Sellers still don't get anything up for sale on the first day.", main: true, evidence: ["S04", "S14"], feature: "one", criteria: [{ id: "O3-R1-A1", given: "a new trial", when: "the seller picks a product and selects Put it up", then: "that product is marked for sale" }] },
+        { id: "O3-R2", title: "See what a shopper sees", text: "A seller can see the product the way a shopper will, before it goes up.", without: "Sellers still can't check a product before shoppers see it.", evidence: ["S14"], feature: "shopper", criteria: [{ id: "O3-R2-A1", given: "a chosen product", when: "the seller selects See it as a shopper", then: "the photo, price and shipping show the way a shopper sees them" }] },
+        { id: "O3-R3", title: "Take it down", text: "A seller can take the product down in one step.", without: "Sellers still have no quick way to undo a mistake.", evidence: ["S04"], feature: "down", criteria: [{ id: "O3-R3-A1", given: "a product that is up for sale", when: "the seller selects Take it down", then: "it stops being for sale right away" }] },
+      ],
+    },
+    {
+      id: "O4",
+      name: "Two-week test",
+      summary: "Don't build anything yet. Do setup side by side with 20 new sellers, and count who finishes.",
+      benefits: ["Shows which problem really stops people", "Costs two weeks, not a big build"],
+      costs: ["Two weeks of one person's time", "It only helps the 20 sellers in it"],
+      effort: "low",
+      reach: "low",
+      fit: { F1: "partial", F2: "partial", F3: "partial" },
+      reliesOn: [],
+      risks: [
+        { id: "O4-K1", text: "Twenty sellers may not be like everybody else.", mitigation: "Take the next 20 who sign up, not the 20 who are easiest to reach." },
+        { id: "O4-K2", text: "Helping by hand could make setup look better than it is.", mitigation: "Write down every time somebody had to step in." },
+      ],
+      requirements: [
+        { id: "O4-R1", title: "Do setup together", text: "A new seller can pick a time to do setup with somebody from the team.", without: "Nobody watches what happens, so you only know what sellers tell you.", evidence: ["S01", "S02"], feature: "together", criteria: [{ id: "O4-R1-A1", given: "a new trial", when: "the seller picks a time and selects Book it", then: "the time is booked and setup waits until then" }] },
+        { id: "O4-R2", title: "Write down what stopped them", text: "The helper can mark what stopped each seller.", without: "You still won't know which problem stops people.", evidence: ["S03", "S13", "S14"], feature: "stopped", criteria: [{ id: "O4-R2-A1", given: "a seller who got stuck", when: "the helper picks what stopped them", then: "that reason goes up by one" }] },
+        { id: "O4-R3", title: "Count who finishes", text: "The team can see how many of the 20 sellers finished setup.", without: "You still won't know if any of it helped.", main: true, evidence: ["S04", "S11"], feature: "tally", criteria: [{ id: "O4-R3-A1", given: "a seller in the test", when: "the helper marks them finished", then: "the count goes up by one, out of 20" }] },
       ],
     },
   ],
+  outcome: { id: "S15", text: "38% of the people who start a free trial finish setup.", kind: "evidence", sourceType: "observation", source: "Trial records, last quarter", aiSuggestion: "evidence", aiNote: "Measured in the product." },
 };

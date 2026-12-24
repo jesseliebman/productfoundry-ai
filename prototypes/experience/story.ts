@@ -3,18 +3,44 @@
  * ./scenario. Everything filled in here is marked as filled in, and only a visitor's press takes the mark off.
  */
 import { scenario } from "./scenario";
-import { adoptFraming, aiRecommendation, chooseOption, classify, fill, initialState, isFilled, KEY, reliedOn, requirements, review, setDecisionRationale, setDisposition, setProblemRationale, stepStatus, toggleCite } from "../../src/core/flow";
+import { adoptFraming, aiRecommendation, chooseOption, classify, fill, fromLink, initialState, KEY, MIN_OVERRIDE_RATIONALE, reliedOn, requirements, review, setDecisionRationale, setDisposition, setProblemRationale, setTried, setVerified, sourceOf, stepStatus, toggleCite } from "../../src/core/flow";
 import { readiness, validate } from "../../src/core/validate";
-import type { Kind, State } from "../../src/core/types";
+import type { Kind, Option, State } from "../../src/core/types";
 
 export const statement = (id: string) => scenario.statements.find((x) => x.id === id)!;
 /** Repeated in meetings; none of the three rests on an observation. */
 export const MEETING_CLAIMS = ["S05", "S10", "S06"];
 export const TESTED_CLAIM = "S05";
 export const SHORT: Record<string, string> = { F1: "Nobody can see how much is left", F2: "The product list won't load", F3: "They never see it work" };
-/** The number each problem would have to move. No targets: nobody in the scenario has set one. */
-export const BASELINE: Record<string, string> = { F1: "S03", F2: "S02", F3: "S04" };
-const AI_NOTE = "The AI would pick this one. Its rule is the best fit, then the smaller build.";
+/** What somebody saw of each problem, shown on its card. Each was counted its own way, so they can't be ranked by size. */
+export const BASELINE: Record<string, string> = { F1: "S11", F2: "S02", F3: "S04" };
+/** Stands in for a reason when nobody gave one. Never shown as anybody's reason. */
+const AI_NOTE = "Nobody gave a reason. The AI's rule is the best fit, then the smaller job.";
+
+/** The test isn't a build, so it has its own words. */
+const isTest = (o: Option) => o.id === "O4";
+export const headline = (o: Option) => (isTest(o) ? "Run a two-week test first." : `Build the ${o.name.toLowerCase()}.`);
+export const pickLabel = (o: Option) => (isTest(o) ? "Do this first" : "Build this");
+const SIZE = { low: "Small", medium: "Medium", high: "Big" };
+export const size = (o: Option) => (isTest(o) ? "Two weeks, nothing to build" : `${SIZE[o.effort]} build`);
+const FIT = { strong: "Goes right at your problem", partial: "Helps your problem a little", weak: "Mostly misses your problem" };
+export const fitLine = (o: Option, framingId: string) => (isTest(o) ? "Tells you if you're right, and fixes nothing yet" : FIT[o.fit[framingId]!]);
+
+/** Three reasons that fit the pick, ready to press. The last one always admits a doubt. */
+export function reasonsFor(o: Option, framingId: string): string[] {
+  if (isTest(o)) return ["I'd rather find out cheaply before we build anything.", "We don't know enough yet to pick a build.", "It's the safe choice, and it might just slow us down."];
+  const own: Record<string, string> = {
+    O1: "Seeing every step helps, whatever people get stuck on.",
+    O2: "41 people wrote in about their list, so it's worth fixing.",
+    O3: "Sellers should see it work before they do the rest.",
+  };
+  const byFit = {
+    strong: ["It goes right at the problem I picked.", "It looked the most direct, but I haven't checked."],
+    partial: ["It helps with this problem, and with others too.", "It might not be enough, and I haven't checked."],
+    weak: ["I know it mostly misses this problem, but I'd still do it first.", "It's a hunch, and I haven't checked."],
+  }[o.fit[framingId]!];
+  return [byFit[0]!, own[o.id]!, byFit[1]!];
+}
 
 /** What nobody is asked about once there's a fix: the drafts are kept and the guesses are down to be tested. Risks stay open. */
 function fillIn(s: State): State {
@@ -36,25 +62,40 @@ export function withFraming(framingId: string): State {
 }
 
 /* ---------- what the visitor did ---------- */
-export const judged = (s: State) => !isFilled(s, KEY.statement(TESTED_CLAIM));
-export const pickedProblem = (s: State) => !isFilled(s, KEY.problem);
-export const pickedFix = (s: State) => !isFilled(s, KEY.option);
+/** Filled in by the demo doesn't count as picked. A choice that came with a link does, until the visitor changes it. */
+const picked = (s: State, key: string) => sourceOf(s, key) !== "demo";
+export const judged = (s: State) => picked(s, KEY.statement(TESTED_CLAIM));
+export const pickedProblem = (s: State) => picked(s, KEY.problem);
+export const pickedFix = (s: State) => picked(s, KEY.option);
+export const cameWithLink = (s: State) => Object.values(s.filled ?? {}).includes("unreviewed");
 /** The visitor picks a problem. Their call on the claim comes along, and the fix is open again. */
 export function withProblem(s: State, framingId: string): State {
   const n = withFraming(framingId);
-  return adoptFraming(judged(s) ? judge(n, s.classifications[TESTED_CLAIM]!) : n, scenario, framingId);
+  if (!judged(s)) return adoptFraming(n, scenario, framingId);
+  const key = KEY.statement(TESTED_CLAIM), said = judge(n, s.classifications[TESTED_CLAIM]!);
+  return adoptFraming(sourceOf(s, key) === "unreviewed" ? fromLink(said, [key]) : said, scenario, framingId);
 }
-/** The visitor picks a fix. Agreeing with the AI asks for nothing more. Going against it waits for a reason. */
+/** The visitor picks a fix. Agree with the AI or not, it waits for a reason. */
 export function withOption(s: State, optionId: string): State {
-  const same = aiRecommendation(s.problem.framingId)!.optionId === optionId;
   const next = chooseOption(s, optionId);
   // Picking the fix that's already there keeps what the visitor did to it.
-  const n = setDecisionRationale(s.decision.optionId === optionId ? next : fillIn(next), same ? AI_NOTE : "");
-  return same ? fill(n, KEY.reason) : n;
+  return setDecisionRationale(s.decision.optionId === optionId ? next : fillIn(next), "");
 }
+/** The visitor leaves something out, or puts it back. Nobody asks them why, so the note is marked as filled in. */
+export const leaveOut = (s: State, id: string): State => fill(review(s, id, { status: "rejected", reason: "Left out of the first release" }), KEY.requirementReason(id));
+export const putBack = (s: State, id: string): State => review(s, id, { status: "accepted" });
+/** Saying it works counts only after that part of the phone was used. */
+export function sayItWorks(s: State, id: string, works: boolean): State {
+  if (!s.tried?.[id]) return s;
+  return requirements(s).find((r) => r.id === id)!.criteria.reduce((a, c) => setVerified(a, c.id, works), s);
+}
+export const works = (s: State, id: string) => requirements(s).find((r) => r.id === id)!.criteria.every((c) => s.verified[c.id]);
+export const markTried = setTried;
 
 export const judge = (s: State, kind: Kind): State => classify(s, TESTED_CLAIM, kind);
-export const decided = (s: State) => stepStatus(s)[2]!.complete;
+/** Agreeing takes as good a reason as disagreeing: the same number of letters, or one press. */
+export const lettersLeft = (s: State) => Math.max(0, MIN_OVERRIDE_RATIONALE - s.decision.rationale.trim().length);
+export const decided = (s: State) => stepStatus(s)[2]!.complete && lettersLeft(s) === 0;
 export const specified = (s: State) => stepStatus(s)[3]!.complete;
 export const verdict = (s: State) => {
   const checks = validate(s), r = readiness(checks);

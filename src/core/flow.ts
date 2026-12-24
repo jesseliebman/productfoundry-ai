@@ -38,14 +38,27 @@ export const KEY = {
 export function fill(s: State, ...keys: string[]): State {
   const n = clone(s);
   n.filled = { ...n.filled };
-  for (const k of keys) n.filled[k] = true;
+  for (const k of keys) n.filled[k] = "demo";
+  return n;
+}
+/** Marks everything a person seems to have chosen as unreviewed: it came with a link, so nobody here chose it. */
+export function fromLink(s: State, keys: string[]): State {
+  const n = clone(s);
+  n.filled = { ...n.filled };
+  for (const k of keys) if (!n.filled[k]) n.filled[k] = "unreviewed";
+  return n;
+}
+/** The visitor says the choices that came with the link are theirs. */
+export function claim(s: State): State {
+  const n = clone(s);
+  for (const [k, v] of Object.entries(n.filled ?? {})) if (v === "unreviewed") delete n.filled![k];
   return n;
 }
 function own(n: State, ...keys: string[]) { if (n.filled) for (const k of keys) delete n.filled[k]; }
 /** Forgets the marks on work that was just cleared. */
 function drop(n: State, keep: (key: string) => boolean) { if (n.filled) for (const k of Object.keys(n.filled)) if (!keep(k)) delete n.filled[k]; }
 export const isFilled = (s: State, key: string): boolean => !!s.filled?.[key];
-export const sourceOf = (s: State, key: string): Source => (isFilled(s, key) ? "demo" : "you");
+export const sourceOf = (s: State, key: string): Source => s.filled?.[key] ?? "you";
 
 export function classify(s: State, id: string, kind: Kind): State {
   const n = clone(s);
@@ -69,6 +82,7 @@ export function adoptFraming(s: State, sc: Scenario, framingId: string): State {
     n.reviews = {};
     n.verified = {};
     n.riskActions = {};
+    delete n.tried;
     drop(n, (k) => k.startsWith(KEY.statement("")));
   }
   own(n, KEY.problem);
@@ -98,6 +112,7 @@ export function chooseOption(s: State, optionId: string): State {
     n.verified = {};
     n.riskActions = {};
     n.dispositions = {};
+    delete n.tried;
     drop(n, (k) => [KEY.statement(""), KEY.problem, KEY.cited, KEY.reason].some((x) => k.startsWith(x)));
   }
   own(n, KEY.option);
@@ -136,6 +151,12 @@ export function clearReview(s: State, reqId: string): State {
 export function setVerified(s: State, acId: string, v: boolean): State {
   const n = clone(s);
   n.verified[acId] = v;
+  return n;
+}
+
+export function setTried(s: State, reqId: string): State {
+  const n = clone(s);
+  n.tried = { ...n.tried, [reqId]: true };
   return n;
 }
 
@@ -196,6 +217,8 @@ export function requirements(s: State, sc: Scenario = defaultScenario): TracedRe
       id: r.id,
       optionId: o.id,
       title: r.title,
+      without: r.without,
+      main: r.main,
       originalText: r.text,
       text: rv?.status === "modified" && rv.text ? rv.text : r.text,
       review: rv,
@@ -212,6 +235,9 @@ export const activeRequirements = (s: State, sc: Scenario = defaultScenario) => 
 export function activeCriteria(s: State, sc: Scenario = defaultScenario) {
   return activeRequirements(s, sc).flatMap((r) => r.criteria.map((c) => ({ ...c, requirementId: r.id })));
 }
+
+/** What was left out, for requirements that say what that costs. */
+export const leftOut = (s: State, sc: Scenario = defaultScenario) => requirements(s, sc).filter((r) => r.review?.status === "rejected" && r.without);
 
 export interface StepStatus {
   complete: boolean;
