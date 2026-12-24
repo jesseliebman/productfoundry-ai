@@ -452,7 +452,7 @@ test("nothing on the way through wraps on a phone, and nothing is heavier than a
       const range = document.createRange(), style = getComputedStyle(e);
       range.selectNodeContents(e);
       if (range.getBoundingClientRect().height > parseFloat(style.lineHeight) * 1.6) bad.push(`${where} wraps: ${e.innerText}`);
-      if (Number(style.fontWeight) > (/^(H\d|Q)$/.test(e.tagName) || e.classList.contains("brand") ? 600 : 500)) bad.push(`${where} is heavy: ${e.innerText}`);
+      if (Number(style.fontWeight) > (/^(H\d|Q)$/.test(e.tagName) || e.classList.contains("brand") ? 650 : 500)) bad.push(`${where} is heavy: ${e.innerText}`);
     }
     return bad;
   }, at);

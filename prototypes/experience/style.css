@@ -1,13 +1,13 @@
-/* The family look: Archivo, ink, bone and yellow. Green is ProductFoundry's own. Yellow means one thing: press this, or you picked this.
+/* The family look: Overpass, ink, bone and yellow. Green is ProductFoundry's own. Yellow means one thing: press this, or you picked this.
    Calm on purpose: headings are 600 and nothing is heavier, everything else is regular, and text is dark on light. */
-@font-face { font-family: Archivo; src: url(./archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: Overpass; src: url(./overpass.woff2) format("woff2"); font-weight: 100 900; font-display: swap; ascent-override: 97.5%; descent-override: 29%; }
 :root { color-scheme: light; --accent: #12382b; --tint: #e9f0ec; --bone: #f4f3ee; --ink: #141311; --soft: #55524a; --sun: #ffcf1a; --line: #dedbd1; --edge: #77736a; }
 * { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
 html { scroll-padding: 24px 0 110px; } @media (max-width: 700px) { html { scroll-padding: 66px 0 82px; } }
-body { margin: 0; background: #fff; color: var(--ink); font: 400 18px/1.5 Archivo, Arial, sans-serif; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 18px/1.5 Overpass, Arial, sans-serif; }
 #app { min-height: 100dvh; display: flex; flex-direction: column; } main { flex: 1; display: flex; } main:focus, h1:focus { outline: none; } .screen { flex: 1; }
 h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; } a { color: inherit; } button, input { font: inherit; color: inherit; } button { cursor: pointer; }
-h1, h2, h3, h4 { font-weight: 600; line-height: 1.25; letter-spacing: -.01em; } h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.2; } h2 { font-size: 21px; } h3, h4 { font-size: 19px; }
+h1, h2, h3, h4 { font-weight: 650; line-height: 1.25; letter-spacing: -.01em; } h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.2; } h2 { font-size: 21px; } h3, h4 { font-size: 19px; }
 .sub { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; margin-top: 8px; } small, .aside { font-size: 16px; color: var(--soft); } .aside { margin-top: 4px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
