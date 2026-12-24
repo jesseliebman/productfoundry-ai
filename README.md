@@ -55,8 +55,8 @@ The front page is the new design. The first version is kept whole at `first-vers
 ## Security and IP notes
 Dynamic text is rendered through `textContent`; export text is escaped. No network calls, analytics, or secrets.
 
-## License
-The source code is under the [MIT License](LICENSE). Original written content, case studies, demonstration narratives, screenshots and visual assets are © 2026 Jesse Liebman, all rights reserved. [LICENSE-CONTENT.md](LICENSE-CONTENT.md) says which is which, including in files that hold both.
+## Copyright
+© 2026 Jesse Liebman. All rights reserved. This is a portfolio project, not open source: you're welcome to try the demo and read the code, but not to reuse it. See [LICENSE](LICENSE).
 
 The Archivo font has [its own license](prototypes/experience/ARCHIVO-LICENSE.txt).
 
