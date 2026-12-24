@@ -14,6 +14,9 @@ export const TESTED_CLAIM = "S05";
 export const SHORT: Record<string, string> = { F1: "Nobody can see how much is left", F2: "The product list won't load", F3: "They never see it work" };
 /** What somebody saw of each problem, shown on its card. Each was counted its own way, so they can't be ranked by size. */
 export const BASELINE: Record<string, string> = { F1: "S11", F2: "S02", F3: "S04" };
+/** The same facts in a few words. The full sentences, with their sources, are in the evidence and the record. */
+export const SEEN: Record<string, string> = { F1: "31% of people who quit said so.", F2: "41 people wrote to support about it.", F3: "22% of trials never list a product." };
+export const OUTCOME = "38% of free trials finish setup.";
 /** Stands in for a reason when nobody gave one. Never shown as anybody's reason. */
 const AI_NOTE = "Nobody gave a reason. The AI's rule is the best fit, then the smaller job.";
 
@@ -22,22 +25,24 @@ const isTest = (o: Option) => o.id === "O4";
 export const headline = (o: Option) => (isTest(o) ? "Run a two-week test first." : `Build the ${o.name.toLowerCase()}.`);
 export const pickLabel = (o: Option) => (isTest(o) ? "Do this first" : "Build this");
 const SIZE = { low: "Small", medium: "Medium", high: "Big" };
-export const size = (o: Option) => (isTest(o) ? "Two weeks, nothing to build" : `${SIZE[o.effort]} build`);
-const FIT = { strong: "Goes right at your problem", partial: "Helps your problem a little", weak: "Mostly misses your problem" };
-export const fitLine = (o: Option, framingId: string) => (isTest(o) ? "Tells you if you're right, and fixes nothing yet" : FIT[o.fit[framingId]!]);
+export const size = (o: Option) => (isTest(o) ? "Two weeks, no build" : `${SIZE[o.effort]} build`);
+const FIT = { strong: "Right on the problem", partial: "Helps a little", weak: "Barely helps" };
+/** Which way a fit counts, so a weak one never looks like a good one. */
+export const fitKind = (o: Option, framingId: string): "good" | "so-so" | "bad" => (isTest(o) ? "so-so" : ({ strong: "good", partial: "so-so", weak: "bad" } as const)[o.fit[framingId]!]);
+export const fitLine = (o: Option, framingId: string) => (isTest(o) ? "Fixes nothing yet" : FIT[o.fit[framingId]!]);
 
 /** Three reasons that fit the pick, ready to press. The last one always admits a doubt. */
 export function reasonsFor(o: Option, framingId: string): string[] {
-  if (isTest(o)) return ["I'd rather find out cheaply before we build anything.", "We don't know enough yet to pick a build.", "It's the safe choice, and it might just slow us down."];
+  if (isTest(o)) return ["I'd rather find out cheaply first.", "We don't know enough to build yet.", "It's safe, but it might slow us down."];
   const own: Record<string, string> = {
-    O1: "Seeing every step helps, whatever people get stuck on.",
-    O2: "41 people wrote in about their list, so it's worth fixing.",
-    O3: "Sellers should see it work before they do the rest.",
+    O1: "Seeing every step always helps.",
+    O2: "41 people wrote in about their list.",
+    O3: "Sellers should see it work first.",
   };
   const byFit = {
-    strong: ["It goes right at the problem I picked.", "It looked the most direct, but I haven't checked."],
-    partial: ["It helps with this problem, and with others too.", "It might not be enough, and I haven't checked."],
-    weak: ["I know it mostly misses this problem, but I'd still do it first.", "It's a hunch, and I haven't checked."],
+    strong: ["It goes right at the problem.", "It looks direct, but I haven't checked."],
+    partial: ["It helps here, and elsewhere too.", "It might not be enough."],
+    weak: ["It misses this, but I'd do it first.", "It's a hunch. I haven't checked."],
   }[o.fit[framingId]!];
   return [byFit[0]!, own[o.id]!, byFit[1]!];
 }

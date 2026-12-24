@@ -44,7 +44,7 @@ The proposal fits one page. Three folds sit under it, closed until somebody want
 
 ## How it ends
 
-The last screen's main button is "Try the prototype", which opens it on the same page. "Read how I built this" sits beside it and opens the case study. "Go round again", at the end of the page, goes back to the first real choice without clearing anything.
+The last screen's main button is "Try the prototype", which opens it on the same page. "How I built this" sits beside it and opens the case study. "Go round again", at the end of the page, goes back to the first real choice without clearing anything.
 
 ## Taken out because it got in the way
 
@@ -79,7 +79,7 @@ It was six screens, and the last one was 5.5 phone screens long. The reason used
 
 - **Its own scenario, the first version's rules.** `prototypes/experience/scenario.ts` replaces the scenario in this build and its tests only. The first version still uses Fernwood. Cost: two scenarios.
 - **Seller setup instead of trail planning.** The lane is one the author has worked in. The company, figures and findings are invented.
-- **One family look.** Archivo, ink, off-white and yellow are shared with the portfolio and the other apps. Green is ProductFoundry's own.
+- **One family look.** Overpass, ink, off-white and yellow are shared with the portfolio and the other apps. Green is ProductFoundry's own.
 - **Left out on purpose:** classifying all 14 statements, editing requirement wording and choosing risk responses stay in the first version.
 - **Browser tests for both apps run in CI**, on the build that gets deployed.
 
