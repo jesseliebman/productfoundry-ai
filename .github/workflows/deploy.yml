@@ -23,8 +23,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The same checks as CI, in the same order. Any failure stops the deploy.
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Tests the build above, and that same dist/ is what gets uploaded.
+      - run: npm run e2e
+        env:
+          E2E_BUILT: 1
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

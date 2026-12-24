@@ -10,6 +10,6 @@ test("the front page is the new design", async ({ page }) => {
 
 test("the first version is still there, whole, at first-version/", async ({ page }) => {
   await page.goto("./first-version/");
-  await expect(page).toHaveTitle(/ProductFoundry AI/);
+  await expect(page).toHaveTitle("ProductFoundry · The first version");
   await expect(page.getByText("Fernwood").first()).toBeVisible();
 });

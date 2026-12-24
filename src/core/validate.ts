@@ -42,7 +42,7 @@ function basis(s: State, sc: Scenario, k: Check): { source: Source; message?: st
     case "PF007": return { source: "demo", message: `Still to be proven: ${reliedOn(s, sc).join(", ")}. The demo filled in a plan to test ${reliedOn(s, sc).length === 1 ? "it" : "them"}, ${DEMO}` };
     case "PF008": {
       const filled = reqs.filter((r) => isFilled(s, KEY.requirement(r.id))).length;
-      return filled ? { source: "demo", message: `Nobody here reviewed ${filled} of the ${reqs.length}. They stayed in by default, ${DEMO}` } : { source: "you", message: `You kept or left out all ${reqs.length}.` };
+      return filled ? { source: "demo", message: `Nobody here reviewed ${filled} of the ${reqs.length}, ${DEMO}` } : { source: "you", message: `You kept or left out all ${reqs.length}.` };
     }
     case "PF009": {
       const out = reqs.filter((r) => r.review?.status === "rejected").map((r) => r.id);

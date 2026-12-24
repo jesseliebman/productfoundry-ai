@@ -205,6 +205,26 @@ describe("experience prototype: leaving things out", () => {
   });
 });
 
+describe("what a shared link shows", () => {
+  it.each([["prototypes/experience/index.html", ""], ["index.html", "first-version/"]])("%s has every tag, with absolute addresses", (file, path) => {
+    const html = readFileSync(file, "utf8"), site = "https://jesseliebman.github.io/productfoundry-ai/";
+    const tag = (name: string) => new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`).exec(html)?.[1];
+    for (const t of ["og:title", "og:description", "og:image:alt", "description"]) expect(tag(t), t).toBeTruthy();
+    expect(tag("og:type")).toBe("website");
+    expect(tag("og:url")).toBe(site + path);
+    expect(html).toContain(`<link rel="canonical" href="${site}${path}" />`);
+    expect(tag("og:image")).toBe(`${site}share.png`);
+    expect(tag("twitter:card")).toBe("summary_large_image");
+    expect(html).toMatch(/<link rel="icon" href="\.\.?\/icon\.svg"/);
+    expect(html).not.toContain("ProductFoundry AI");
+  });
+  it("the picture is 1200x630 and under 300KB", () => {
+    const png = readFileSync("prototypes/experience/public/share.png");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect(png.length).toBeLessThan(300_000);
+  });
+});
+
 it("experience prototype makes no network call and never injects markup", () => {
   const src = ["main", "flow", "story", "scenario", "phone"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
   expect(src).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/);

@@ -5,7 +5,7 @@ import { join } from "node:path";
 /** Each page must have its own title and load a script that holds words only that app has. */
 const PAGES = [
   { dir: "dist", title: "ProductFoundry", words: "Read how I built this" },
-  { dir: "dist/first-version", title: "ProductFoundry AI · Decision lab demo", words: "Simulated AI draft" },
+  { dir: "dist/first-version", title: "ProductFoundry · The first version", words: "Simulated AI draft" },
 ];
 const problems = [];
 for (const { dir, title, words } of PAGES) {
@@ -13,7 +13,10 @@ for (const { dir, title, words } of PAGES) {
   if (!existsSync(file)) { problems.push(`${file} is missing`); continue; }
   const html = readFileSync(file, "utf8"), src = /<script type="module"[^>]* src="([^"]+)"/.exec(html)?.[1];
   if (!html.includes(`<title>${title}</title>`)) problems.push(`${file} is not "${title}"`);
+  const icon = /<link rel="icon" href="([^"]+)"/.exec(html)?.[1];
+  if (!icon || !existsSync(join(dir, icon))) problems.push(`${file} has no tab icon`);
   if (!src || !readFileSync(join(dir, src), "utf8").includes(words)) problems.push(`${file} does not load the app that says "${words}"`);
 }
+if (!existsSync("dist/share.png")) problems.push("dist/share.png is missing");
 if (problems.length) { console.error(`Wrong build:\n- ${problems.join("\n- ")}`); process.exit(1); }
 console.log("Build checked: the new design is the front page, and the first version is at first-version/.");

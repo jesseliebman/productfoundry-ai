@@ -16,7 +16,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # The same build, not a second one.
       - run: npm run e2e
+        env:
+          E2E_BUILT: 1
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
