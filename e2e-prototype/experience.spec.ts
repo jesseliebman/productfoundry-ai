@@ -377,10 +377,11 @@ test("a swapped problem doesn't claim you picked its fix", async ({ page }) => {
 const px = (n: number) => Math.round(n * 100) / 100;
 const STEPS = ["The ask", "The problem", "The fix", "The proposal", "Try it"];
 for (const width of [320, 345, 375])
-  test(`the step's name always shows and the bar stays one short row, at ${width}px`, async ({ page }) => {
+  test(`the step's count and name always show and the bar stays one short row, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     const check = async (i: number) => {
-      await expect(page.locator(".now")).toHaveText(STEPS[i]!);
+      await expect(page.locator(".now")).toHaveText(`Step ${i + 1} of 5 ${STEPS[i]}`);
+      for (const line of await page.locator(".now span").all()) expect(await line.evaluate((x) => x.scrollWidth - x.clientWidth), "the step fits").toBeLessThanOrEqual(0);
       await expect(page.locator(".now")).toBeInViewport({ ratio: 1 });
       expect((await page.locator(".bar").boundingBox())!.height).toBeLessThanOrEqual(84);
       const tops = new Set<number>();
@@ -484,7 +485,7 @@ test("nothing on the way through wraps on a phone, and nothing is heavier than a
   await page.setViewportSize({ width: 390, height: 844 });
   const look = (at: string) => page.evaluate((where) => {
     const bad: string[] = [];
-    for (const e of document.querySelectorAll<HTMLElement>("header p, header a, .now, main h1, main h2, main h3, main p, main q, main button, main summary, .bar button, .bar a, .hint")) {
+    for (const e of document.querySelectorAll<HTMLElement>("header p, header a, .now span, main h1, main h2, main h3, main p, main q, main button, main summary, .bar button, .bar a, .hint")) {
       if (!e.innerText.trim() || !e.checkVisibility() || e.closest(".sr") || getComputedStyle(e).width === "1px") continue;
       const range = document.createRange(), style = getComputedStyle(e);
       range.selectNodeContents(e);

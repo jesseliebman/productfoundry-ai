@@ -65,3 +65,6 @@ Both include the axe checks. The first Firefox run failed one test, which read a
 - **Contrast axe couldn't judge** (main path, 345 and 1280px, 26 places, each an overlap or a sticky bar): measured by calculation. Body text and the outlined link in the bar are 18.57:1, and small gray text is 7.8:1. The yellow button is 12.55:1. Nothing is under 4.5:1.
 
 Not done: a real phone, a real screen reader, Safari itself, or somebody seeing it for the first time.
+
+## Step count on a phone (2026-12-24)
+Up to 700px wide, the bar at the top named the step but not how many there are. It now reads "Step 2 of 5" above the name, in the same height as before. The browser tests at 320, 345 and 375px check both lines show in full on every step.
