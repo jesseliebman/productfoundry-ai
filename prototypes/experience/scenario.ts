@@ -24,9 +24,9 @@ export const scenario: Scenario = {
     { id: "S14", text: "27% of the people who quit said they never saw it do anything for them.", kind: "evidence", sourceType: "observation", source: "Goodbye survey (240 people)", aiSuggestion: "evidence", aiNote: "Survey result with a stated sample." },
   ],
   framings: [
-    { id: "F1", statement: "Sellers quit setup because they can't see how much is left, and they get stuck waiting on somebody else.", why: "Setup records, watched sessions and the goodbye survey all point the same way.", supports: ["S01", "S03", "S11"], reliesOn: ["S07"] },
-    { id: "F2", statement: "Sellers quit setup because their product list won't load, and nothing tells them why.", why: "Support tickets and interviews both show people stuck on the same step.", supports: ["S02", "S13"], reliesOn: ["S08"] },
-    { id: "F3", statement: "Sellers quit setup because they do all the work before they see anything for sale.", why: "Trials end with nothing up for sale, and people say they never saw it work.", supports: ["S04", "S14"], reliesOn: ["S09", "S12"] },
+    { id: "F1", statement: "Sellers quit setup because they can't see how much is left, and they get stuck waiting on somebody else.", why: "Setup records, watched sessions and the goodbye survey all point the same way.", supports: ["S01", "S03", "S11"], reliesOn: ["S07"], against: { id: "S03", still: "Seeing what's left won't fix that." } },
+    { id: "F2", statement: "Sellers quit setup because their product list won't load, and nothing tells them why.", why: "Support tickets and interviews both show people stuck on the same step.", supports: ["S02", "S13"], reliesOn: ["S08"], against: { id: "S03", still: "A list that loads won't fix that." } },
+    { id: "F3", statement: "Sellers quit setup because they do all the work before they see anything for sale.", why: "Trials end with nothing up for sale, and people say they never saw it work.", supports: ["S04", "S14"], reliesOn: ["S09", "S12"], against: { id: "S03", still: "One product up won't fix that." } },
   ],
   options: [
     {
@@ -92,7 +92,7 @@ export const scenario: Scenario = {
     {
       id: "O4",
       name: "Two-week test",
-      test: true,
+      test: { of: 20, rate: "38%", today: 8, build: 13, again: 8, shows: "20 sellers can show what stops people.", limit: "They can't prove a small gain.", caution: "Helping by hand may push the count up." },
       summary: "Help 20 sellers. Count who finishes.",
       benefits: ["Shows which problem really stops people", "Costs two weeks, not a big build"],
       costs: ["Takes one person two weeks", "It only helps the 20 sellers in it"],

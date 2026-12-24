@@ -143,3 +143,70 @@ test("ND-03 going back to a fix with its main part gone never shows the old rati
   await expect(page.locator(".why .told")).toHaveText("The main part of your fix is gone.Sellers still can't see how much is left.");
   await expect(page.locator("main")).not.toContainText("Right on the problem");
 });
+
+for (const [width, height] of [[345, 740], [390, 844], [1280, 720]] as const)
+  test(`ND-04 the fact against each problem shows before one is picked, and again in the proposal, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.locator("#j-assumption").click(); await next(page).click();
+    await expect(page.locator(".cards [aria-pressed=true]")).toHaveCount(0);
+    await expect(page.locator(".card .but")).toHaveText(Array(3).fill("But 58% waited on somebody else."));
+    await expect(page.locator(".card .but").first()).toBeInViewport({ ratio: 1 });
+    await page.locator("#f-F1").click(); await next(page).click();
+    await page.locator("#o-O1").click(); await page.locator(REASON).click(); await next(page).click();
+    await expect(page.locator("#against")).toBeVisible();
+    expect(await page.locator("#against").evaluate((x) => !!x.closest("details"))).toBe(false);
+    await expect(page.locator(proposal)).toContainText("But 58% waited on somebody else.Seeing what's left won't fix that.");
+  });
+
+test("ND-05 the test's rule is on its card before it's picked, then in the proposal, on paper and in the record", async ({ page }) => {
+  await toFixes(page);
+  await expect(page.locator(".cards [aria-pressed=true]")).toHaveCount(0);
+  const says = ["38% finish today, about 8 of 20.", "13 or more finish: build the fix.", "8 to 12: fix what stopped them, test again.", "Fewer than 8: stop.", "20 sellers can show what stops people.", "They can't prove a small gain.", "Helping by hand may push the count up."];
+  for (const x of says) await expect(page.locator(".card", { hasText: "Two-week test" })).toContainText(x);
+  await page.locator("#o-O4").click(); await page.locator(REASON).click(); await next(page).click();
+  await expect(page.locator(proposal)).toContainText("Target: 13 of 20 in the test.");
+  const md = await record(page);
+  for (const x of says) { await expect(page.locator(`${proposal} .rule`)).toContainText(x); expect(md).toContain(x); }
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(`${proposal} .rule`)).toBeVisible();
+  await page.emulateMedia({ media: null });
+  await next(page).click(); await page.locator("#k-O4-R3").click(); await page.locator("#back").click();
+  await expect(page.locator(`${proposal} .rule`)).toContainText("You left out the count, so nobody can use this rule.");
+});
+
+for (const [width, height] of [[345, 740], [390, 844], [1280, 720]] as const)
+  test(`ND-06 the first screen says whose demo it is, and nothing gets pushed off it, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.route(/case-studies\/productfoundry-ai\/$/, (r) => r.fulfill({ contentType: "text/html", body: "<h1>Case study</h1>" }));
+    const by = page.locator(".by"), LINE = "A demo by Jesse Liebman. It shows how to check a claim before building on it. How I made it";
+    await expect(by).toHaveText(LINE);
+    await expect(by).toBeInViewport({ ratio: 1 });
+    for (const id of ["#j-assumption", "#j-evidence"]) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+    const heard = async () => (await page.locator("body").ariaSnapshot()).split("A demo by Jesse Liebman").length - 1;
+    expect(await heard()).toBe(1);
+    await page.locator("#j-assumption").click(); await next(page).click();
+    await expect(by).toBeHidden();
+    expect(await heard()).toBe(0);
+    await page.locator("#back").click();
+    await page.locator("#how").press("Enter");
+    await expect(page.getByRole("heading", { name: "Case study" })).toBeVisible();
+    // The browser's own Back comes back to the choice.
+    await page.goBack();
+    await expect(page.locator("#j-assumption")).toHaveAttribute("aria-pressed", "true");
+  });
+
+for (const width of [320, 345, 390, 1280])
+  test(`the changed screens have no sideways scroll and no accessibility violations at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const check = async (at: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" | ")}`), at).toEqual([]);
+    };
+    await toFixes(page);
+    await page.locator("#o-O3").click(); await page.locator("#r-hunch").click(); await check("a weak fix and a hunch");
+    await page.locator("#r-S14").click(); await page.locator("#r-own").click(); await page.locator("#why").fill("And my own words."); await check("a fact and words");
+    await next(page).click(); await check("proposal, a fact about another problem");
+    await page.locator("#fix-fit").click(); await page.locator("#o-O4").click(); await page.locator("#r-hunch").click(); await next(page).click(); await check("proposal, the test");
+    await next(page).click(); await page.locator("#k-O4-R3").click(); await page.locator("#back").click(); await check("proposal, the count left out");
+  });

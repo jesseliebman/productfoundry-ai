@@ -1,7 +1,7 @@
-import { activeRequirements, aiRecommendation, banner, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf } from "./flow";
+import { activeRequirements, aiRecommendation, banner, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf, standing } from "./flow";
 import { md } from "./markdown";
 import { READINESS_LABEL, readiness } from "./validate";
-import type { Check, Scenario, Source, State } from "./types";
+import type { Check, Scenario, Source, State, TestRule } from "./types";
 
 /** The five things a line of the record can say about itself. Every line says exactly one. */
 export const SOURCE_LABEL: Record<Source, string> = {
@@ -19,6 +19,12 @@ const MEANING: Record<Source, string> = {
   unverified: "nobody tried it and said it works.",
 };
 const EFFORT = { low: "Small", medium: "Medium", high: "Big" };
+/** The rule in words. The page and the record print the same ones. */
+export const testRule = (t: TestRule) => ({
+  today: `${t.rate} finish today, about ${t.today} of ${t.of}.`,
+  results: [`${t.build} or more finish: build the fix.`, `${t.again} to ${t.build - 1}: fix what stopped them, test again.`, `Fewer than ${t.again}: stop.`],
+});
+export const NO_COUNT = "You left out the count, so nobody can use this rule.";
 export const kindWord = (kind: string | undefined) => (kind === "evidence" ? "a fact" : kind === "hypothesis" ? "an idea to test" : "a guess");
 
 /** What the visitor decided, in full. The page and the saved record both print this list. */
@@ -72,6 +78,10 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   item(`Which problem: ${framing.id}`, from(KEY.problem));
   item(`How it's worded: ${md(s.problem.statement)}`, "ai");
   item(`Evidence listed for it: ${s.problem.cited.join(", ")}`, "demo");
+  if (framing.against) {
+    const { id, still } = framing.against;
+    item(`The strongest fact against it: ${id}: ${md(sc.statements.find((x) => x.id === id)!.text)} ${md(still)}${s.problem.cited.includes(id) ? " It is listed above too, because the full wording of this problem includes waiting on somebody else" : ""}`, "demo");
+  }
   item(`Note: ${md(s.problem.rationale)}`, "demo");
   L();
   L(`## The fix (D-${opt.id})`);
@@ -98,7 +108,16 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   if (sc.outcome) {
     L("## The number to move");
     item(`${sc.outcome.id}: ${md(sc.outcome.text)} ${md(sc.outcome.source)}`, "demo");
-    item("Target: none. Nobody has set one", "unreviewed");
+    if (opt.test) item(`Target for the test: ${opt.test.build} of ${opt.test.of} finish`, "demo");
+    else item("Target: none. Nobody has set one", "unreviewed");
+    L();
+  }
+  if (opt.test) {
+    const t = testRule(opt.test);
+    L("## How the test decides");
+    item("This rule was on the screen before the test was picked", "demo");
+    for (const x of [t.today, ...t.results, opt.test.shows, opt.test.limit, opt.test.caution]) item(md(x), "demo");
+    if (standing(s, sc)!.gone === "main") item(NO_COUNT, "ai");
     L();
   }
   L("## What still has to be proven");

@@ -1,8 +1,8 @@
 import "./style.css";
 import { exportMarkdown } from "../../src/core/export";
 import { activeRequirements, aiRecommendation, banner, claim, fromLink, KEY, leftOut, optionOf, reliedOn, requirements, setDecisionRationale, sourceOf, standing } from "../../src/core/flow";
-import { decisions } from "../../src/core/record";
-import type { State } from "../../src/core/types";
+import { decisions, NO_COUNT, testRule } from "../../src/core/record";
+import type { State, TestRule } from "../../src/core/types";
 import { el } from "../../src/ui/dom";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
 import { buildPart, HOW_TO_TRY } from "./phone";
@@ -67,11 +67,17 @@ const drawProblem = (): Kid[] => [
   el("p", { class: "aside" }, "A bigger number isn't a bigger problem."),
   el("div", { class: "cards", role: "group", "aria-label": "Problems to choose from" }, ...scenario.framings.map((f) => {
     const on = pickedProblem(s) && s.problem.framingId === f.id, text = on ? pickedText(KEY.problem) : "Fix this one";
-    return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, SHORT[f.id]!), el("p", { class: "seen" }, el("b", {}, SEEN[f.id]!.split(" ")[0]!), SEEN[f.id]!.slice(SEEN[f.id]!.indexOf(" "))),
+    return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, SHORT[f.id]!), el("p", { class: "seen" }, el("b", {}, SEEN[f.id]!.split(" ")[0]!), SEEN[f.id]!.slice(SEEN[f.id]!.indexOf(" "))), el("p", { class: "but" }, `But ${FACT[f.against!.id]}`),
       el("button", { type: "button", id: `f-${f.id}`, class: "choice", "aria-pressed": String(on), "aria-label": `${text}: ${SHORT[f.id]}`, onclick: () => { if (!on) pickProblem(f.id); } }, text),
       on && reopened() && el("p", { class: "lock" }, reopened()));
   })),
 ];
+
+/** What each result will mean. It's on the card before anybody picks the test, so the rule can't follow the result. */
+const drawRule = (t: TestRule, uncounted = false): Kid[] => [
+  uncounted && el("p", { class: "lost" }, NO_COUNT),
+  el("p", {}, testRule(t).today), el("ul", { class: "results" }, ...testRule(t).results.map((x) => el("li", {}, x))),
+  el("p", { class: "aside" }, t.shows), el("p", { class: "aside" }, t.limit), el("p", { class: "aside" }, t.caution)];
 
 /* ---------- 3. the fix, and the reason for it ---------- */
 const toGo = () => (lettersLeft(s) ? `${lettersLeft(s)} more letter${lettersLeft(s) === 1 ? "" : "s"} to go.` : "That's long enough.");
@@ -126,6 +132,7 @@ const drawFix = (): Kid[] => {
       const on = pickedFix(s) && s.decision.optionId === o.id, text = on ? pickedText(KEY.option) : pickLabel(o);
       return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, o.name), el("p", {}, o.summary),
         el("p", { class: "aside" }, `${size(o)}.`), el("p", {}, `The catch: ${o.costs[0]!.charAt(0).toLowerCase()}${o.costs[0]!.slice(1)}.`),
+        o.test && el("div", { class: "rule", id: "rule" }, ...drawRule(o.test)),
         o.id === rec.optionId ? ai("The AI would pick this") : null,
         el("button", { type: "button", id: `o-${o.id}`, class: "choice", "aria-pressed": String(on), "aria-label": `${text}: ${o.name}`, onclick: () => { if (!on) pickFix(o.id); } }, text),
         on && drawReason());
@@ -176,6 +183,7 @@ const drawProposal = (): Kid[] => {
     PF014: s.decision.fact ? "What does your fact say about this problem?" : "What fact is your reason based on?",
     PF012: "Nobody has a plan for the risks.",
   };
+  const against = scenario.framings.find((f) => f.id === s.problem.framingId)!.against!;
   const now = banner(s)!, whole = standing(s)!.gone === "none", missed = !isTest(o) && standing(s)!.fit !== "strong", change = (id: string, label: string, step: number) => el("button", { type: "button", id, class: "small", onclick: () => flow.go(step) }, label);
   return [
     ...title("What you'd show your boss"),
@@ -186,9 +194,10 @@ const drawProposal = (): Kid[] => {
       el("header", {}, el("h2", {}, headline(o)), el("p", {}, gone.length ? `What's still in it: ${all.map((r) => r.title.toLowerCase()).join(", ")}.` : o.summary),
         gone.length > 0 && el("p", { class: "lost" }, `${now.said} Left out: ${gone.map((r) => r.title.toLowerCase()).join(", ")}. ${gone.map((r) => r.without).join(" ")}`)),
       el("div", { class: "cols" },
-        el("section", {}, el("h3", {}, "The problem"), el("p", {}, `${SHORT[s.problem.framingId!]}.`)),
+        el("section", {}, el("h3", {}, "The problem"), el("p", {}, `${SHORT[s.problem.framingId!]}.`), el("p", { class: "but", id: "against" }, `But ${FACT[against.id]}`), el("p", { class: "aside" }, against.still)),
         el("section", {}, el("h3", {}, "Why this one"), ...whyThisFix()),
-        el("section", {}, el("h3", {}, "The number to raise"), el("p", {}, OUTCOME), el("p", {}, "Nobody has set a target yet."))),
+        el("section", {}, el("h3", {}, "The number to raise"), el("p", {}, OUTCOME), el("p", {}, o.test ? `Target: ${o.test.build} of ${o.test.of} in the test.` : "Nobody has set a target yet."))),
+      o.test && el("div", { class: "rule" }, el("h3", {}, "How the test decides"), ...drawRule(o.test, standing(s)!.gone === "main")),
       v.open.length > 0 && el("div", { class: "still" }, el("h3", {}, "What your boss will ask"), el("ul", {}, ...v.open.filter((c) => plain[c.code] !== null).map((c) => el("li", {}, plain[c.code] ?? c.message))))),
     fold("more-swap", "more", "Swap the problem", drawChange()),
     fold("more-facts", "more", "Evidence, cost and risks",
@@ -301,6 +310,7 @@ function load(q: URLSearchParams, own: boolean) {
 const flow = createFlow(document.getElementById("app")!, {
   product: "ProductFoundry",
   note: `${scenario.product} is made up. The AI is simulated.`,
+  shows: "It shows how to check a claim before building on it.",
   built: `${PORTFOLIO}case-studies/productfoundry-ai/`,
   choices, load, own: () => !cameWithLink(s),
   // Trying another problem from the proposal stays on the proposal, whether or not the visitor picked its fix.

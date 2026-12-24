@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { addWords, BASELINE, decided, FACT, factsFor, HUNCH, judge, leaveOut, markTried, MEETING_CLAIMS, pointTo, putBack, rating, reasonGap, reasonsFor, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
 import { exportMarkdown } from "../src/core/export";
 import { activeCriteria, activeRequirements, aiRecommendation, banner, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
-import { decisions, SOURCE_LABEL } from "../src/core/record";
+import { decisions, NO_COUNT, SOURCE_LABEL, testRule } from "../src/core/record";
 import type { State } from "../src/core/types";
 import { canExport, validate } from "../src/core/validate";
 import { PHONE_FEATURES } from "../prototypes/experience/phone";
@@ -268,6 +268,50 @@ describe("experience prototype: leaving things out", () => {
     // Changing the problem doesn't make somebody else's judgment the visitor's.
     expect(exportMarkdown(withProblem(linked, "F2"))).toMatch(/\| S05 .*\| not reviewed \|/);
     expect(claim(linked)).toEqual(s);
+  });
+});
+
+describe("experience prototype: the evidence against, and how a test decides", () => {
+  const picked = (f: string, o: string) => pointTo(withOption(withProblem(judge(withFraming("F1"), "assumption"), f), o), factsFor(scenario.options.find((x) => x.id === o)!, f)[0]!);
+  /** ND-04 */
+  it.each(scenario.framings.map((f) => [f.id, f] as const))("%s has an observed fact against it, and the record repeats it", (id, f) => {
+    expect(statement(f.against!.id)).toMatchObject({ id: "S03", sourceType: "observation" });
+    expect(FACT.S03).toMatch(/^58% /);
+    const md = exportMarkdown(picked(id, "O1"))!;
+    expect(md).toContain(`- The strongest fact against it: S03: ${statement("S03").text} ${f.against!.still}`);
+    // The same fact can't sit on both sides without a word about why.
+    expect(md.includes("It is listed above too")).toBe(f.supports.includes("S03"));
+  });
+  const test = scenario.options.find((o) => o.test)!, rule = test.test!;
+  /** Chance of `from` or more finishing out of 20, when each finishes with chance p. */
+  const atLeast = (from: number, p: number) => { let sum = 0; for (let k = from; k <= rule.of; k++) { let ways = 1; for (let i = 0; i < k; i++) ways = (ways * (rule.of - i)) / (i + 1); sum += ways * p ** k * (1 - p) ** (rule.of - k); } return sum; };
+  /** ND-05 */
+  it("the rule's numbers follow from the baseline", () => {
+    expect(scenario.outcome!.text).toContain(rule.rate);
+    const now = parseFloat(rule.rate) / 100;
+    expect(rule.today).toBe(Math.round(now * rule.of));
+    expect(rule.again).toBe(rule.today);
+    // Nothing changed: build comes up about 1 time in 100. A real jump to 60%: only about 4 times in 10.
+    expect(atLeast(rule.build, now)).toBeCloseTo(0.013, 3);
+    expect(atLeast(rule.build, 0.6)).toBeCloseTo(0.416, 3);
+    expect(1.96 * Math.sqrt((now * (1 - now)) / rule.of)).toBeCloseTo(0.21, 2);
+  });
+  it("the record states the baseline, the target, every result, the limit and the caution, for the test only", () => {
+    const md = exportMarkdown(picked("F1", "O4"))!, says = testRule(rule);
+    for (const x of ["Target for the test: 13 of 20 finish", says.today, ...says.results, rule.shows, rule.limit, rule.caution]) expect(md).toContain(`- ${x} [filled in by the demo]`);
+    expect(says.results).toHaveLength(3);
+    expect(md).not.toContain("Target: none");
+    expect(md).not.toContain(NO_COUNT);
+    expect(exportMarkdown(leaveOut(picked("F1", "O4"), "O4-R3"))).toContain(NO_COUNT);
+    const build = exportMarkdown(picked("F1", "O1"))!;
+    expect(build).toContain("Target: none");
+    expect(build).not.toContain("How the test decides");
+  });
+  /** ND-07 */
+  it("asks the QueryForge question the way the homepage does", () => {
+    const src = readFileSync("prototypes/experience/flow.ts", "utf8");
+    expect(src).toContain('"Which channels bring customers who stick around?", "QueryForge"');
+    expect(src).not.toContain("Which customers stick around?");
   });
 });
 

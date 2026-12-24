@@ -74,8 +74,8 @@ It was six screens, and the last one was 5.5 phone screens long. The reason used
 - The proposal, the boss's questions and the record judge the fix by the parts still in it, not by all it could have been.
 - Only a reason the visitor pressed or wrote is shown as a reason. Swap the problem on the proposal and it says nobody picked the fix.
 - Nothing can be marked as working until the visitor used it, and the proposal says what's left to try.
-- The number to move is the share of trials that finish setup, which goes up when more people finish. No target is shown, because nobody in the scenario set one.
-- The three problems were counted in different ways, and the page says so.
+- The number to move is the share of trials that finish setup, which goes up when more people finish. No target is shown for a build, because nobody in the scenario set one. The two-week test has one, with a rule for each result, shown before it's picked.
+- The three problems were counted in different ways, and the page says so. Each also shows the strongest fact against it, and the proposal repeats that one.
 
 ## Choices and their cost
 

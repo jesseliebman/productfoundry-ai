@@ -162,7 +162,7 @@ test("the last thing it has to do can't be left out, and Back works", async ({ p
   await expect(page.locator("#f-F1")).toHaveText("You picked this");
 });
 
-for (const width of [320, 345, 375, 768, 1280])
+for (const width of [320, 345, 375, 390, 768, 1280])
   test(`no sideways scroll and no accessibility violations on any screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const check = async (at: string) => { expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0); expect(await scan(page), at).toEqual([]); };
@@ -185,6 +185,7 @@ test("prints the proposal on its own", async ({ page }) => {
   await walk(page);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(proposal)).toBeVisible();
+  await expect(page.locator("#against")).toBeVisible();
   for (const x of [".top", ".path", ".bar", ".still", "#more-swap", "#again"]) await expect(page.locator(x)).toBeHidden();
 });
 
@@ -480,13 +481,13 @@ for (const [hash, step, wants] of [
     expect(new URL(page.url()).hash).toBe(wants);
   });
 
-/** Say less: a heading, a button or a short line that wraps on a phone is too long. Quotes, sources and anything folded away may run on. */
+/** Say less: a heading, a button or a short line that wraps on a phone is too long. Quotes, sources and anything folded away may run on. So may the line on who made this: it is two sentences and a link, and has its own test. */
 test("nothing on the way through wraps on a phone, and nothing is heavier than a heading", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const look = (at: string) => page.evaluate((where) => {
     const bad: string[] = [];
     for (const e of document.querySelectorAll<HTMLElement>("header p, header a, .now span, main h1, main h2, main h3, main p, main q, main button, main summary, .bar button, .bar a, .hint")) {
-      if (!e.innerText.trim() || !e.checkVisibility() || e.closest(".sr") || getComputedStyle(e).width === "1px") continue;
+      if (!e.innerText.trim() || !e.checkVisibility() || e.closest(".sr") || e.closest(".by") || getComputedStyle(e).width === "1px") continue;
       const range = document.createRange(), style = getComputedStyle(e);
       range.selectNodeContents(e);
       if (range.getBoundingClientRect().height > parseFloat(style.lineHeight) * 1.6) bad.push(`${where} wraps: ${e.innerText}`);

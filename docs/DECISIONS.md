@@ -60,5 +60,12 @@
 ## ADR-018: The visitor judges first
 - The ratings used to sit on every fix, so the page answered before the visitor did. A rating now shows only on the fix that's picked, with one line on why. The others stay unrated until they are picked. "The AI would pick this" still shows, because agreeing or not with the AI is part of the exercise.
 
+## ADR-019: The fact against a problem is on its card
+- 58% of the people who quit had stopped at a step that needed somebody else, and the choice screen never said so. It is the strongest fact against all three problems, so all three show it. For the first problem it also counts as evidence, because that problem's full wording includes waiting on somebody else, and the record says why it is on both sides. Rejected: a different, weaker fact for each card just so they'd look different.
+
+## ADR-020: The test's rule comes before the test
+- Of 20 sellers, 13 or more finishing means build, 8 to 12 means fix what stopped them and test again, and fewer means stop. If nothing changed, about 8 would finish, and 13 or more would come up about 1 time in 100. If the fix really got 60% to finish, 13 or more would still come up only about 4 times in 10, so testing again is an ordinary result and not a failure. That is why the page says 20 sellers can't prove a small gain. A unit test holds the arithmetic.
+- Only the test has a target. Nobody in the scenario set one for the other fixes, and the page still says so.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

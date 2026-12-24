@@ -24,8 +24,8 @@ Things worth trying: classify "Planning takes too long" as evidence (the AI sugg
 ```powershell
 npm install
 npm run dev        # the new design (npm run dev:first-version for the first one)
-npm test           # 128 tests of the rules and both apps
-npm run e2e        # 57 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
+npm test           # 177 tests of the rules and both apps
+npm run e2e        # 83 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 npm run typecheck
 npm run build      # both apps in dist/, checked
 ```

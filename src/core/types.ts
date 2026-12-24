@@ -19,6 +19,8 @@ export interface Framing {
   why: string;
   supports: string[]; // statement ids offered as supporting evidence
   reliesOn: string[]; // assumption/hypothesis ids
+  /** The strongest fact that points somewhere else, and what fixing this problem would not change. */
+  against?: { id: string; still: string };
 }
 
 export interface Risk {
@@ -47,6 +49,22 @@ export interface RequirementDraft {
   main?: true;
 }
 
+/** What a test's result will mean, settled before anybody sees one. Counts are people out of `of`. */
+export interface TestRule {
+  of: number;
+  /** The share that finishes today, and how many of the group that makes. */
+  rate: string;
+  today: number;
+  /** This many or more means build. */
+  build: number;
+  /** This many or more, but under `build`, means test again. Fewer means stop. */
+  again: number;
+  /** What a group this size can show, and what it can't. */
+  shows: string;
+  limit: string;
+  caution: string;
+}
+
 export interface Option {
   id: string;
   name: string;
@@ -60,7 +78,7 @@ export interface Option {
   risks: Risk[];
   requirements: RequirementDraft[];
   /** Set on an option that finds something out and builds nothing. */
-  test?: true;
+  test?: TestRule;
 }
 
 export interface Scenario {
