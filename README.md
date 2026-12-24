@@ -2,7 +2,7 @@
 
 **Everybody has a theory about why people quit. Follow one vague request to a proposal somebody could approve, and make every decision yourself.**
 
-> Portfolio project. **Fictional companies, synthetic data, independently built.** No employer code, data, or branding. **All AI output is simulated**: it was written in advance and labeled. No model is called, and no account, API key, or paid service is needed.
+> Portfolio project. **Fictional companies, synthetic data, built from scratch.** No employer code, data, or branding. **All AI output is simulated**: it was written in advance and labeled. No model is called, and no account, API key, or paid service is needed.
 
 - **Try it:** https://jesseliebman.github.io/productfoundry-ai/
 - **The first version,** with all six steps and the full decision record: https://jesseliebman.github.io/productfoundry-ai/first-version/
