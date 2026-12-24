@@ -56,7 +56,9 @@ The front page is the new design. The first version is kept whole at `first-vers
 Dynamic text is rendered through `textContent`; export text is escaped. No network calls, analytics, or secrets.
 
 ## License
-[MIT](LICENSE). The Archivo font keeps its own license, in `prototypes/experience/ARCHIVO-LICENSE.txt`.
+The source code is under the [MIT License](LICENSE). Original written content, case studies, demonstration narratives, screenshots and visual assets are © 2026 Jesse Liebman, all rights reserved. [LICENSE-CONTENT.md](LICENSE-CONTENT.md) says which is which, including in files that hold both.
+
+The Archivo font has [its own license](prototypes/experience/ARCHIVO-LICENSE.txt).
 
 ## Deliberately excluded
 Live LLM calls, accounts or saved projects, multiple scenarios, importing real data, collaboration, a general prototype builder, integrations. The prototype is a scripted simulation of three options, not a design tool.
