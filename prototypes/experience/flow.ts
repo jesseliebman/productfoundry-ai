@@ -39,7 +39,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const live = el("p", { class: "sr", role: "status" });
   const screen = el("main", { id: "main", tabindex: "-1" });
   const progress = el("ol", { class: "progress" });
-  /** On a phone the step's name is in this line. On a wide screen it's on the step itself, and the count is in the bar. */
+  /** On a phone the count and the step's name are here, beside the numbers. On a wide screen the name is on the step itself, and the count is in the bar. */
   const now = el("p", { class: "now" }), count = el("p", { class: "count" });
   const hint = el("p", { class: "hint", id: "hint" });
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
@@ -73,8 +73,9 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     const reach = o.allowed(), n = o.steps[at]!.next(), focused = document.activeElement?.closest("li")?.dataset.step;
     progress.replaceChildren(...o.steps.map((x, i) => el("li", { "data-step": i }, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > Math.min(seen, reach), onclick: () => go(i) }, el("span", { class: "n", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "sr" }, `Step ${i + 1}: `), el("span", { class: "name" }, x.label)))));
     if (focused) progress.querySelector<HTMLElement>(`[data-step="${focused}"] button`)?.focus({ preventScroll: true });
-    now.textContent = o.steps[at]!.label;
-    count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
+    const place = `Step ${at + 1} of ${o.steps.length}`, name = o.steps[at]!.label;
+    now.replaceChildren(el("span", { class: "nth" }, place), " ", el("span", {}, name));
+    count.textContent = `${place}: ${name}`;
     back.hidden = at === 0;
     const last = at === o.steps.length - 1;
     bar.classList.toggle("end", last);
