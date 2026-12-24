@@ -81,7 +81,7 @@ for (const [fix, name] of [["#o-O1", "You agreed with the AI. Why?"], ["#o-O3", 
     await expect(page.locator(proposal)).toContainText("Seeing it work matters more to us than finishing setup.");
     await expect(page.locator(proposal)).toContainText("Your own words.");
     expect(await record(page)).toContain('Rationale (human), in your own words: "Seeing it work matters more');
-    await expect(page.getByText("This fix mostly misses the problem.")).toHaveCount(fix === "#o-O3" ? 1 : 0);
+    await expect(page.locator(".score")).toContainText(fix === "#o-O3" ? "This fix mostly misses the problem." : "Your fix goes right at the problem.");
   });
 
 test("a guess called a fact comes back at the end", async ({ page }) => {
@@ -467,4 +467,35 @@ test("nothing on the way through wraps on a phone, and nothing is heavier than a
   }
   bad.push(...await look("proposal"));
   expect(bad).toEqual([]);
+});
+
+test("a weak choice never looks like a good one, and each has a way back", async ({ page }) => {
+  // The first screen: the two answers read differently, look differently, and lead on differently.
+  const look = () => page.locator(".told").evaluate((x) => getComputedStyle(x.querySelector(".verdict")!).color);
+  await page.locator("#j-assumption").click();
+  await expect(page.locator(".told.good")).toContainText("Right, it's a guess.");
+  await expect(next(page)).toHaveText("See the real problems");
+  const good = await look();
+  await page.locator("#j-evidence").click();
+  await expect(page.locator(".told.bad")).toContainText("Not a fact yet.");
+  await expect(next(page)).toHaveText("Go on anyway");
+  expect(await look()).not.toBe(good);
+  await next(page).click();
+  await page.locator("#f-F1").click(); await next(page).click();
+  await expect(page.locator(".goal")).toContainText("Nobody can see how much is left.");
+  await page.locator("#o-O3").click();
+  await expect(page.locator(".why .told.bad")).toHaveText("It barely helps your problem.");
+  await page.locator(WHY).click(); await next(page).click();
+  const score = page.locator(".score");
+  await expect(score.locator(".bad")).toHaveCount(2);
+  expect(await scan(page)).toEqual([]);
+  // Both can be put right from here.
+  await page.locator("#fix-claim").click();
+  await page.locator("#j-assumption").click();
+  for (let i = 0; i < 3; i++) await next(page).click();
+  await expect(score.locator(".bad")).toHaveCount(1);
+  await page.locator("#fix-fit").click();
+  await page.locator("#o-O1").click(); await page.locator(WHY).click(); await next(page).click();
+  await expect(score.locator(".good")).toHaveCount(2);
+  await expect(score.locator(".bad")).toHaveCount(0);
 });

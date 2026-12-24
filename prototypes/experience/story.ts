@@ -15,7 +15,7 @@ export const SHORT: Record<string, string> = { F1: "Nobody can see how much is l
 /** What somebody saw of each problem, shown on its card. Each was counted its own way, so they can't be ranked by size. */
 export const BASELINE: Record<string, string> = { F1: "S11", F2: "S02", F3: "S04" };
 /** The same facts in a few words. The full sentences, with their sources, are in the evidence and the record. */
-export const SEEN: Record<string, string> = { F1: "31% of people who quit said so.", F2: "41 people wrote to support about it.", F3: "22% of trials end with nothing for sale." };
+export const SEEN: Record<string, string> = { F1: "31% of people who quit said so.", F2: "41 people wrote to support about it.", F3: "22% of trials never list a product." };
 export const OUTCOME = "38% of free trials finish setup.";
 /** Stands in for a reason when nobody gave one. Never shown as anybody's reason. */
 const AI_NOTE = "Nobody gave a reason. The AI's rule is the best fit, then the smaller job.";
@@ -27,6 +27,8 @@ export const pickLabel = (o: Option) => (isTest(o) ? "Do this first" : "Build th
 const SIZE = { low: "Small", medium: "Medium", high: "Big" };
 export const size = (o: Option) => (isTest(o) ? "Two weeks, no build" : `${SIZE[o.effort]} build`);
 const FIT = { strong: "Right on the problem", partial: "Helps a little", weak: "Barely helps" };
+/** Which way a fit counts, so a weak one never looks like a good one. */
+export const fitKind = (o: Option, framingId: string): "good" | "so-so" | "bad" => (isTest(o) ? "so-so" : ({ strong: "good", partial: "so-so", weak: "bad" } as const)[o.fit[framingId]!]);
 export const fitLine = (o: Option, framingId: string) => (isTest(o) ? "Fixes nothing yet" : FIT[o.fit[framingId]!]);
 
 /** Three reasons that fit the pick, ready to press. The last one always admits a doubt. */
