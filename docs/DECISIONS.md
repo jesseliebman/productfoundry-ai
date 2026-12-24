@@ -36,7 +36,7 @@
 - State lives in memory; Reset restores the start. Avoids storage concerns and keeps the demo stateless. Saved projects are on the Later list.
 
 ## ADR-011: End-to-end tests drive the installed Chrome against the production build
-- Rejected: downloading Playwright's bundled browsers (large, and Chrome is on developers' machines and CI runners) and testing the dev server (visitors get the built artifact). Real Chrome gives colour contrast and layout, which jsdom cannot. Cost: Chrome only.
+- Rejected: downloading Playwright's bundled browsers (large, and Chrome is on developers' machines and CI runners) and testing the dev server (visitors get the built artifact). Real Chrome gives colour contrast and layout, which jsdom cannot. Cost: Chrome only by default. A separate workflow runs the front page in Firefox and WebKit.
 
 ## ADR-012: The experience prototype is a separate build
 - Rejected: a second page inside the live build, which would publish it on the next merge. `npm run build` never includes it. It runs the live app's rules, checks and export, so it cannot drift from them, on its own scenario and phone. Cost: a second config. See [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
@@ -44,5 +44,11 @@
 ## ADR-013: The new design is the front page, and the first version stays
 - Replaces ADR-012's "not in the live build". One build makes both: the new design at `/`, the first version unchanged at `/first-version/`. Rejected: deleting the first version (it has the full classification, rewording and risk steps, which the new design leaves out) and a second repository (the shared rules would drift). The build checks which app is at the front and fails if it's wrong. Cost: two apps to keep working, and the folder is still called `prototypes`.
 
+## ADR-014: Mark what was filled in, not what was chosen
+- The new design fills in most of a full decision. Its record used to read as if a person had done all of it. Values nobody chose are now marked, and a person setting a value takes the mark off. Rejected: a separate state for the new design, which would let its rules drift from the first version's. Cost: anything new that the demo fills in has to be marked, and a test on the untouched example holds that nothing in it is credited to anybody.
+
+## ADR-015: Choices live in the address
+- ADR-010 still holds: no cookies and no storage. The new design puts what was picked in the part of the address after `#`, so a reload or the browser's own Back keeps it. Words somebody typed never go there. Choices from a link somebody else opened are marked as not reviewed until the visitor takes them on.
+
 ## Later
-LLM-backed `Drafter`; more scenarios; saved projects; shareable decision-record links; Firefox and Safari E2E; richer prototype generation.
+LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

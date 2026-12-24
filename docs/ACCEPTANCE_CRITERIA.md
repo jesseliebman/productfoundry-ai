@@ -1,4 +1,6 @@
-# ProductFoundry AI MVP: Acceptance Criteria
+# ProductFoundry MVP: Acceptance Criteria
+
+These are the first version's criteria. The new design is described in [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
 
 ## Purpose
 ProductFoundry is **not a PRD generator**. It shows how a product leader moves from an ambiguous problem to an evidence-based decision, traceable requirements, and a validated prototype, using AI-assisted drafting while keeping human judgment visible and recorded.

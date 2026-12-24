@@ -1,6 +1,6 @@
 # Verification Log
 
-Date: 2026-12-21 · Build: v0.1.0
+The first section is the first version, checked on 2026-12-21. The newest section is at the end, and its counts are the current ones.
 
 ## Automated
 | Gate | Result |

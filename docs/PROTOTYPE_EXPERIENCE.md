@@ -1,6 +1,6 @@
 # The new design
 
-**Status: a release candidate. It is what `npm run build` puts at the front of the site.** The first version is in the same build, unchanged, at `first-version/`. Nothing goes live until this is merged.
+**It is what `npm run build` puts at the front of the site.** The first version is in the same build, at `first-version/`.
 
 ## Run it
 
@@ -19,11 +19,13 @@ Shelfmate is a fictional tool that helps small shops sell online. The page follo
 
 ## The most important product decision
 
-**The AI can draft anything, and it can't decide.** The AI's pick is marked as its pick, and nothing is chosen until a person chooses it. Go against the AI and the work stops until you write down why. The reason then travels with the proposal.
+**The AI can draft anything, and it can't decide.** The AI's pick is marked as its pick, and nothing is chosen until a person chooses it. Agree with it or not, the work stops until you say why. One press on a ready-made reason is enough, and one of them always admits a doubt. The reason then travels with the proposal, which says whether you pressed it or wrote it.
+
+The saved record holds to the same rule. Every line ends with one of five labels: decided by you, filled in by the demo, suggested by the simulated AI, not reviewed, not verified. A check that rests on filled-in values doesn't read as a pass.
 
 ## How somebody gets through it without help
 
-Four screens: the ask, the problem, the fix, the proposal. One choice on each of the first three. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too.
+Four screens: the ask, the problem, the fix, the proposal. One choice on each of the first three. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too. On a phone the step's name stays at the top. What you picked is in the address, so a reload comes back to it. Your own words are not, so the page asks for them again.
 
 There is no tour. An earlier one was optional, and with four screens it was a second thing to get through.
 
@@ -36,27 +38,27 @@ Browser tests hold two rules at phone and laptop size:
 
 The proposal fits one page. Three folds sit under it, closed until somebody wants one:
 
-- **Try it on a phone first.** The prototype, and what it has to do. Leave something out and it's gone from the phone. "Why is this here?" shows what somebody saw that put it on the list.
+- **Try it on a phone first.** The prototype, and what it has to do. Leave something out and it's gone from the phone, and the top of the proposal says what that costs. "It works" can be ticked only after you used that part. "Why is this here?" shows what somebody saw that put it on the list.
 - **What if you'd picked a different problem?** The whole proposal changes in place, with your first pick beside the new one. Going back brings back what you wrote.
 - **The evidence, the cost and the risks.** Also where the full record is saved.
 
 ## How it ends
 
-The last screen's main button is "Read how I built this", which opens the case study. "Try another" sits beside it and goes back to the first real choice without clearing anything.
+The last screen's main button is "Try the prototype", which opens it on the same page. "Read how I built this" sits beside it and opens the case study. "Go round again", at the end of the page, goes back to the first real choice without clearing anything.
 
 ## Taken out because it got in the way
 
-It was six screens, and the last one was 5.5 phone screens long. The reason used to have a screen of its own, even for somebody who agreed with the AI. Now the box appears where you pressed, only when you go against it. The line above each headline, the "So what?" at the end and the Print button are gone too. The browser's own print still prints just the proposal.
+It was six screens, and the last one was 5.5 phone screens long. The reason used to have a screen of its own, even for somebody who agreed with the AI. Now the question appears where you pressed. The line above each headline, the "So what?" at the end and the Print button are gone too. The browser's own print still prints just the proposal.
 
 ## What to check, and where
 
 | Question | What happens |
 |---|---|
-| Does changing the problem change the solution? | Yes. Each of the three problems has a different best option, and a test holds that |
-| Is it coherent to turn the AI down? | Yes. Everything after it waits for a written reason, then the requirements, prototype and proposal follow the person's choice |
+| Does changing the problem change the solution? | Yes. Each of the three problems has a different best option, and a test holds that. A fourth option, a two-week test, is never the AI's pick |
+| Is it coherent to turn the AI down? | Yes. Everything after it waits for a reason, as it does when you agree. Then the requirements, prototype and proposal follow the person's choice |
 | Can I see what the decision changed? | Yes. Swap the problem on the proposal and the old and new versions sit side by side |
 | Do the requirements update? | Yes. Each option brings its own three, each traced to something that was seen |
-| Does the prototype reflect the decision? | Yes. It shows only the requirements you kept. Drop one and that part of the phone goes away |
+| Does the prototype reflect the decision? | Yes. It shows only the requirements you kept. Drop one and that part of the phone goes away, and the proposal says what's lost |
 | Can you tell evidence from assumptions? | "Everybody says it" is separated from what somebody watched or counted. What is still unproven is listed in the proposal |
 | Does the proposal stand alone? | It prints by itself with the problem, the reason, the cost, the risks and the number to move |
 
@@ -68,9 +70,10 @@ It was six screens, and the last one was 5.5 phone screens long. The reason used
 | Every button on the phone changes the phone | Sending, reminding and selling. Nothing leaves the page |
 | Printing the proposal, saving the full record | Shelfmate, its customers and every number |
 
-- When you go with the AI, the proposal uses a sample reason and says so. When you don't, you write it.
-- Nothing is marked as working until the visitor ticks it, and the proposal says how many are left.
-- No target is shown for the number to move, because nobody in the scenario set one.
+- Only a reason the visitor pressed or wrote is shown as a reason. Swap the problem on the proposal and it says nobody picked the fix.
+- Nothing can be marked as working until the visitor used it, and the proposal says what's left to try.
+- The number to move is the share of trials that finish setup, which goes up when more people finish. No target is shown, because nobody in the scenario set one.
+- The three problems were counted in different ways, and the page says so.
 
 ## Choices and their cost
 
