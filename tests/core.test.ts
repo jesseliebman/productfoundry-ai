@@ -3,7 +3,7 @@ import { scenario } from "../src/data/scenario";
 import { SimulatedDrafter } from "../src/core/drafter";
 import { exportMarkdown, md } from "../src/core/export";
 import {
-  activeCriteria, activeRequirements, adoptFraming, aiRecommendation, chooseOption, classify, clearReview, completeJourney, contributions, countedCitations, editProblem,
+  activeCriteria, activeRequirements, adoptFraming, aiRecommendation, chooseOption, classify, clearReview, completeJourney, contributions, countedCitations, editProblem, fill, KEY, sourceOf,
   followedAi, initialState, problemOrigin, reliedOn, requirements, review, setDecisionRationale, setDisposition, setProblemRationale, setRiskAction, setVerified, stepStatus, toggleCite,
 } from "../src/core/flow";
 import { READINESS_LABEL, canExport, readiness, validate, vagueWords } from "../src/core/validate";
@@ -339,6 +339,26 @@ describe("AC-26..30 validation, readiness, export", () => {
     let s = completeJourney(sc);
     s = review(s, "O1-R2", { status: "modified", text: "x", reason: "" });
     expect(exportMarkdown(s, sc)).toBeNull();
+  });
+});
+
+describe("where a value came from", () => {
+  it("a journey a person took credits them with all of it", () => {
+    const s = completeJourney(sc), out = exportMarkdown(s, sc)!;
+    expect(s.filled).toBeUndefined();
+    expect(out).toContain(`- Human: classified ${sc.statements.length} statements`);
+    expect(out).toContain("requirements accepted 3");
+    expect(out.match(/Rationale \(human\)/g)).toHaveLength(2);
+    expect(out.match(/mitigation adopted/g)).toHaveLength(2);
+    expect(validate(s, sc).every((c) => c.source === undefined)).toBe(true);
+  });
+  it("a filled-in value isn't a person's until they set it", () => {
+    let s = fill(classify(initialState(), "S01", "evidence"), KEY.statement("S01"));
+    expect(sourceOf(s, KEY.statement("S01"))).toBe("demo");
+    expect(contributions(s, sc).human.classified).toBe(0);
+    s = classify(s, "S01", "evidence");
+    expect(sourceOf(s, KEY.statement("S01"))).toBe("you");
+    expect(contributions(s, sc).human.classified).toBe(1);
   });
 });
 

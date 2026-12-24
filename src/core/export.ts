@@ -1,12 +1,11 @@
 import { scenario as defaultScenario } from "../data/scenario";
 import { activeRequirements, aiRecommendation, contributions, optionOf, problemOrigin, reliedOn, requirements } from "./flow";
+import { md } from "./markdown";
+import { filledRecord } from "./record";
 import { READINESS_LABEL, canExport, readiness, validate } from "./validate";
 import type { Scenario, State } from "./types";
 
-/** Escapes text for a Markdown table cell or inline use. */
-export function md(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/[<>]/g, (m) => (m === "<" ? "&lt;" : "&gt;")).replace(/[\r\n]+/g, " ").trim();
-}
+export { md };
 
 const ORIGIN = { none: "n/a", "ai-accepted": "Simulated AI draft, accepted by human", "ai-modified": "Simulated AI draft, modified by human" } as const;
 
@@ -14,6 +13,8 @@ const ORIGIN = { none: "n/a", "ai-accepted": "Simulated AI draft, accepted by hu
 export function exportMarkdown(s: State, sc: Scenario = defaultScenario): string | null {
   const checks = validate(s, sc);
   if (!canExport(checks)) return null;
+  // This layout credits a person with every value. When some were filled in for them, a different one says which.
+  if (s.filled) return filledRecord(s, checks, sc);
   const opt = optionOf(s, sc)!;
   const framing = sc.framings.find((f) => f.id === s.problem.framingId)!;
   const rec = aiRecommendation(framing.id, sc)!;

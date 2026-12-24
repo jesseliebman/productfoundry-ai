@@ -71,12 +71,12 @@ test("a guess called a fact comes back at the end", async ({ page }) => {
   await expect(page.getByText(/nobody ever measured it/)).toBeVisible();
 });
 
-test("going with the AI asks for nothing, and the proposal says the reason is a sample", async ({ page }) => {
+test("going with the AI asks for nothing, and the proposal doesn't make up a reason", async ({ page }) => {
   await walk(page, PATH.slice(0, 2));
   await page.locator("#o-O1").click();
   await expect(page.locator("#why")).toHaveCount(0);
   await next(page).click();
-  await expect(page.locator(proposal)).toContainText("A sample reason, since you agreed with the AI.");
+  await expect(page.locator(proposal)).toContainText("You agreed with the AI, and nobody asked you why.");
 });
 
 test("what you leave out is gone, what you tick stays, and the record saves", async ({ page }) => {

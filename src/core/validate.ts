@@ -1,6 +1,6 @@
 import { scenario as defaultScenario } from "../data/scenario";
-import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, activeCriteria, activeRequirements, countedCitations, followedAi, optionOf, reliedOn, requirements } from "./flow";
-import type { Check, Scenario, State } from "./types";
+import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, KEY, activeCriteria, activeRequirements, countedCitations, followedAi, isFilled, optionOf, reliedOn, requirements } from "./flow";
+import type { Check, Scenario, Source, State } from "./types";
 
 export const VAGUE = ["fast", "quick", "quickly", "easy", "easily", "intuitive", "seamless", "user-friendly", "simple", "robust", "modern", "etc", "as needed", "appropriate", "flexible", "best-in-class"];
 
@@ -11,8 +11,54 @@ export function vagueWords(text: string): string[] {
 
 const c = (code: string, status: Check["status"], step: number, title: string, message: string): Check => ({ code, status, step, title, message });
 
-/** All checks over the visitor's current state. Pure. */
+/** All checks over the visitor's current state. Pure. When some values were filled in, each check also says what it rests on. */
 export function validate(s: State, sc: Scenario = defaultScenario): Check[] {
+  const checks = rules(s, sc);
+  return s.filled ? checks.map((k) => ({ ...k, ...basis(s, sc, k) })) : checks;
+}
+
+const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
+/** Who a check really rests on, and a message that doesn't credit the visitor with the demo's work. */
+function basis(s: State, sc: Scenario, k: Check): { source: Source; message?: string } {
+  const reqs = requirements(s, sc), DEMO = "so this check rests on demo defaults.";
+  switch (k.code) {
+    case "PF001": {
+      const filled = sc.statements.filter((x) => isFilled(s, KEY.statement(x.id))).length, judged = sc.statements.length - filled;
+      return filled ? { source: "demo", message: `You judged ${n(judged, "statement")}. The demo filled in the other ${filled}, ${DEMO}` } : { source: "you" };
+    }
+    case "PF002":
+      if (k.status === "warn") return { source: "you" };
+      return { source: "demo", message: `Everything counted as a fact was watched or counted by somebody. The demo sorted most of the facts, ${DEMO}` };
+    case "PF003":
+      return { source: "demo", message: `${isFilled(s, KEY.problem) ? "Nobody picked the problem." : "You picked the problem."} The demo chose the evidence listed for it, ${DEMO}` };
+    case "PF004": return { source: "demo", message: `Every fact listed for the problem counts as evidence. The demo sorted them, ${DEMO}` };
+    case "PF005":
+      if (k.status === "fail") return { source: "unreviewed" };
+      if (isFilled(s, KEY.option)) return { source: "demo", message: `You didn't pick a fix or give a reason. The demo filled in the AI's pick, ${DEMO}` };
+      if (isFilled(s, KEY.reason)) return { source: "demo", message: `You picked the fix and weren't asked why. The demo filled in a note, ${DEMO}` };
+      return { source: "you", message: followedAi(s, sc) ? "You agreed with the AI and said why." : "You went against the AI and said why." };
+    case "PF006": return { source: "ai" };
+    case "PF007": return { source: "demo", message: `Still to be proven: ${reliedOn(s, sc).join(", ")}. The demo filled in a plan to test ${reliedOn(s, sc).length === 1 ? "it" : "them"}, ${DEMO}` };
+    case "PF008": {
+      const filled = reqs.filter((r) => isFilled(s, KEY.requirement(r.id))).length;
+      return filled ? { source: "demo", message: `${filled} of ${reqs.length} kept by default. Nobody reviewed ${filled === 1 ? "it" : "them"}, ${DEMO}` } : { source: "you", message: `You kept or left out all ${reqs.length}.` };
+    }
+    case "PF009": {
+      const out = reqs.filter((r) => r.review?.status === "rejected").map((r) => r.id);
+      return { source: "demo", message: out.length ? `You left out ${out.join(", ")} and weren't asked why. The demo filled in the reason, ${DEMO}` : `Nothing was left out or reworded, ${DEMO}` };
+    }
+    case "PF010": return { source: "ai" };
+    case "PF011": {
+      const acs = activeCriteria(s, sc), left = acs.filter((a) => !s.verified[a.id]).length;
+      return left ? { source: "unverified", message: `Nobody has said that ${left} of the ${acs.length} work.` } : { source: "you", message: `You said all ${acs.length} work.` };
+    }
+    case "PF012": return { source: "unreviewed", message: `You weren't asked about the risks, so by the demo's default all of them are open: ${optionOf(s, sc)!.risks.map((r) => r.id).join(", ")}.` };
+    default: return { source: "demo", message: `Nobody can reword anything here, ${DEMO}` };
+  }
+}
+
+function rules(s: State, sc: Scenario): Check[] {
   const out: Check[] = [];
 
   // Step 1: framing

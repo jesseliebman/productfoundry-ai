@@ -1,5 +1,5 @@
 import { scenario as defaultScenario } from "../data/scenario";
-import type { Disposition, Fit, Kind, Option, Review, Scenario, State, TracedRequirement } from "./types";
+import type { Disposition, Fit, Kind, Option, Review, Scenario, Source, State, TracedRequirement } from "./types";
 
 export const STEPS = ["Frame", "Define", "Decide", "Specify", "Prototype", "Validate"] as const;
 export const MIN_CITED = 2;
@@ -22,9 +22,35 @@ export function initialState(): State {
 /* ---------- pure updates (each returns a new state) ---------- */
 const clone = (s: State): State => structuredClone(s);
 
+/** Names for the values whose origin is tracked. */
+export const KEY = {
+  statement: (id: string) => `statement:${id}`,
+  problem: "problem",
+  problemNote: "problem-note",
+  cited: "cited",
+  assumption: (id: string) => `assumption:${id}`,
+  option: "option",
+  reason: "reason",
+  requirement: (id: string) => `requirement:${id}`,
+  requirementReason: (id: string) => `requirement-reason:${id}`,
+};
+/** Marks values as filled in, not chosen. Every update below takes the mark off the value it sets. */
+export function fill(s: State, ...keys: string[]): State {
+  const n = clone(s);
+  n.filled = { ...n.filled };
+  for (const k of keys) n.filled[k] = true;
+  return n;
+}
+function own(n: State, ...keys: string[]) { if (n.filled) for (const k of keys) delete n.filled[k]; }
+/** Forgets the marks on work that was just cleared. */
+function drop(n: State, keep: (key: string) => boolean) { if (n.filled) for (const k of Object.keys(n.filled)) if (!keep(k)) delete n.filled[k]; }
+export const isFilled = (s: State, key: string): boolean => !!s.filled?.[key];
+export const sourceOf = (s: State, key: string): Source => (isFilled(s, key) ? "demo" : "you");
+
 export function classify(s: State, id: string, kind: Kind): State {
   const n = clone(s);
   n.classifications[id] = kind;
+  own(n, KEY.statement(id));
   return n;
 }
 
@@ -43,16 +69,24 @@ export function adoptFraming(s: State, sc: Scenario, framingId: string): State {
     n.reviews = {};
     n.verified = {};
     n.riskActions = {};
+    drop(n, (k) => k.startsWith(KEY.statement("")));
   }
+  own(n, KEY.problem);
   return n;
 }
 
 export const editProblem = (s: State, statement: string): State => ({ ...clone(s), problem: { ...s.problem, statement, cited: [...s.problem.cited] } });
-export const setProblemRationale = (s: State, rationale: string): State => ({ ...clone(s), problem: { ...s.problem, rationale, cited: [...s.problem.cited] } });
+export function setProblemRationale(s: State, rationale: string): State {
+  const n = clone(s);
+  n.problem.rationale = rationale;
+  own(n, KEY.problemNote);
+  return n;
+}
 
 export function toggleCite(s: State, id: string): State {
   const n = clone(s);
   n.problem.cited = n.problem.cited.includes(id) ? n.problem.cited.filter((x) => x !== id) : [...n.problem.cited, id];
+  own(n, KEY.cited);
   return n;
 }
 
@@ -64,25 +98,32 @@ export function chooseOption(s: State, optionId: string): State {
     n.verified = {};
     n.riskActions = {};
     n.dispositions = {};
+    drop(n, (k) => [KEY.statement(""), KEY.problem, KEY.cited, KEY.reason].some((x) => k.startsWith(x)));
   }
+  own(n, KEY.option);
   return n;
 }
 
-export function setDecisionRationale(s: State, rationale: string): State {
+export function setDecisionRationale(s: State, rationale: string, how?: "typed" | "pressed"): State {
   const n = clone(s);
   n.decision.rationale = rationale;
+  if (how) n.decision.how = how;
+  else delete n.decision.how;
+  own(n, KEY.reason);
   return n;
 }
 
 export function setDisposition(s: State, id: string, d: Disposition): State {
   const n = clone(s);
   n.dispositions[id] = d;
+  own(n, KEY.assumption(id));
   return n;
 }
 
 export function review(s: State, reqId: string, r: Review): State {
   const n = clone(s);
   n.reviews[reqId] = r;
+  own(n, KEY.requirement(reqId), KEY.requirementReason(reqId));
   return n;
 }
 
@@ -230,12 +271,14 @@ export interface Contributions {
 
 export function contributions(s: State, sc: Scenario = defaultScenario): Contributions {
   const reqs = requirements(s, sc);
-  const count = (st: string) => reqs.filter((r) => r.review?.status === st).length;
+  // Only what a person did. Anything filled in for them is left out of the human side.
+  const count = (st: string) => reqs.filter((r) => r.review?.status === st && !isFilled(s, KEY.requirement(r.id))).length;
+  const classified = Object.keys(s.classifications).filter((id) => !isFilled(s, KEY.statement(id)));
   return {
     ai: { suggestions: sc.statements.length, framings: sc.framings.length, options: sc.options.length, draftedRequirements: reqs.length },
     human: {
-      classified: Object.keys(s.classifications).length,
-      overridesOfAi: sc.statements.filter((x) => s.classifications[x.id] && s.classifications[x.id] !== x.aiSuggestion).length,
+      classified: classified.length,
+      overridesOfAi: sc.statements.filter((x) => classified.includes(x.id) && s.classifications[x.id] !== x.aiSuggestion).length,
       problem: problemOrigin(s, sc),
       decisionFollowedAi: followedAi(s, sc),
       accepted: count("accepted"),
