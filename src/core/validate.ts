@@ -1,5 +1,5 @@
 import { scenario as defaultScenario } from "../data/scenario";
-import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, KEY, activeCriteria, activeRequirements, countedCitations, followedAi, isFilled, leftOut, optionOf, reliedOn, requirements, sourceOf, standing } from "./flow";
+import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, KEY, activeCriteria, activeRequirements, countedCitations, followedAi, hasReason, isFilled, leftOut, optionOf, reliedOn, requirements, sourceOf, standing } from "./flow";
 import type { Check, Scenario, Source, State } from "./types";
 
 export const VAGUE = ["fast", "quick", "quickly", "easy", "easily", "intuitive", "seamless", "user-friendly", "simple", "robust", "modern", "etc", "as needed", "appropriate", "flexible", "best-in-class"];
@@ -38,6 +38,7 @@ function basis(s: State, sc: Scenario, k: Check): { source: Source; message?: st
       if (sourceOf(s, KEY.option) === "unreviewed" || sourceOf(s, KEY.reason) === "unreviewed") return { source: "unreviewed", message: "The fix or the reason came with a link. Nobody here has said it's theirs." };
       if (isFilled(s, KEY.option)) return { source: "demo", message: `You didn't pick a fix or give a reason. The demo filled in the AI's pick, ${DEMO}` };
       return { source: "you", message: followedAi(s, sc) ? "You agreed with the AI and said why." : "You went against the AI and said why." };
+    case "PF014": return { source: sourceOf(s, KEY.reason) === "unreviewed" ? "unreviewed" : "you" };
     case "PF006": return { source: "ai" };
     case "PF007": return { source: "demo", message: `Still to be proven: ${reliedOn(s, sc).join(", ")}. The demo filled in a plan to test ${reliedOn(s, sc).length === 1 ? "it" : "them"}, ${DEMO}` };
     case "PF008": {
@@ -78,9 +79,13 @@ function rules(s: State, sc: Scenario): Check[] {
   // Step 3: decision
   const opt = optionOf(s, sc);
   const followed = followedAi(s, sc);
-  const need = followed === false ? MIN_OVERRIDE_RATIONALE : MIN_RATIONALE;
-  const decisionOk = !!opt && s.decision.rationale.trim().length >= need;
+  const decisionOk = !!opt && hasReason(s, sc);
   out.push(decisionOk ? c("PF005", "pass", 3, "Decision recorded with rationale", followed === false ? "You overrode the AI recommendation and recorded why." : "Decision and rationale recorded.") : c("PF005", "fail", 3, "Decision recorded with rationale", !opt ? "No option chosen." : followed === false ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters.` : "Rationale is missing."));
+  // Whether the reason points to a fact can be checked. Whether the words are any good can't, so nothing here says so.
+  if (decisionOk && s.filled && sourceOf(s, KEY.option) !== "demo") {
+    const { fact } = s.decision, title = "Reason points to a fact";
+    out.push(!fact ? c("PF014", "warn", 3, title, "The reason doesn't point to a fact.") : s.problem.cited.includes(fact) ? c("PF014", "pass", 3, title, `The reason points to ${fact}, which is listed for this problem.`) : c("PF014", "warn", 3, title, `The reason points to ${fact}, which is about a different problem.`));
+  }
   const now = standing(s, sc);
   if (opt && now) {
     const gone = leftOut(s, sc), names = gone.map((r) => r.title).join(", "), lost = gone.map((r) => r.without).join(" "), weak = `${opt.name} has a weak fit for the problem you defined. Expect it not to resolve the problem.`;

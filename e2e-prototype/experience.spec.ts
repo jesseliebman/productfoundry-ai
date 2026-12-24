@@ -7,7 +7,7 @@ const next = (page: Page) => page.locator("#next");
 const proposal = "#proposal";
 /** One choice, then the one button, on every screen. The fix also asks why, and one press answers. */
 const PATH = ["#j-assumption", "#f-F1", "#o-O1"] as const;
-const WHY = "#r-1";
+const WHY = ".reasons .reason:first-child";
 async function walk(page: Page, choices: readonly string[] = PATH, each?: (i: number) => Promise<void>) {
   for (const [i, c] of choices.entries()) { await each?.(i); await page.locator(c).click(); if (c.startsWith("#o-")) await page.locator(WHY).click(); await next(page).click(); }
 }
@@ -65,15 +65,15 @@ test("a different problem leads to a different fix and a different phone", async
   await expect(page.locator(".phone")).not.toContainText("3 need a fix");
 });
 
-for (const [fix, name] of [["#o-O1", "You agreed with the AI. Why?"], ["#o-O3", "You went against the AI. Why?"]] as const)
+for (const [fix, name, ways] of [["#o-O1", "You agreed with the AI. Why?", 5], ["#o-O3", "You went against the AI. Why?", 4]] as const)
   test(`writing your own reason for ${fix}, by keyboard alone`, async ({ page }) => {
     for (const id of ["#j-assumption", "#f-F1"]) { await page.locator(id).press("Enter"); await next(page).press("Enter"); }
     await page.locator(fix).press("Enter");
     await expect(page.locator(fix)).toBeFocused();
     await expect(next(page)).toBeHidden();
-    await expect(page.getByRole("group", { name }).getByRole("button")).toHaveCount(4);
+    await expect(page.getByRole("group", { name }).getByRole("button")).toHaveCount(ways);
     await page.locator("#r-own").press("Enter");
-    const why = page.getByLabel("Your own reason");
+    const why = page.getByLabel("Your own words");
     await expect(why).toBeFocused();
     await page.keyboard.type("Seeing it work");
     await expect(page.locator("#left")).toHaveText("6 more letters to go.");
@@ -93,20 +93,20 @@ test("a guess called a fact comes back at the end", async ({ page }) => {
   await expect(page.getByText('Nobody measured "setup takes too long."')).toBeVisible();
 });
 
-for (const fix of ["#o-O1", "#o-O2"])
+for (const [fix, press, said, saved] of [["#o-O1", "#r-S03", "The fact you picked.", "Rationale (human), a fact: S03: 58%"], ["#o-O2", "#r-hunch", "A ready-made reason you picked.", 'a ready-made reason you pressed: "It\'s a hunch.']] as const)
   test(`one press gives a reason for ${fix}, by keyboard, and the proposal shows that reason`, async ({ page }) => {
     await walk(page, PATH.slice(0, 2));
     await page.locator(fix).press("Enter");
     await expect(next(page)).toBeHidden();
-    const text = await page.locator("#r-3").innerText();
-    await page.locator("#r-3").press("Enter");
-    await expect(page.locator("#r-3")).toBeFocused();
+    const text = await page.locator(press).innerText();
+    await page.locator(press).press("Enter");
+    await expect(page.locator(press)).toBeFocused();
     await expect(page.locator("#why")).toHaveCount(0);
     await next(page).press("Enter");
     await expect(page.locator(proposal)).toContainText(text);
-    await expect(page.locator(proposal)).toContainText("A ready-made reason you picked.");
+    await expect(page.locator(proposal)).toContainText(said);
     await expect(page.locator("body")).not.toContainText("sample reason");
-    expect(await record(page)).toContain(`a ready-made reason you pressed: "${text}"`);
+    expect(await record(page)).toContain(saved);
   });
 
 test("what you leave out is gone, what you tick stays, and the record saves", async ({ page }) => {
@@ -370,7 +370,7 @@ test("a swapped problem doesn't claim you picked its fix", async ({ page }) => {
   await page.locator("#pick").click();
   await expect(page.locator(".cards [aria-pressed=true]")).toHaveCount(0);
   await page.locator("#o-O2").click(); await page.locator(WHY).click(); await next(page).click();
-  await expect(page.locator(proposal)).toContainText("A ready-made reason you picked.");
+  await expect(page.locator(proposal)).toContainText("The fact you picked.");
 });
 
 /** Firefox reports 44px as 43.999999. Rounded to a hundredth of a pixel. */
@@ -410,8 +410,8 @@ test("a reload comes back to the same step and choices, on every step", async ({
   await page.locator("#j-evidence").click(); await step(0);
   await expect(page.locator("#j-evidence")).toHaveAttribute("aria-pressed", "true");
   await next(page).click(); await page.locator("#f-F2").click(); await step(1);
-  await next(page).click(); await page.locator("#o-O4").click(); await page.locator("#r-2").click(); await step(2);
-  await expect(page.locator("#r-2")).toHaveAttribute("aria-pressed", "true");
+  await next(page).click(); await page.locator("#o-O4").click(); await page.locator("#r-S13").click(); await step(2);
+  await expect(page.locator("#r-S13")).toHaveAttribute("aria-pressed", "true");
   await next(page).click(); await toTry(page);
   await page.getByRole("button", { name: "Book it" }).click(); await page.locator("#v-O4-R1").click(); await page.locator("#k-O4-R2").click();
   await step(4);
@@ -443,7 +443,7 @@ test("your own words stay out of the address, and a reload asks for them again",
   await page.reload();
   await expect(page.locator(".count")).toHaveText("Step 3 of 5: The fix");
   expect(page.url()).toContain("#fix?");
-  await expect(page.locator(".lock")).toContainText("Please write your reason again.");
+  await expect(page.locator(".lock")).toContainText("Please give your reason again.");
   await expect(page.locator("#why")).toHaveValue("");
 });
 
@@ -526,7 +526,7 @@ test("a weak choice never looks like a good one, and each has a way back", async
   await page.locator("#f-F1").click(); await next(page).click();
   await expect(page.locator(".goal")).toContainText("Nobody can see how much is left.");
   await page.locator("#o-O3").click();
-  await expect(page.locator(".why .told.bad")).toHaveText("It barely helps your problem.");
+  await expect(page.locator(".why .told.bad")).toHaveText("Barely helps.It doesn't show how much is left.");
   await page.locator(WHY).click(); await next(page).click();
   const score = page.locator(".score");
   await expect(score.locator(".bad")).toHaveCount(2);

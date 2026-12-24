@@ -93,8 +93,11 @@ export interface State {
   classifications: Record<string, Kind>;
   problem: { framingId: string | null; statement: string; cited: string[]; rationale: string };
   dispositions: Record<string, Disposition>;
-  /** `how` is set only where a reason can be either typed or picked from a list. */
-  decision: { optionId: string | null; rationale: string; how?: "typed" | "pressed" };
+  /**
+   * `how` is set only where a reason can be either typed or pressed. `fact` is the statement a person pointed to as their
+   * reason, and then `rationale` holds only the words they added, if any.
+   */
+  decision: { optionId: string | null; rationale: string; how?: "typed" | "pressed"; fact?: string };
   reviews: Record<string, Review>;
   verified: Record<string, boolean>;
   riskActions: Record<string, "mitigate" | "accept">;

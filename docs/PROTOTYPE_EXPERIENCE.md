@@ -19,13 +19,13 @@ Shelfmate is a fictional tool that helps small shops sell online. The page follo
 
 ## The most important product decision
 
-**The AI can draft anything, and it can't decide.** The AI's pick is marked as its pick, and nothing is chosen until a person chooses it. Agree with it or not, the work stops until you say why. One press on a ready-made reason is enough, and one of them always admits a doubt. The reason then travels with the proposal, which says whether you pressed it or wrote it.
+**The AI can draft anything, and it can't decide.** The AI's pick is marked as its pick, and nothing is chosen until a person chooses it. Agree with it or not, the work stops until you say why. One press on the fact behind your choice is enough, and you can add your own words. A hunch counts too, but then the proposal and the record say no fact is behind it. The page can see whether you pointed to a fact. It can't judge what you wrote, and doesn't say it did.
 
 The saved record holds to the same rule. Every line ends with one of five labels: decided by you, filled in by the demo, suggested by the simulated AI, not reviewed, not verified. A check that rests on filled-in values doesn't read as a pass.
 
 ## How somebody gets through it without help
 
-Five screens: the ask, the problem, the fix, the proposal, then trying it. One choice on each of the first three. The button that moves you on is solid green and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too. On a phone the step's name stays at the top. What you picked is in the address, so a reload comes back to it. Your own words are not, so the page asks for them again.
+Five screens: the ask, the problem, the fix, the proposal, then trying it. One choice on each of the first three. A fix is rated only after you pick it, so the page doesn't answer for you. The button that moves you on is solid green and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too. On a phone the step's name stays at the top. What you picked is in the address, so a reload comes back to it. Your own words are not, so the page asks for them again.
 
 There is no tour. An earlier one was optional, and with so few screens it was a second thing to get through.
 
@@ -71,6 +71,7 @@ It was six screens, and the last one was 5.5 phone screens long. The reason used
 | Every button on the phone changes the phone | Sending, reminding and selling. Nothing leaves the page |
 | Printing the proposal, saving the full record | Shelfmate, its customers and every number |
 
+- The proposal, the boss's questions and the record judge the fix by the parts still in it, not by all it could have been.
 - Only a reason the visitor pressed or wrote is shown as a reason. Swap the problem on the proposal and it says nobody picked the fix.
 - Nothing can be marked as working until the visitor used it, and the proposal says what's left to try.
 - The number to move is the share of trials that finish setup, which goes up when more people finish. No target is shown, because nobody in the scenario set one.

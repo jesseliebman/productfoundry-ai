@@ -7,7 +7,7 @@ import { el } from "../../src/ui/dom";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
 import { buildPart, HOW_TO_TRY } from "./phone";
 import { scenario } from "./scenario";
-import { BASELINE, cameWithLink, decided, fitKind, fitLine, headline, isTest, judge, judged, leaveOut, lettersLeft, markTried, pickedFix, pickedProblem, pickLabel, OUTCOME, putBack, reasonsFor, sayItWorks, SEEN, SHORT, size, statement, TESTED_CLAIM, verdict, withFraming, withOption, withProblem, works } from "./story";
+import { addWords, BASELINE, cameWithLink, decided, FACT, factsFor, headline, HUNCH, isTest, judge, judged, leaveOut, lettersLeft, markTried, pickedFix, pickedProblem, pickLabel, OUTCOME, pointTo, putBack, rating, reasonGap, reasonsFor, sayItWorks, SEEN, SHORT, size, statement, TESTED_CLAIM, verdict, withFraming, withOption, withProblem, works } from "./story";
 
 /** The whole example, with everything in it marked as filled in until the visitor presses something. */
 let s: State = withFraming("F1");
@@ -74,38 +74,46 @@ const drawProblem = (): Kid[] => [
 ];
 
 /* ---------- 3. the fix, and the reason for it ---------- */
-const toGo = () => (lettersLeft(s) ? `${lettersLeft(s)} more letter${lettersLeft(s) === 1 ? "" : "s"} to go.` : "That's enough.");
+const toGo = () => (lettersLeft(s) ? `${lettersLeft(s)} more letter${lettersLeft(s) === 1 ? "" : "s"} to go.` : "That's long enough.");
 let telling: ReturnType<typeof setTimeout> | undefined;
-/** Agree with the AI or not, the page asks why. One press answers it. */
+/** Agree with the AI or not, the page asks why. Pressing a fact answers it, and words are extra. Words alone will do, but then the proposal says no fact is behind them. */
 const drawReason = (): HTMLElement => {
-  const o = optionOf(s)!, typing = s.decision.how === "typed", linked = sourceOf(s, KEY.reason) === "unreviewed";
-  const left = el("p", { id: "left", class: "aside" }, toGo());
+  const o = optionOf(s)!, fact = s.decision.fact, typing = s.decision.how === "typed", rated = rating(s), linked = sourceOf(s, KEY.reason) === "unreviewed";
+  const left = el("p", { id: "left", class: "aside" }, fact ? "Your fact is enough. Words are extra." : toGo());
   const why = el("textarea", { id: "why", rows: 3, value: s.decision.rationale, "aria-describedby": "left", oninput: () => {
-    keep(setDecisionRationale(s, why.value, "typed"));
+    keep(addWords(s, why.value));
     ownWords[at(s)] = why.value;
     askAgain = "";
-    left.textContent = toGo();
     flow.refresh();
+    if (fact) return;
+    left.textContent = toGo();
     // Said once the typing stops, not on every letter.
     clearTimeout(telling);
     telling = setTimeout(() => flow.say(toGo()), 700);
   } });
   const reason = (id: string, text: string, on: boolean, onclick: () => void) => el("button", { type: "button", id, class: "reason", "aria-pressed": String(on), onclick }, text);
   const saved = !!before && lettersLeft(s) > 0 && before.problem.framingId === s.problem.framingId && at(before) !== at(s);
-  return el("div", { class: "why" }, el("h3", { id: "why-h" }, linked ? "The reason in this link" : followed() ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
-    fitKind(o, s.problem.framingId!) === "bad" && told("bad", "It barely helps your problem."),
+  const old = !fact && !typing && s.decision.rationale && s.decision.rationale !== HUNCH;
+  return el("div", { class: "why" }, told(rated.kind, rated.said, rated.why), el("h3", { id: "why-h" }, linked ? "The reason in this link" : followed() ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
+    el("p", {}, "Which fact is behind it?"),
+    old && el("p", { class: "lock" }, `The reason so far: "${s.decision.rationale}"`),
     saved && el("p", { class: "aside" }, `Your reason for the ${optionOf(before!)!.name.toLowerCase()} is saved.`),
     askAgain && el("p", { class: "lock" }, askAgain),
     el("div", { class: "reasons", role: "group", "aria-labelledby": "why-h" },
-      ...reasonsFor(o, s.problem.framingId!).map((t, i) => reason(`r-${i + 1}`, t, !typing && s.decision.rationale === t, () => { askAgain = ""; change(setDecisionRationale(s, t, "pressed"), `Your reason: ${t}`); show(".why"); })),
-      reason("r-own", "Write my own", typing, () => { if (typing) return; change(setDecisionRationale(s, ownWords[at(s)] ?? "", "typed"), "Write your reason in the box."); document.getElementById("why")?.focus({ preventScroll: true }); show(".why"); })),
-    typing && el("div", { class: "own" }, el("label", { for: "why" }, "Your own reason"), why, left));
+      ...factsFor(o, s.problem.framingId!).map((id) => reason(`r-${id}`, FACT[id]!, fact === id, () => { askAgain = ""; change(pointTo(s, id), `Your fact: ${FACT[id]}`); show(".why"); })),
+      reason("r-hunch", HUNCH, !fact && !typing && s.decision.rationale === HUNCH, () => { askAgain = ""; change(setDecisionRationale(s, HUNCH, "pressed"), `Your reason: ${HUNCH} ${NO_FACT}`); show(".why"); }),
+      reason("r-own", "Add my own words", typing, () => { if (typing) return; change(addWords(s, ownWords[at(s)] ?? ""), "Write your reason in the box."); document.getElementById("why")?.focus({ preventScroll: true }); show(".why"); })),
+    typing && el("div", { class: "own" }, el("label", { for: "why" }, "Your own words"), why, left),
+    !fact && (typing || lettersLeft(s) === 0) && el("p", { class: "aside", id: "no-fact" }, NO_FACT));
 };
+const NO_FACT = "Your proposal will say no fact is behind it.";
 const followed = () => aiRecommendation(s.problem.framingId)!.optionId === s.decision.optionId;
 function pickFix(id: string) {
   const next = kept[`${s.problem.framingId}/${id}`];
+  askAgain = "";
   change(next && pickedFix(next) ? next : withOption(next ?? s, id), "");
-  flow.say(`You picked: ${optionOf(s)!.name}. ${decided(s) ? "Your reason is back." : "Now say why."}`);
+  const r = rating(s);
+  flow.say(`You picked: ${optionOf(s)!.name}. ${r.said} ${r.why} ${decided(s) ? "Your reason is back." : "Now say why."}`);
   show(".why");
 }
 const drawFix = (): Kid[] => {
@@ -117,7 +125,7 @@ const drawFix = (): Kid[] => {
     el("div", { class: "cards", role: "group", "aria-label": "Fixes to choose from" }, ...scenario.options.map((o) => {
       const on = pickedFix(s) && s.decision.optionId === o.id, text = on ? pickedText(KEY.option) : pickLabel(o);
       return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, o.name), el("p", {}, o.summary),
-        el("p", { class: `fit ${fitKind(o, f)}` }, fitLine(o, f)), el("p", { class: "aside" }, `${size(o)}.`), el("p", {}, `The catch: ${o.costs[0]!.charAt(0).toLowerCase()}${o.costs[0]!.slice(1)}.`),
+        el("p", { class: "aside" }, `${size(o)}.`), el("p", {}, `The catch: ${o.costs[0]!.charAt(0).toLowerCase()}${o.costs[0]!.slice(1)}.`),
         o.id === rec.optionId ? ai("The AI would pick this") : null,
         el("button", { type: "button", id: `o-${o.id}`, class: "choice", "aria-pressed": String(on), "aria-label": `${text}: ${o.name}`, onclick: () => { if (!on) pickFix(o.id); } }, text),
         on && drawReason());
@@ -147,10 +155,13 @@ const drawChange = (): HTMLElement => {
       el("thead", {}, el("tr", {}, el("td", {}), el("th", { scope: "col" }, "Your first pick"), el("th", { scope: "col" }, "Now"))),
       el("tbody", {}, row("The plan", (x) => [optionOf(x)!.name]), row("It has to", (x) => activeRequirements(x).map((r) => r.title)), row("The work", (x) => [size(optionOf(x)!)]), row("What somebody saw", (x) => [statement(BASELINE[x.problem.framingId!]!).text]))));
 };
-/** Only a reason the visitor gave is shown as theirs. */
+const fromTheLink = () => sourceOf(s, KEY.reason) === "unreviewed";
+/** Only a reason the visitor gave is shown as theirs, and one with no fact behind it says so. */
 const whyThisFix = (): Kid[] =>
   !pickedFix(s) ? [el("p", {}, "This is the AI's pick, not yours."), el("button", { type: "button", id: "pick", class: "small", onclick: () => flow.go(2) }, "Pick for yourself")]
-    : [el("p", {}, s.decision.rationale), el("p", { class: "aside" }, sourceOf(s, KEY.reason) === "unreviewed" ? "This reason came with the link." : s.decision.how === "typed" ? "Your own words." : "A ready-made reason you picked.")];
+    : [...(s.decision.fact ? [el("p", {}, FACT[s.decision.fact]!), el("p", { class: "aside" }, fromTheLink() ? "This fact came with the link." : "The fact you picked.")] : []),
+      ...(s.decision.rationale.trim() ? [el("p", {}, s.decision.rationale), el("p", { class: "aside" }, fromTheLink() ? "This reason came with the link." : s.decision.how === "typed" ? "Your own words." : "A ready-made reason you picked.")] : []),
+      reasonGap(s) && el("p", { class: "lock", id: "gap" }, reasonGap(s)), askAgain && el("p", { class: "lock" }, askAgain)];
 const list = (names: string[]) => names.map((x) => `"${x}"`).join(" and ");
 const drawProposal = (): Kid[] => {
   const v = verdict(s), o = optionOf(s)!, all = activeRequirements(s), gone = leftOut(s), md = exportMarkdown(s);
@@ -162,6 +173,7 @@ const drawProposal = (): Kid[] => {
     PF007: `${unproven === 1 ? "One guess still needs" : `${unproven} guesses still need`} proof.`,
     PF010: open.has("PF006") ? null : "No evidence ties this fix to the problem.",
     PF011: el("button", { type: "button", id: "to-try", class: "link", onclick: () => flow.go(4) }, !tried ? "You haven't tried it yet." : tried < all.length ? `You've tried ${tried} of ${all.length} parts.` : "You tried it all. Does it all work?"),
+    PF014: s.decision.fact ? "What does your fact say about this problem?" : "What fact is your reason based on?",
     PF012: "Nobody has a plan for the risks.",
   };
   const now = banner(s)!, whole = standing(s)!.gone === "none", missed = !isTest(o) && standing(s)!.fit !== "strong", change = (id: string, label: string, step: number) => el("button", { type: "button", id, class: "small", onclick: () => flow.go(step) }, label);
@@ -237,7 +249,9 @@ function choices(): Record<string, string> {
   if (!pickedFix(x)) return out;
   out.fix = x.decision.optionId!;
   const why = reasonsFor(optionOf(x)!, out.problem).indexOf(x.decision.rationale) + 1, rs = requirements(x);
-  if (x.decision.how === "typed") out.why = "own";
+  if (x.decision.fact) { out.why = x.decision.fact; if (x.decision.rationale.trim()) out.words = "own"; }
+  else if (x.decision.how === "typed") out.why = "own";
+  else if (x.decision.rationale === HUNCH) out.why = "hunch";
   else if (why) out.why = String(why);
   const put = (key: string, ids: string[]) => { if (ids.length) out[key] = ids.join("."); };
   put("out", rs.filter((r) => r.review?.status === "rejected").map((r) => r.id));
@@ -260,12 +274,17 @@ function load(q: URLSearchParams, own: boolean) {
   if (!fix) return finish();
   n = withOption(n, fix.id);
   const why = q.get("why"), ready = reasonsFor(fix, problem.id)[Number(why) - 1];
-  if (ready) n = setDecisionRationale(n, ready, "pressed");
+  if (factsFor(fix, problem.id).includes(why ?? "")) {
+    n = pointTo(n, why!);
+    if (q.get("words")) askAgain = own ? "Your own words weren't saved. Add them again if you like." : "The link left out somebody's own words.";
+  } else if (why === "hunch") n = setDecisionRationale(n, HUNCH, "pressed");
+  // From a link shared before a reason could point to a fact.
+  else if (ready) n = setDecisionRationale(n, ready, "pressed");
   else {
     ids.pop();
     if (why === "own") {
       n = setDecisionRationale(n, "", "typed");
-      askAgain = own ? "Your own words aren't saved. Please write your reason again." : "The link left out somebody's own words. Give your reason.";
+      askAgain = own ? "Your own words aren't saved. Please give your reason again." : "The link left out somebody's own words. Give your reason.";
     }
   }
   const named = (key: string) => (q.get(key) ?? "").split(".").filter((id) => fix.requirements.some((r) => r.id === id));

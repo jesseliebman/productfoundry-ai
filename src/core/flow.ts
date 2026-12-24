@@ -119,11 +119,13 @@ export function chooseOption(s: State, optionId: string): State {
   return n;
 }
 
-export function setDecisionRationale(s: State, rationale: string, how?: "typed" | "pressed"): State {
+export function setDecisionRationale(s: State, rationale: string, how?: "typed" | "pressed", fact?: string): State {
   const n = clone(s);
   n.decision.rationale = rationale;
   if (how) n.decision.how = how;
   else delete n.decision.how;
+  if (fact) n.decision.fact = fact;
+  else delete n.decision.fact;
   own(n, KEY.reason);
   return n;
 }
@@ -200,6 +202,9 @@ export function followedAi(s: State, sc: Scenario = defaultScenario): boolean | 
   if (!rec || !s.decision.optionId) return null;
   return rec.optionId === s.decision.optionId;
 }
+
+/** A fact somebody pointed to is a reason. Without one it takes words, and more of them to go against the AI. */
+export const hasReason = (s: State, sc: Scenario = defaultScenario): boolean => !!s.decision.fact || s.decision.rationale.trim().length >= (followedAi(s, sc) === false ? MIN_OVERRIDE_RATIONALE : MIN_RATIONALE);
 
 /** Assumptions/hypotheses that the chosen problem and option depend on. */
 export function reliedOn(s: State, sc: Scenario = defaultScenario): string[] {
@@ -280,8 +285,7 @@ export function stepStatus(s: State, sc: Scenario = defaultScenario): StepStatus
   if (!s.decision.optionId) reasons[2]!.push("Choose an option");
   else {
     const over = followedAi(s, sc) === false;
-    const need = over ? MIN_OVERRIDE_RATIONALE : MIN_RATIONALE;
-    if (s.decision.rationale.trim().length < need) reasons[2]!.push(over ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters` : "Record your rationale");
+    if (!hasReason(s, sc)) reasons[2]!.push(over ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters` : "Record your rationale");
     const open = reliedOn(s, sc).filter((id) => !s.dispositions[id]).length;
     if (open) reasons[2]!.push(`Set a disposition for ${open} assumption${open > 1 ? "s" : ""}`);
   }

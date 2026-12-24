@@ -35,7 +35,7 @@ npm run build      # both apps in dist/, checked
 prototypes/experience/ the new design, at the front of the site
 src/data/scenario.ts   the first version's scenario (statements, framings, options, requirements)
 src/core/flow.ts       immutable state, updates, step gating, traced requirements, contributions
-src/core/validate.ts   coded checks (PF001..PF013), readiness, vague-word lint
+src/core/validate.ts   coded checks (PF001..PF014), readiness, vague-word lint
 src/core/export.ts     Markdown decision record with traceability matrix
 src/core/record.ts     the record when some values were filled in: every line says where it came from
 src/core/drafter.ts    Drafter interface (simulated now; a model could implement it later)

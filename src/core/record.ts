@@ -26,7 +26,7 @@ export function decisions(s: State, sc: Scenario): string[] {
   const out: string[] = [], opt = optionOf(s, sc), problem = sc.framings.find((f) => f.id === s.problem.framingId);
   for (const x of sc.statements) if (!isFilled(s, KEY.statement(x.id))) out.push(`Judged one statement: "${x.text}" You called it ${kindWord(s.classifications[x.id])}.`);
   if (problem && !isFilled(s, KEY.problem)) out.push(`Chose the problem: ${problem.statement}`);
-  if (opt && !isFilled(s, KEY.option)) out.push(`Chose the fix: ${opt.name}. ${followedAi(s, sc) ? "You agreed with the AI" : "You went against the AI"}${s.decision.how === "typed" ? ", and wrote your own reason." : ", and pressed a ready-made reason."}`);
+  if (opt && !isFilled(s, KEY.option)) out.push(`Chose the fix: ${opt.name}. ${followedAi(s, sc) ? "You agreed with the AI" : "You went against the AI"}${s.decision.fact ? (s.decision.rationale.trim() ? ", pointed to a fact and added your own words." : ", and pointed to a fact.") : s.decision.how === "typed" ? ", and wrote your own reason, with no fact behind it." : ", and pressed a ready-made reason, with no fact behind it."}`);
   for (const r of requirements(s, sc)) {
     if (!isFilled(s, KEY.requirement(r.id))) out.push(`${r.review?.status === "rejected" ? "Left out" : "Kept"}: ${r.title}.`);
     if (r.review?.status !== "rejected" && r.criteria.every((c) => s.verified[c.id])) out.push(`Tried it and said it works: ${r.title}.`);
@@ -86,9 +86,14 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   item(`Size of the job: ${EFFORT[opt.effort]}`, "ai");
   item(`What it costs: ${md(opt.costs.join(". "))}`, "ai");
   item(`What the AI would pick: ${md(sc.options.find((o) => o.id === rec.optionId)!.name)}. Its rule is the best fit, then the smaller job`, "ai");
-  if (from(KEY.reason) === "unreviewed") item(`Reason that came with the link: "${md(s.decision.rationale)}"`, "unreviewed");
+  const { fact, rationale } = s.decision, linked = from(KEY.reason) === "unreviewed", by: Source = linked ? "unreviewed" : "you";
+  if (fact) {
+    item(`${linked ? "Reason that came with the link" : "Rationale (human)"}, a fact: ${fact}: ${md(sc.statements.find((x) => x.id === fact)!.text)}${s.problem.cited.includes(fact) ? "" : " It is about a different problem"}`, by);
+    if (rationale.trim()) item(`Rationale (human), in your own words: "${md(rationale)}"`, "you");
+  } else if (linked) item(`Reason that came with the link: "${md(rationale)}"`, "unreviewed");
   else if (isFilled(s, KEY.option)) item("Reason: none. You didn't pick this fix, so nobody has said why", "unreviewed");
-  else item(`Rationale (human), ${s.decision.how === "typed" ? "in your own words" : "a ready-made reason you pressed"}: "${md(s.decision.rationale)}"`, "you");
+  else item(`Rationale (human), ${s.decision.how === "typed" ? "in your own words" : "a ready-made reason you pressed"}: "${md(rationale)}"`, "you");
+  if (!fact && from(KEY.option) !== "demo") item("That reason doesn't point to a fact", by);
   L();
   if (sc.outcome) {
     L("## The number to move");

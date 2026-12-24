@@ -108,6 +108,8 @@ Test column adds `B`, a browser test.
 | ID | Criterion | Test |
 |---|---|---|
 | ND-01 | The fix is judged by what is left in it. For every problem, option and set of parts, the banner, the check behind the boss's question (PF006) and the saved record agree. Taking out the main part always changes the banner, and nothing is praised once its main part is gone | U/B |
+| ND-02 | One press on a fact is a reason, and words can be added to it. A hunch or words alone also keep the choice, and then the proposal, the boss's questions (PF014) and the record say the reason doesn't point to a fact. A fact about another problem says that. Nothing claims to have judged the words | U/B |
+| ND-03 | No fix is rated, on the screen or to a screen reader, until one is picked. Then its rating and the reason for it show without scrolling, and one press changes the pick | U/B |
 
 ## Sign-off rule
 A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.
