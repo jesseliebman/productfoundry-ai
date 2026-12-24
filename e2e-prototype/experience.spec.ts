@@ -338,6 +338,8 @@ test("a swapped problem doesn't claim you picked its fix", async ({ page }) => {
   await expect(page.locator(proposal)).toContainText("A ready-made reason you pressed.");
 });
 
+/** Firefox reports 44px as 43.999999. Rounded to a hundredth of a pixel. */
+const px = (n: number) => Math.round(n * 100) / 100;
 const STEPS = ["The ask", "The problem", "The fix", "The proposal"];
 for (const width of [320, 345, 375])
   test(`the step's name always shows and the bar stays one short row, at ${width}px`, async ({ page }) => {
@@ -349,12 +351,12 @@ for (const width of [320, 345, 375])
       const tops = new Set<number>();
       for (const b of await page.locator(".bar button:visible, .bar a:visible").all()) {
         const box = (await b.boundingBox())!;
-        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(px(box.height)).toBeGreaterThanOrEqual(44);
         tops.add(Math.round(box.y + box.height / 2));
         expect(await b.evaluate((x) => x.scrollWidth - x.clientWidth), "text fits").toBeLessThanOrEqual(0);
       }
       expect(tops.size).toBeLessThanOrEqual(1);
-      for (const b of await page.locator(".progress button").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      for (const b of await page.locator(".progress button").all()) expect(px((await b.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
     };
     for (const [i, c] of PATH.entries()) { await check(i); await page.locator(c).click(); await check(i); if (i === 2) await page.locator(WHY).click(); await next(page).click(); }
     await check(3);
