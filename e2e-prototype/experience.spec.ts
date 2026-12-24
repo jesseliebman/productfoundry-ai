@@ -243,6 +243,7 @@ for (const width of [320, 345, 1280])
     }
     await toTry(page);
     const read = page.locator("#built");
+    await expect(read).toHaveText("How I made it");
     await expect(read).toBeInViewport({ ratio: 1 });
     expect(await colour(read)).toBe("rgb(255, 255, 255)");
     // Each question comes up on the screen, beside the part you just used.
@@ -472,7 +473,7 @@ test("a copied address shows the same proposal, and credits nobody until they sa
 
 for (const [hash, step, wants] of [
   ["#proposal", 1, "#ask"], ["#nonsense?claim=maybe&problem=F9", 1, "#ask"], ["#proposal?claim=guess&problem=F9&fix=O1", 2, "#problem?claim=guess"],
-  ["#proposal?claim=guess&problem=F1&fix=O1&why=7", 3, "#fix?claim=guess&problem=F1&fix=O1"], ["#proposal?claim=guess&problem=F1&fix=O1&why=1&out=O1-R1.O1-R2.O1-R3.%00<b>", 4, "#proposal?claim=guess&problem=F1&fix=O1&why=1&out=O1-R1.O1-R2"],
+  ["#proposal?claim=guess&problem=F1&fix=O1&why=7", 3, "#fix?claim=guess&problem=F1&fix=O1"], ["#proposal?claim=guess&problem=F1&fix=O1&why=S01&out=O1-R1.O1-R2.O1-R3.%00<b>", 4, "#proposal?claim=guess&problem=F1&fix=O1&why=S01&out=O1-R1.O1-R2"],
 ] as const)
   test(`a damaged address opens the furthest step that makes sense: ${hash}`, async ({ page }) => {
     await page.goto("about:blank");

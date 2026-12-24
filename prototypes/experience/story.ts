@@ -58,20 +58,14 @@ export const addWords = (s: State, words: string): State => setDecisionRationale
 /** What the proposal says about the reason. It can see whether a fact was picked, and nothing about the words. */
 export const reasonGap = (s: State) => (!s.decision.fact ? "This reason doesn't point to a fact." : !s.problem.cited.includes(s.decision.fact) ? "That fact is about a different problem." : "");
 
-/** The ready-made reasons from before a reason could point to a fact. Not offered any more. Links shared back then still open with theirs. */
-export function reasonsFor(o: Option, framingId: string): string[] {
-  if (isTest(o)) return ["I'd rather find out cheaply first.", "We don't know enough to build yet.", "It's safe, but it might slow us down."];
-  const own: Record<string, string> = {
-    O1: "Seeing every step always helps.",
-    O2: "41 people wrote in about their list.",
-    O3: "Sellers should see it work first.",
-  };
-  const byFit = {
-    strong: ["It goes right at the problem.", "It looks direct, but I haven't checked."],
-    partial: ["It helps here, and elsewhere too.", "It might not be enough."],
-    weak: ["It misses this, but I'd do it first.", "It's a hunch. I haven't checked."],
-  }[o.fit[framingId]!];
-  return [byFit[0]!, own[o.id]!, byFit[1]!];
+/**
+ * Links shared before a reason could point to a fact carry a number from 1 to 3 for a ready-made sentence. One sentence was
+ * a fact and one was the hunch, so those carry over. The others were neither, and the page asks for the fact.
+ */
+export function oldReason(o: Option, framingId: string, why: string | null): { fact?: string; hunch?: true; ask?: true } | null {
+  if (!/^[123]$/.test(why ?? "")) return null;
+  if (o.id === "O2" && why === "2") return { fact: "S02" };
+  return !isTest(o) && o.fit[framingId] === "weak" && why === "3" ? { hunch: true } : { ask: true };
 }
 
 /** What nobody is asked about once there's a fix: the drafts are kept and the guesses are down to be tested. Risks stay open. */

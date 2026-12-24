@@ -7,7 +7,7 @@ import { el } from "../../src/ui/dom";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
 import { buildPart, HOW_TO_TRY } from "./phone";
 import { scenario } from "./scenario";
-import { addWords, BASELINE, cameWithLink, decided, FACT, factsFor, headline, HUNCH, isTest, judge, judged, leaveOut, lettersLeft, markTried, pickedFix, pickedProblem, pickLabel, OUTCOME, pointTo, putBack, rating, reasonGap, reasonsFor, sayItWorks, SEEN, SHORT, size, statement, TESTED_CLAIM, verdict, withFraming, withOption, withProblem, works } from "./story";
+import { addWords, BASELINE, cameWithLink, decided, FACT, factsFor, headline, HUNCH, isTest, judge, judged, leaveOut, lettersLeft, markTried, pickedFix, pickedProblem, pickLabel, OUTCOME, pointTo, putBack, rating, reasonGap, oldReason, sayItWorks, SEEN, SHORT, size, statement, TESTED_CLAIM, verdict, withFraming, withOption, withProblem, works } from "./story";
 
 /** The whole example, with everything in it marked as filled in until the visitor presses something. */
 let s: State = withFraming("F1");
@@ -99,10 +99,8 @@ const drawReason = (): HTMLElement => {
   } });
   const reason = (id: string, text: string, on: boolean, onclick: () => void) => el("button", { type: "button", id, class: "reason", "aria-pressed": String(on), onclick }, text);
   const saved = !!before && lettersLeft(s) > 0 && before.problem.framingId === s.problem.framingId && at(before) !== at(s);
-  const old = !fact && !typing && s.decision.rationale && s.decision.rationale !== HUNCH;
   return el("div", { class: "why" }, told(rated.kind, rated.said, rated.why), el("h3", { id: "why-h" }, linked ? "The reason in this link" : followed() ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
     el("p", {}, "Which fact is behind it?"),
-    old && el("p", { class: "lock" }, `The reason so far: "${s.decision.rationale}"`),
     saved && el("p", { class: "aside" }, `Your reason for the ${optionOf(before!)!.name.toLowerCase()} is saved.`),
     askAgain && el("p", { class: "lock" }, askAgain),
     el("div", { class: "reasons", role: "group", "aria-labelledby": "why-h" },
@@ -257,11 +255,10 @@ function choices(): Record<string, string> {
   out.problem = x.problem.framingId!;
   if (!pickedFix(x)) return out;
   out.fix = x.decision.optionId!;
-  const why = reasonsFor(optionOf(x)!, out.problem).indexOf(x.decision.rationale) + 1, rs = requirements(x);
+  const rs = requirements(x);
   if (x.decision.fact) { out.why = x.decision.fact; if (x.decision.rationale.trim()) out.words = "own"; }
   else if (x.decision.how === "typed") out.why = "own";
   else if (x.decision.rationale === HUNCH) out.why = "hunch";
-  else if (why) out.why = String(why);
   const put = (key: string, ids: string[]) => { if (ids.length) out[key] = ids.join("."); };
   put("out", rs.filter((r) => r.review?.status === "rejected").map((r) => r.id));
   put("in", rs.filter((r) => r.review?.status !== "rejected" && sourceOf(x, KEY.requirement(r.id)) !== "demo").map((r) => r.id));
@@ -282,15 +279,14 @@ function load(q: URLSearchParams, own: boolean) {
   n = withProblem(n, problem.id);
   if (!fix) return finish();
   n = withOption(n, fix.id);
-  const why = q.get("why"), ready = reasonsFor(fix, problem.id)[Number(why) - 1];
+  const old = oldReason(fix, problem.id, q.get("why")), why = old?.fact ?? (old?.hunch ? "hunch" : q.get("why"));
   if (factsFor(fix, problem.id).includes(why ?? "")) {
     n = pointTo(n, why!);
     if (q.get("words")) askAgain = own ? "Your own words weren't saved. Add them again if you like." : "The link left out somebody's own words.";
   } else if (why === "hunch") n = setDecisionRationale(n, HUNCH, "pressed");
-  // From a link shared before a reason could point to a fact.
-  else if (ready) n = setDecisionRationale(n, ready, "pressed");
   else {
     ids.pop();
+    if (old) askAgain = own ? "A reason now points to a fact. Pick the one behind yours." : "This is an older link. Pick the fact behind this choice.";
     if (why === "own") {
       n = setDecisionRationale(n, "", "typed");
       askAgain = own ? "Your own words aren't saved. Please give your reason again." : "The link left out somebody's own words. Give your reason.";

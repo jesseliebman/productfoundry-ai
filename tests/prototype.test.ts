@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { addWords, BASELINE, decided, FACT, factsFor, HUNCH, judge, leaveOut, markTried, MEETING_CLAIMS, pointTo, putBack, rating, reasonGap, reasonsFor, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
+import { addWords, BASELINE, decided, FACT, factsFor, HUNCH, judge, leaveOut, markTried, MEETING_CLAIMS, pointTo, putBack, rating, reasonGap, oldReason, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
 import { exportMarkdown } from "../src/core/export";
 import { activeCriteria, activeRequirements, aiRecommendation, banner, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
 import { decisions, NO_COUNT, SOURCE_LABEL, testRule } from "../src/core/record";
@@ -240,12 +240,15 @@ describe("experience prototype: leaving things out", () => {
     expect(whole.why).toMatch(/^[A-Z].+\.$/);
     expect(less).toMatchObject({ kind: "bad", why: main.without });
   });
-  /** Links shared before a reason could point to a fact still open with these. */
-  it.each(pairs)("%s with %s: the reasons are different, long enough to count, and the last admits a doubt", (f, o) => {
-    const rs = reasonsFor(scenario.options.find((x) => x.id === o)!, f);
-    expect(new Set(rs).size).toBe(3);
-    for (const r of rs) expect(decided(setDecisionRationale(chosen(f, o), r, "pressed"))).toBe(true);
-    expect(rs[2]).toMatch(/haven't checked|might/);
+  it.each(pairs)("%s with %s: an older link's reason becomes a fact, a hunch or a question, and is never made up", (f, o) => {
+    const opt = scenario.options.find((x) => x.id === o)!;
+    for (const why of ["1", "2", "3"]) {
+      const old = oldReason(opt, f, why)!;
+      expect(Object.keys(old)).toHaveLength(1);
+      if (old.fact) { expect([o, why]).toEqual(["O2", "2"]); expect(factsFor(opt, f)).toContain(old.fact); }
+      if (old.hunch) expect([opt.fit[f], why]).toEqual(["weak", "3"]);
+    }
+    for (const why of [null, "", "0", "4", "own", "hunch", "S01"]) expect(oldReason(opt, f, why)).toBeNull();
   });
   it("nothing works until it was tried", () => {
     const s = chosen("F1", "O1");
@@ -290,7 +293,11 @@ describe("experience prototype: the evidence against, and how a test decides", (
     expect(scenario.outcome!.text).toContain(rule.rate);
     const now = parseFloat(rule.rate) / 100;
     expect(rule.today).toBe(Math.round(now * rule.of));
-    expect(rule.again).toBe(rule.today);
+    // Doing no better than today is never good enough to go again.
+    expect(rule.again).toBeGreaterThan(rule.today);
+    // Nothing changed: the rule says stop about 8 times in 10. A real jump to 60% is wrongly stopped about 1 time in 8.
+    expect(1 - atLeast(rule.again, now)).toBeCloseTo(0.81, 2);
+    expect(1 - atLeast(rule.again, 0.6)).toBeCloseTo(0.128, 3);
     // Nothing changed: build comes up about 1 time in 100. A real jump to 60%: only about 4 times in 10.
     expect(atLeast(rule.build, now)).toBeCloseTo(0.013, 3);
     expect(atLeast(rule.build, 0.6)).toBeCloseTo(0.416, 3);

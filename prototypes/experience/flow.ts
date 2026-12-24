@@ -46,7 +46,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const hint = el("p", { class: "hint", id: "hint" });
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
   const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { if (typeof o.steps[at]!.next() !== "string") go(at + 1); } });
-  const built = el("a", { id: "built", class: "back", href: o.built }, "How I built this");
+  const built = el("a", { id: "built", class: "back", href: o.built }, "How I made it");
   const bar = el("nav", { class: "bar", "aria-label": "Back and next" }, back, el("div", { class: "where" }, count, hint), built, next);
 
   /** Whose demo this is, for somebody who came straight here. Only on the first screen, so it's read once. */

@@ -92,7 +92,7 @@ export const scenario: Scenario = {
     {
       id: "O4",
       name: "Two-week test",
-      test: { of: 20, rate: "38%", today: 8, build: 13, again: 8, shows: "20 sellers can show what stops people.", limit: "They can't prove a small gain.", caution: "Helping by hand may push the count up." },
+      test: { of: 20, rate: "38%", today: 8, build: 13, again: 10, shows: "20 sellers can show what stops people.", limit: "They can't prove a small gain.", caution: "Helping by hand may push the count up." },
       summary: "Help 20 sellers. Count who finishes.",
       benefits: ["Shows which problem really stops people", "Costs two weeks, not a big build"],
       costs: ["Takes one person two weeks", "It only helps the 20 sellers in it"],

@@ -87,3 +87,5 @@ h1 + .sub ~ .aside, .aside, small, .count { font: var(--voice); font-size: 17px;
 .qf { --own: #0a47ad; } .pf { --own: #12382b; } .ca { --own: #a82e18; }
 @media (max-width: 700px) { .onward ul { grid-template-columns: minmax(0, 1fr); } }
 @media print { .onward { display: none; } }
+/* On a narrow phone the line on who made this still fits in two. */
+@media (max-width: 374px) { .by, .top .by a { font-size: 14px; letter-spacing: -.01em; } }

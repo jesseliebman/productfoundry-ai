@@ -103,14 +103,21 @@ test("ND-02 a hunch survives a reload, and a fact about another problem says so"
   await expect(page.locator("#gap")).toHaveText("That fact is about a different problem.");
 });
 
-test("ND-02 a link shared with an older ready-made reason still opens with it", async ({ page }) => {
-  await page.goto("about:blank");
-  await page.goto("./#proposal?claim=guess&problem=F1&fix=O1&why=1");
-  await expect(page.locator(proposal)).toContainText("It goes right at the problem.");
-  await expect(page.locator(proposal)).toContainText("This reason came with the link.");
-  await expect(page.locator("#gap")).toBeVisible();
-  await page.locator("#back").click();
-  await expect(page.locator(".why")).toContainText('The reason so far: "It goes right at the problem."');
+test("ND-02 a link from before facts keeps every pick, and asks for the fact it never had", async ({ page }) => {
+  const visit = async (hash: string) => { await page.goto("about:blank"); await page.goto(`./#proposal?${hash}`); };
+  await visit("claim=guess&problem=F1&fix=O1&why=1&out=O1-R3");
+  await expect(page.locator(".count")).toHaveText("Step 3 of 5: The fix");
+  await expect(page.locator("#o-O1")).toHaveText("Picked in this link");
+  await expect(page.locator(".why .lock")).toHaveText("This is an older link. Pick the fact behind this choice.");
+  await expect(page.locator("body")).not.toContainText("It goes right at the problem.");
+  await page.locator("#r-S11").click(); await next(page).click();
+  await expect(page.locator(proposal)).toContainText("Left out: stop and come back.");
+  await expect(page.locator("#gap")).toHaveCount(0);
+  // Two of the old sentences were already a fact and a hunch. Those links open where they always did.
+  await visit("claim=guess&problem=F2&fix=O2&why=2");
+  await expect(page.locator(proposal)).toContainText("41 people wrote in about their list.This fact came with the link.");
+  await visit("claim=guess&problem=F1&fix=O3&why=3");
+  await expect(page.locator(proposal)).toContainText("It's a hunch. I haven't checked.");
 });
 
 const RATINGS = /right on the problem|helps a little|barely helps|fixes nothing/i;
@@ -161,7 +168,7 @@ for (const [width, height] of [[345, 740], [390, 844], [1280, 720]] as const)
 test("ND-05 the test's rule is on its card before it's picked, then in the proposal, on paper and in the record", async ({ page }) => {
   await toFixes(page);
   await expect(page.locator(".cards [aria-pressed=true]")).toHaveCount(0);
-  const says = ["38% finish today, about 8 of 20.", "13 or more finish: build the fix.", "8 to 12: fix what stopped them, test again.", "Fewer than 8: stop.", "20 sellers can show what stops people.", "They can't prove a small gain.", "Helping by hand may push the count up."];
+  const says = ["38% finish today, about 8 of 20.", "13 or more finish: build the fix.", "10 to 12: fix what stopped them, test again.", "Fewer than 10: stop.", "20 sellers can show what stops people.", "They can't prove a small gain.", "Helping by hand may push the count up."];
   for (const x of says) await expect(page.locator(".card", { hasText: "Two-week test" })).toContainText(x);
   await page.locator("#o-O4").click(); await page.locator(REASON).click(); await next(page).click();
   await expect(page.locator(proposal)).toContainText("Target: 13 of 20 in the test.");
@@ -181,6 +188,8 @@ for (const [width, height] of [[345, 740], [390, 844], [1280, 720]] as const)
     const by = page.locator(".by"), LINE = "A demo by Jesse Liebman. It shows how to check a claim before building on it. How I made it";
     await expect(by).toHaveText(LINE);
     await expect(by).toBeInViewport({ ratio: 1 });
+    // Two lines at most, by the text itself and not the link's padding.
+    expect(await by.evaluate((x) => { const r = document.createRange(); r.selectNodeContents(x.firstChild!); const top = r.getBoundingClientRect().top; r.selectNodeContents(x.querySelector("a")!); return Math.round(([...r.getClientRects()].pop()!.top - top) / parseFloat(getComputedStyle(x).lineHeight)) + 1; })).toBeLessThanOrEqual(2);
     for (const id of ["#j-assumption", "#j-evidence"]) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
     const heard = async () => (await page.locator("body").ariaSnapshot()).split("A demo by Jesse Liebman").length - 1;
     expect(await heard()).toBe(1);
