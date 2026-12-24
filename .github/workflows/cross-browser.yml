@@ -1,0 +1,36 @@
+name: Other browsers
+# The front page in Firefox and in WebKit, the engine Safari is built on. Not required for merging: read the result.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  front-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npm run e2e -- --project="front page"
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+          E2E_BUILT: 1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: report-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

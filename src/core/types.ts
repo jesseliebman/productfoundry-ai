@@ -41,6 +41,10 @@ export interface RequirementDraft {
   evidence: string[];
   feature: string;
   criteria: Criterion[];
+  /** What is still true for people if this is left out. Set only where the checks should say so. */
+  without?: string;
+  /** The part of its option that goes at the problem. Leaving it out weakens the whole decision. */
+  main?: true;
 }
 
 export interface Option {
@@ -63,6 +67,8 @@ export interface Scenario {
   statements: Statement[];
   framings: Framing[];
   options: Option[];
+  /** The number the work should move. A made-up fact like the others, kept apart because nobody is asked to judge it. */
+  outcome?: Statement;
 }
 
 /* ---------- visitor state ---------- */
@@ -75,14 +81,28 @@ export interface Review {
   reason?: string;
 }
 
+/**
+ * Where a value came from. The first version asks for every value, so there everything is the visitor's.
+ * The new design fills most of them in, and has to say so.
+ */
+export type Source = "you" | "demo" | "ai" | "unreviewed" | "unverified";
+
 export interface State {
   classifications: Record<string, Kind>;
   problem: { framingId: string | null; statement: string; cited: string[]; rationale: string };
   dispositions: Record<string, Disposition>;
-  decision: { optionId: string | null; rationale: string };
+  /** `how` is set only where a reason can be either typed or picked from a list. */
+  decision: { optionId: string | null; rationale: string; how?: "typed" | "pressed" };
   reviews: Record<string, Review>;
   verified: Record<string, boolean>;
   riskActions: Record<string, "mitigate" | "accept">;
+  /**
+   * Values the visitor didn't choose, by key (see `KEY` in flow.ts). Absent in the first version.
+   * "demo" was filled in. "unreviewed" came with a link somebody opened. A person setting a value takes its key out.
+   */
+  filled?: Record<string, "demo" | "unreviewed">;
+  /** Requirements whose part of the prototype was used. Tracked only where saying "it works" needs it. */
+  tried?: Record<string, true>;
 }
 
 export type CheckStatus = "pass" | "warn" | "fail";
@@ -92,12 +112,16 @@ export interface Check {
   title: string;
   message: string;
   step: number;
+  /** What the check rests on. Set only when some values were filled in. */
+  source?: Source;
 }
 
 export interface TracedRequirement {
   id: string;
   optionId: string;
   title: string;
+  without?: string;
+  main?: true;
   text: string; // effective text (edited if modified)
   originalText: string;
   review?: Review;

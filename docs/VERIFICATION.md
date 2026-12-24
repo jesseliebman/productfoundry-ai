@@ -1,6 +1,6 @@
 # Verification Log
 
-Date: 2026-12-21 · Build: v0.1.0
+The first section is the first version, checked on 2026-12-21. The newest section is at the end, and its counts are the current ones.
 
 ## Automated
 | Gate | Result |
@@ -49,3 +49,19 @@ Chromium only. Not checked with a screen reader, on a real phone, or with somebo
 
 ## Shorter path (2026-12-23)
 Type check clean; 78 unit tests pass; 32 browser tests pass against the production build (21 of the new design, 9 of the first version and 2 of what the site serves). The tour and its tests are gone. Not done: a real phone, a real screen reader, Safari itself.
+
+## Honest record, clearer path (2026-12-24)
+Type check clean. 128 unit tests pass. 57 browser tests pass in Chrome against the production build: 46 of the new design, 9 of the first version and 2 of what the site serves.
+
+| Browser, in CI | Front-page tests | Skipped |
+|---|---|---|
+| Firefox 162.0.1 | 48 of 48 | None |
+| WebKit 27.2, the engine Safari is built on | 48 of 48 | None |
+
+Both include the axe checks. The first Firefox run failed one test, which read a 44px button as 43.999999px. The measurement is now rounded to a hundredth of a pixel. The first version's own tests run in Chrome only.
+
+- **The record:** saved after nothing pressed, the shortest path, going against the AI, a swapped problem and something left out. Tests hold that every line has exactly one origin on all five.
+- **The first version:** its record was compared before and after for all nine pairings and one edited journey. Only the traceability check differs, on the six pairings where the option isn't the best fit.
+- **Contrast axe couldn't judge** (main path, 345 and 1280px, 26 places, each an overlap or a sticky bar): measured by calculation. Body text and the outlined link in the bar are 18.57:1, and small gray text is 7.8:1. The yellow button is 12.55:1. Nothing is under 4.5:1.
+
+Not done: a real phone, a real screen reader, Safari itself, or somebody seeing it for the first time.
