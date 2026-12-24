@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { BASELINE, decided, judge, leaveOut, markTried, MEETING_CLAIMS, putBack, reasonsFor, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
 import { exportMarkdown } from "../src/core/export";
-import { activeCriteria, activeRequirements, aiRecommendation, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale } from "../src/core/flow";
+import { activeCriteria, activeRequirements, aiRecommendation, banner, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
 import { decisions, SOURCE_LABEL } from "../src/core/record";
 import type { State } from "../src/core/types";
 import { canExport, validate } from "../src/core/validate";
@@ -165,6 +165,23 @@ describe("experience prototype: leaving things out", () => {
     const back = putBack(less, r);
     for (const c of ["PF006", "PF010", "PF011"]) expect(check(back, c)).toEqual(check(whole, c));
     expect(activeRequirements(back).map((x) => x.id)).toEqual(activeRequirements(whole).map((x) => x.id));
+  });
+  /** ND-01. Every problem, every option, every set of parts that leaves at least one in. */
+  it.each(pairs)("%s with %s: the banner, the boss's question, the check and the record agree on what's left", (f, o) => {
+    const opt = scenario.options.find((x) => x.id === o)!, ids = opt.requirements.map((r) => r.id), main = opt.requirements.find((r) => r.main)!.id;
+    const said = (s: State) => ({ ...banner(s)!, record: /- How it looks now: (.*) \[/.exec(exportMarkdown(s)!)![1] });
+    const whole = said(chosen(f, o));
+    for (let bits = 0; bits < 7; bits++) {
+      const out = ids.filter((_, i) => bits & (1 << i)), s = out.reduce(leaveOut, chosen(f, o)), now = said(s), at = `${f} ${o} without ${out.join(", ")}`;
+      expect(standing(s)!.gone, at).toBe(out.includes(main) ? "main" : out.length ? "part" : "none");
+      expect(now.record, at).toBe(now.said);
+      // Praise only where the check passes.
+      if (now.kind === "good") expect([check(s, "PF006").status, opt.fit[f]], at).toEqual(["pass", "strong"]);
+      if (check(s, "PF006").status === "pass") expect(now.kind, at).not.toBe("bad");
+      for (const r of opt.requirements.filter((x) => out.includes(x.id))) expect(check(s, "PF006").message, at).toContain(r.without);
+      if (out.includes(main)) { expect(now.kind, at).toBe("bad"); expect(now.said, at).not.toBe(whole.said); }
+      expect(said(out.reduce(putBack, s)), at).toEqual(whole);
+    }
   });
   it("says it when nothing kept answers part of the evidence", () => {
     expect(check(leaveOut(chosen("F1", "O1"), "O1-R2"), "PF010").message).toContain("answers S03 any more");

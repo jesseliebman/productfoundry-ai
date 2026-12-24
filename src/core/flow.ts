@@ -239,6 +239,27 @@ export function activeCriteria(s: State, sc: Scenario = defaultScenario) {
 /** What was left out, for requirements that say what that costs. */
 export const leftOut = (s: State, sc: Scenario = defaultScenario) => requirements(s, sc).filter((r) => r.review?.status === "rejected" && r.without);
 
+/** How the fix stands now: how well all of it fits, and what is gone from it. The banner, PF006 and the record all read this. */
+export interface Standing { fit: Fit; gone: "none" | "part" | "main" }
+export function standing(s: State, sc: Scenario = defaultScenario): Standing | null {
+  const o = optionOf(s, sc), gone = leftOut(s, sc);
+  if (!o || !s.problem.framingId) return null;
+  return { fit: o.fit[s.problem.framingId] as Fit, gone: gone.some((r) => r.main) ? "main" : gone.length ? "part" : "none" };
+}
+
+/** The same standing in one line. It never praises a fix whose main part is gone. */
+export interface Banner { kind: "good" | "so-so" | "bad"; said: string }
+export function banner(s: State, sc: Scenario = defaultScenario): Banner | null {
+  const now = standing(s, sc);
+  if (!now) return null;
+  const { fit, gone } = now;
+  if (optionOf(s, sc)!.test) return gone === "main" ? { kind: "bad", said: "A test with nobody counting who finishes." } : { kind: "so-so", said: gone === "part" ? "A test first, but part of it is gone." : "A test first. Nothing's fixed yet." };
+  if (fit === "weak") return { kind: "bad", said: gone === "main" ? "This fix misses the problem, and its main part is gone." : "This fix mostly misses the problem." };
+  if (gone === "main") return { kind: "bad", said: "The main part of your fix is gone." };
+  if (fit === "partial") return { kind: "so-so", said: gone === "part" ? "This fix only helps a little, and part of it is gone." : "This fix only helps a little." };
+  return gone === "part" ? { kind: "so-so", said: "Your fix helps, but part of it is gone." } : { kind: "good", said: "Your fix goes right at the problem." };
+}
+
 export interface StepStatus {
   complete: boolean;
   unlocked: boolean;

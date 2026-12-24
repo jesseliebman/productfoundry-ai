@@ -311,7 +311,7 @@ test("leaving out the part that matters changes the top of the proposal, the que
   await expect(page.locator(".reqs .out").first()).toContainText("Left out by you. Sellers still can't see how much is left.");
   await toProposal(page);
   const top = page.locator(`${proposal} header`);
-  await expect(top).toContainText("Left out: see every step, hand a step to somebody. Sellers still can't see how much is left. Sellers still get stuck waiting on somebody else.");
+  await expect(top).toContainText("The main part of your fix is gone. Left out: see every step, hand a step to somebody. Sellers still can't see how much is left. Sellers still get stuck waiting on somebody else.");
   await expect(top).not.toContainText("One page that shows every step");
   await expect(page.locator(".still")).toContainText('You left out "See every step". That was the main part.');
   const md = await record(page);

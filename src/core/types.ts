@@ -59,6 +59,8 @@ export interface Option {
   reliesOn: string[];
   risks: Risk[];
   requirements: RequirementDraft[];
+  /** Set on an option that finds something out and builds nothing. */
+  test?: true;
 }
 
 export interface Scenario {

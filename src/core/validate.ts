@@ -1,5 +1,5 @@
 import { scenario as defaultScenario } from "../data/scenario";
-import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, KEY, activeCriteria, activeRequirements, countedCitations, followedAi, isFilled, leftOut, optionOf, reliedOn, requirements, sourceOf } from "./flow";
+import { MIN_CITED, MIN_OVERRIDE_RATIONALE, MIN_RATIONALE, MIN_REASON, KEY, activeCriteria, activeRequirements, countedCitations, followedAi, isFilled, leftOut, optionOf, reliedOn, requirements, sourceOf, standing } from "./flow";
 import type { Check, Scenario, Source, State } from "./types";
 
 export const VAGUE = ["fast", "quick", "quickly", "easy", "easily", "intuitive", "seamless", "user-friendly", "simple", "robust", "modern", "etc", "as needed", "appropriate", "flexible", "best-in-class"];
@@ -81,11 +81,13 @@ function rules(s: State, sc: Scenario): Check[] {
   const need = followed === false ? MIN_OVERRIDE_RATIONALE : MIN_RATIONALE;
   const decisionOk = !!opt && s.decision.rationale.trim().length >= need;
   out.push(decisionOk ? c("PF005", "pass", 3, "Decision recorded with rationale", followed === false ? "You overrode the AI recommendation and recorded why." : "Decision and rationale recorded.") : c("PF005", "fail", 3, "Decision recorded with rationale", !opt ? "No option chosen." : followed === false ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters.` : "Rationale is missing."));
-  if (opt && s.problem.framingId) {
-    const fit = opt.fit[s.problem.framingId];
-    const gone = leftOut(s, sc), names = gone.map((r) => r.title).join(", "), lost = gone.map((r) => r.without).join(" ");
-    if (fit !== "weak" && gone.length) out.push(c("PF006", "warn", 3, "Decision addresses the problem", gone.some((r) => r.main) ? `The part that goes at the problem was left out: ${names}. ${lost}` : `The ${fit} fit was for all of ${opt.name}, and some was left out: ${names}. ${lost}`));
-    else out.push(fit === "weak" ? c("PF006", "warn", 3, "Decision addresses the problem", `${opt.name} has a weak fit for the problem you defined. Expect it not to resolve the problem.`) : c("PF006", "pass", 3, "Decision addresses the problem", `${opt.name} has a ${fit} fit for the defined problem.`));
+  const now = standing(s, sc);
+  if (opt && now) {
+    const gone = leftOut(s, sc), names = gone.map((r) => r.title).join(", "), lost = gone.map((r) => r.without).join(" "), weak = `${opt.name} has a weak fit for the problem you defined. Expect it not to resolve the problem.`;
+    const main = `The part that goes at the problem was left out: ${names}. ${lost}`;
+    const said = now.fit === "weak" ? (now.gone === "none" ? weak : now.gone === "main" ? `${weak} Its main part was left out too: ${names}. ${lost}` : `${weak} Some of it was left out too: ${names}. ${lost}`)
+      : now.gone === "main" ? main : now.gone === "part" ? `The ${now.fit} fit was for all of ${opt.name}, and some was left out: ${names}. ${lost}` : "";
+    out.push(said ? c("PF006", "warn", 3, "Decision addresses the problem", said) : c("PF006", "pass", 3, "Decision addresses the problem", `${opt.name} has a ${now.fit} fit for the defined problem.`));
   }
   if (opt) {
     const rel = reliedOn(s, sc);

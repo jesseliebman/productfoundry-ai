@@ -1,13 +1,13 @@
 import "./style.css";
 import { exportMarkdown } from "../../src/core/export";
-import { activeRequirements, aiRecommendation, claim, fromLink, KEY, leftOut, optionOf, reliedOn, requirements, setDecisionRationale, sourceOf } from "../../src/core/flow";
+import { activeRequirements, aiRecommendation, banner, claim, fromLink, KEY, leftOut, optionOf, reliedOn, requirements, setDecisionRationale, sourceOf, standing } from "../../src/core/flow";
 import { decisions } from "../../src/core/record";
 import type { State } from "../../src/core/types";
 import { el } from "../../src/ui/dom";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
 import { buildPart, HOW_TO_TRY } from "./phone";
 import { scenario } from "./scenario";
-import { BASELINE, cameWithLink, decided, fitKind, fitLine, headline, judge, judged, leaveOut, lettersLeft, markTried, pickedFix, pickedProblem, pickLabel, OUTCOME, putBack, reasonsFor, sayItWorks, SEEN, SHORT, size, statement, TESTED_CLAIM, verdict, withFraming, withOption, withProblem, works } from "./story";
+import { BASELINE, cameWithLink, decided, fitKind, fitLine, headline, isTest, judge, judged, leaveOut, lettersLeft, markTried, pickedFix, pickedProblem, pickLabel, OUTCOME, putBack, reasonsFor, sayItWorks, SEEN, SHORT, size, statement, TESTED_CLAIM, verdict, withFraming, withOption, withProblem, works } from "./story";
 
 /** The whole example, with everything in it marked as filled in until the visitor presses something. */
 let s: State = withFraming("F1");
@@ -158,21 +158,21 @@ const drawProposal = (): Kid[] => {
   const plain: Record<string, Kid> = {
     // Said at the top, next to the button that changes it.
     PF002: null,
-    PF006: fitKind(o, s.problem.framingId!) === "bad" ? null : gone.some((r) => r.main) ? `You left out ${list(gone.filter((r) => r.main).map((r) => r.title))}. That was the main part.` : `You left out ${list(gone.map((r) => r.title))}. Is the rest enough?`,
+    PF006: !gone.length ? null : gone.some((r) => r.main) ? `You left out ${list(gone.filter((r) => r.main).map((r) => r.title))}. That was the main part.` : `You left out ${list(gone.map((r) => r.title))}. Is the rest enough?`,
     PF007: `${unproven === 1 ? "One guess still needs" : `${unproven} guesses still need`} proof.`,
     PF010: open.has("PF006") ? null : "No evidence ties this fix to the problem.",
     PF011: el("button", { type: "button", id: "to-try", class: "link", onclick: () => flow.go(4) }, !tried ? "You haven't tried it yet." : tried < all.length ? `You've tried ${tried} of ${all.length} parts.` : "You tried it all. Does it all work?"),
     PF012: "Nobody has a plan for the risks.",
   };
-  const fit = fitKind(o, s.problem.framingId!), change = (id: string, label: string, step: number) => el("button", { type: "button", id, class: "small", onclick: () => flow.go(step) }, label);
+  const now = banner(s)!, whole = standing(s)!.gone === "none", missed = !isTest(o) && standing(s)!.fit !== "strong", change = (id: string, label: string, step: number) => el("button", { type: "button", id, class: "small", onclick: () => flow.go(step) }, label);
   return [
     ...title("What you'd show your boss"),
     el("div", { class: "score", role: "group", "aria-label": "How your case looks" },
-      fit === "bad" ? told("bad", "This fix mostly misses the problem.", change("fix-fit", "Pick another fix", 2)) : fit === "good" ? told("good", "Your fix goes right at the problem.") : pickLabel(o) === "Do this first" ? told("so-so", "A test first. Nothing's fixed yet.") : told("so-so", "This fix only helps a little.", change("fix-fit", "Pick another fix", 2)),
+      told(now.kind, now.said, missed ? change("fix-fit", "Pick another fix", 2) : !whole && change("fix-parts", "See what's left out", 4)),
       s.classifications[TESTED_CLAIM] === "evidence" ? told("bad", "Your main fact is a guess.", 'Nobody measured "setup takes too long."', change("fix-claim", "Change your answer", 0)) : told("good", "You didn't call a guess a fact.")),
     el("article", { class: "proposal", id: "proposal", "aria-label": "The proposal" },
       el("header", {}, el("h2", {}, headline(o)), el("p", {}, gone.length ? `What's still in it: ${all.map((r) => r.title.toLowerCase()).join(", ")}.` : o.summary),
-        gone.length > 0 && el("p", { class: "lost" }, `Left out: ${gone.map((r) => r.title.toLowerCase()).join(", ")}. ${gone.map((r) => r.without).join(" ")}`)),
+        gone.length > 0 && el("p", { class: "lost" }, `${now.said} Left out: ${gone.map((r) => r.title.toLowerCase()).join(", ")}. ${gone.map((r) => r.without).join(" ")}`)),
       el("div", { class: "cols" },
         el("section", {}, el("h3", {}, "The problem"), el("p", {}, `${SHORT[s.problem.framingId!]}.`)),
         el("section", {}, el("h3", {}, "Why this one"), ...whyThisFix()),
@@ -201,6 +201,8 @@ const part = (feature: string) => (parts[partKey(feature)] ??= buildPart(feature
   if (!s.tried?.[r.id]) change(markTried(s, r.id), `${said} You tried it. Does it work?`.trim());
 }));
 const progressOf = () => { const all = activeRequirements(s); return { all: all.length, tried: all.filter((r) => s.tried?.[r.id]).length, works: all.filter((r) => works(s, r.id)).length }; };
+/** What was kept can all work while the part that matters is gone. */
+const mainGone = () => standing(s)!.gone === "main";
 const allWork = () => { const p = progressOf(); return p.works === p.all; };
 /** What to do, the part of the phone to do it on, and the question about it, side by side. */
 const drawTry = (): Kid[] => [
@@ -214,11 +216,11 @@ const drawTry = (): Kid[] => [
         out ? el("div", { class: "px-sec gone" }, "Left out") : part(r.feature),
         el("div", { class: "answer" },
           el("div", { class: "row" },
-            !out && tried && el("button", { type: "button", id: `v-${r.id}`, class: "choice", "aria-pressed": String(ok), "aria-label": `It works: ${r.title}`, onclick: () => change(sayItWorks(s, r.id, !ok), ok ? "Not yet, then." : `${r.title} works.${allWork() ? " It all works." : ""}`) }, "It works"),
+            !out && tried && el("button", { type: "button", id: `v-${r.id}`, class: "choice", "aria-pressed": String(ok), "aria-label": `It works: ${r.title}`, onclick: () => change(sayItWorks(s, r.id, !ok), ok ? "Not yet, then." : `${r.title} works.${allWork() && !mainGone() ? " It all works." : ""}`) }, "It works"),
             last ? el("p", { class: "aside" }, "Keep at least one.") : el("button", { type: "button", id: `k-${r.id}`, class: out || tried ? "small" : "link", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => { delete parts[partKey(r.feature)]; change(out ? putBack(s, r.id) : leaveOut(s, r.id), out ? `${r.title} is back.` : `${r.title} is left out. ${r.without}`); } }, out ? "Put it back" : "Leave it out")),
           !out && fold(`w-${r.id}`, "", "Why is this here?", el("ul", { class: "quotes" }, ...r.evidence.map((e) => seen(e.id))))));
     }))),
-  allWork() && told("good", "It all works."),
+  allWork() && (mainGone() ? told("bad", "What you kept works.", "The main part is still left out.") : told("good", "It all works.")),
   el("div", { class: "again" }, el("button", { type: "button", id: "again", class: "small", onclick: () => flow.go(1) }, "Pick another problem")),
   onward(),
 ];

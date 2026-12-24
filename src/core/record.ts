@@ -1,4 +1,4 @@
-import { activeRequirements, aiRecommendation, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf } from "./flow";
+import { activeRequirements, aiRecommendation, banner, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf } from "./flow";
 import { md } from "./markdown";
 import { READINESS_LABEL, readiness } from "./validate";
 import type { Check, Scenario, Source, State } from "./types";
@@ -82,6 +82,7 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
     item(`Left out: ${md(r.title)}`, from(KEY.requirement(r.id)));
     item(`What leaving that out weakens: ${md(r.without!)}`, "ai");
   }
+  item(`How it looks now: ${banner(s, sc)!.said}`, "ai");
   item(`Size of the job: ${EFFORT[opt.effort]}`, "ai");
   item(`What it costs: ${md(opt.costs.join(". "))}`, "ai");
   item(`What the AI would pick: ${md(sc.options.find((o) => o.id === rec.optionId)!.name)}. Its rule is the best fit, then the smaller job`, "ai");

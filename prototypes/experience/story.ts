@@ -21,7 +21,7 @@ export const OUTCOME = "38% of free trials finish setup.";
 const AI_NOTE = "Nobody gave a reason. The AI's rule is the best fit, then the smaller job.";
 
 /** The test isn't a build, so it has its own words. */
-const isTest = (o: Option) => o.id === "O4";
+export const isTest = (o: Option) => !!o.test;
 export const headline = (o: Option) => (isTest(o) ? "Run a two-week test first." : `Build the ${o.name.toLowerCase()}.`);
 export const pickLabel = (o: Option) => (isTest(o) ? "Do this first" : "Build this");
 const SIZE = { low: "Small", medium: "Medium", high: "Big" };

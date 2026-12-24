@@ -1,6 +1,6 @@
 # ProductFoundry MVP: Acceptance Criteria
 
-These are the first version's criteria. The new design is described in [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
+Sections A to H are the first version's criteria. Section I holds the new design's rules about decisions. The new design is described in [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
 
 ## Purpose
 ProductFoundry is **not a PRD generator**. It shows how a product leader moves from an ambiguous problem to an evidence-based decision, traceable requirements, and a validated prototype, using AI-assisted drafting while keeping human judgment visible and recorded.
@@ -101,6 +101,13 @@ Test column: `U` unit, `I` integration, `M` manual browser check.
 | AC-33 | All dynamic text rendered through `textContent`; vague-word lint on edited text | U |
 | AC-34 | The core can be driven to completion by a scripted test with no DOM | U |
 | AC-35 | `npm test`, `npm run typecheck`, `npm run build` pass; README, architecture, ADRs, verification log exist; CI and Pages workflows exist | CI/M |
+
+## I. The new design: decisions
+Test column adds `B`, a browser test.
+
+| ID | Criterion | Test |
+|---|---|---|
+| ND-01 | The fix is judged by what is left in it. For every problem, option and set of parts, the banner, the check behind the boss's question (PF006) and the saved record agree. Taking out the main part always changes the banner, and nothing is praised once its main part is gone | U/B |
 
 ## Sign-off rule
 A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.

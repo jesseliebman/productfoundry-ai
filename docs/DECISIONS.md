@@ -50,5 +50,8 @@
 ## ADR-015: Choices live in the address
 - ADR-010 still holds: no cookies and no storage. The new design puts what was picked in the part of the address after `#`, so a reload or the browser's own Back keeps it. Words somebody typed never go there. Choices from a link somebody else opened are marked as not reviewed until the visitor takes them on.
 
+## ADR-016: One standing for the fix
+- The banner on the proposal used to look only at how well the whole option fits, so it kept praising a fix whose main part had been left out. `standing` in `src/core/flow.ts` now works it out once, from the fit and the parts kept. The banner, check PF006 and the record all read it. Rejected: a second rule for the banner, which is how they came apart.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.
