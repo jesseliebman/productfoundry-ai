@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { BASELINE, decided, judge, leaveOut, markTried, MEETING_CLAIMS, putBack, reasonsFor, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
+import { addWords, BASELINE, decided, FACT, factsFor, HUNCH, judge, leaveOut, markTried, MEETING_CLAIMS, pointTo, putBack, rating, reasonGap, oldReason, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
 import { exportMarkdown } from "../src/core/export";
-import { activeCriteria, activeRequirements, aiRecommendation, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale } from "../src/core/flow";
-import { decisions, SOURCE_LABEL } from "../src/core/record";
+import { activeCriteria, activeRequirements, aiRecommendation, banner, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
+import { decisions, NO_COUNT, SOURCE_LABEL, testRule } from "../src/core/record";
 import type { State } from "../src/core/types";
 import { canExport, validate } from "../src/core/validate";
 import { PHONE_FEATURES } from "../prototypes/experience/phone";
@@ -78,13 +78,14 @@ describe("experience prototype: the record says who decided what", () => {
   const labels = (line: string) => LABELS.filter((x) => line.endsWith(`[${x}]`) || line.endsWith(`| ${x} |`));
   const yours = (md: string) => facts(md).filter((l) => labels(l)[0] === "decided by you");
   const line = (md: string, has: string) => { const all = facts(md).filter((l) => l.includes(has)); expect(all, has).toHaveLength(1); return all[0]!; };
-  const agree = (s: State) => setDecisionRationale(withOption(s, "O1"), PRESSED, "pressed");
-  const PRESSED = "It goes right at the problem.";
+  const agree = (s: State) => pointTo(withOption(s, "O1"), "S11");
   const OWN = "Support tickets come first for us this quarter.";
   const PATHS: Record<string, () => State> = {
     "nothing pressed": () => withFraming("F1"),
     "only what's needed": () => agree(start()),
     "going against the AI": () => setDecisionRationale(withOption(start(), "O2"), OWN, "typed"),
+    "a hunch": () => setDecisionRationale(withOption(start(), "O1"), HUNCH, "pressed"),
+    "a fact and some words": () => addWords(pointTo(withOption(start(), "O3"), "S14"), "And sales wants it."),
     "a swapped problem": () => withProblem(agree(start()), "F2"),
     "a dropped requirement": () => leaveOut(agree(start()), "O1-R3"),
   };
@@ -100,9 +101,9 @@ describe("experience prototype: the record says who decided what", () => {
     // The same three, once in the summary and once where each belongs. Nothing else.
     expect(yours(md).map((l) => l.slice(0, 26))).toEqual([
       "- Judged one statement: \"S", "- Chose the problem: Selle", "- Chose the fix: Setup map",
-      "| S05 | Setup takes too lo", "- Which problem: F1 [decid", "- Which fix: **Setup map**", "- Rationale (human), a rea", "- PASS PF005 Decision reco",
+      "| S05 | Setup takes too lo", "- Which problem: F1 [decid", "- Which fix: **Setup map**", "- Rationale (human), a fac", "- PASS PF005 Decision reco", "- PASS PF014 Reason points",
     ]);
-    expect(line(md, "Rationale (human)")).toBe(`- Rationale (human), a ready-made reason you pressed: "${PRESSED}" [decided by you]`);
+    expect(line(md, "Rationale (human)")).toBe(`- Rationale (human), a fact: S11: ${statement("S11").text} [decided by you]`);
     expect(facts(md).filter((l) => /^\| S\d\d /.test(l) && l.endsWith("filled in by the demo |"))).toHaveLength(13);
     expect(contributions(s).human).toMatchObject({ classified: 1, overridesOfAi: 1, accepted: 0, rejected: 0, verified: 0 });
     expect(line(md, "separate observations support it")).toContain("[filled in by the demo]");
@@ -130,6 +131,28 @@ describe("experience prototype: the record says who decided what", () => {
     const md = record(PATHS["going against the AI"]!());
     expect(line(md, "Rationale (human)")).toBe(`- Rationale (human), in your own words: "${OWN}" [decided by you]`);
     expect(line(md, "PF005")).toMatch(/^- PASS .*\[decided by you\]$/);
+  });
+  /** ND-02 */
+  it("a reason with no fact behind it says so, however it was given, and stays the visitor's choice", () => {
+    for (const name of ["a hunch", "going against the AI"]) {
+      const s = PATHS[name]!(), md = record(s);
+      expect(decided(s), name).toBe(true);
+      expect(line(md, "That reason doesn't point to a fact"), name).toContain("[decided by you]");
+      expect(line(md, "PF014"), name).toBe("- OPEN PF014 Reason points to a fact: The reason doesn't point to a fact. [decided by you]");
+      expect(decisions(s, scenario).join(), name).toContain("with no fact behind it");
+      expect(reasonGap(s), name).toBe("This reason doesn't point to a fact.");
+    }
+    expect(line(record(PATHS["a hunch"]!()), "ready-made reason you pressed")).toContain(HUNCH);
+  });
+  it("a fact about another problem says that, and added words are kept apart from it", () => {
+    const s = PATHS["a fact and some words"]!(), md = record(s);
+    expect(line(md, "Rationale (human), a fact: S14")).toContain("It is about a different problem");
+    expect(line(md, "in your own words")).toBe('- Rationale (human), in your own words: "And sales wants it." [decided by you]');
+    expect(line(md, "PF014")).toMatch(/^- OPEN .*S14, which is about a different problem/);
+    expect(reasonGap(s)).toBe("That fact is about a different problem.");
+  });
+  it("nobody is told their reason has no fact when they gave none", () => {
+    for (const name of ["nothing pressed", "a swapped problem"]) { const md = record(PATHS[name]!()); expect(md).not.toContain("PF014"); expect(md).not.toContain("point to a fact"); }
   });
   it("a swapped problem is yours and the fix that came with it isn't", () => {
     const md = record(PATHS["a swapped problem"]!());
@@ -166,6 +189,23 @@ describe("experience prototype: leaving things out", () => {
     for (const c of ["PF006", "PF010", "PF011"]) expect(check(back, c)).toEqual(check(whole, c));
     expect(activeRequirements(back).map((x) => x.id)).toEqual(activeRequirements(whole).map((x) => x.id));
   });
+  /** ND-01. Every problem, every option, every set of parts that leaves at least one in. */
+  it.each(pairs)("%s with %s: the banner, the boss's question, the check and the record agree on what's left", (f, o) => {
+    const opt = scenario.options.find((x) => x.id === o)!, ids = opt.requirements.map((r) => r.id), main = opt.requirements.find((r) => r.main)!.id;
+    const said = (s: State) => ({ ...banner(s)!, record: /- How it looks now: (.*) \[/.exec(exportMarkdown(s)!)![1] });
+    const whole = said(chosen(f, o));
+    for (let bits = 0; bits < 7; bits++) {
+      const out = ids.filter((_, i) => bits & (1 << i)), s = out.reduce(leaveOut, chosen(f, o)), now = said(s), at = `${f} ${o} without ${out.join(", ")}`;
+      expect(standing(s)!.gone, at).toBe(out.includes(main) ? "main" : out.length ? "part" : "none");
+      expect(now.record, at).toBe(now.said);
+      // Praise only where the check passes.
+      if (now.kind === "good") expect([check(s, "PF006").status, opt.fit[f]], at).toEqual(["pass", "strong"]);
+      if (check(s, "PF006").status === "pass") expect(now.kind, at).not.toBe("bad");
+      for (const r of opt.requirements.filter((x) => out.includes(x.id))) expect(check(s, "PF006").message, at).toContain(r.without);
+      if (out.includes(main)) { expect(now.kind, at).toBe("bad"); expect(now.said, at).not.toBe(whole.said); }
+      expect(said(out.reduce(putBack, s)), at).toEqual(whole);
+    }
+  });
   it("says it when nothing kept answers part of the evidence", () => {
     expect(check(leaveOut(chosen("F1", "O1"), "O1-R2"), "PF010").message).toContain("answers S03 any more");
   });
@@ -175,11 +215,40 @@ describe("experience prototype: leaving things out", () => {
   it("every option has one main part, and says what's lost without each part", () => {
     for (const o of scenario.options) { expect(o.requirements.filter((r) => r.main), o.id).toHaveLength(1); for (const r of o.requirements) expect(r.without, r.id).toBeTruthy(); }
   });
-  it.each(pairs)("%s with %s: the reasons are different, long enough to count, and the last admits a doubt", (f, o) => {
-    const rs = reasonsFor(scenario.options.find((x) => x.id === o)!, f);
-    expect(new Set(rs).size).toBe(3);
-    for (const r of rs) expect(decided(setDecisionRationale(chosen(f, o), r, "pressed"))).toBe(true);
-    expect(rs[2]).toMatch(/haven't checked|might/);
+  /** ND-02 */
+  it.each(pairs)("%s with %s: one press on a fact is enough, and each fact is real and says the same as its source", (f, o) => {
+    const opt = scenario.options.find((x) => x.id === o)!, facts = factsFor(opt, f), open = withOption(chosen(f, o), o);
+    expect(facts.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(facts.map((id) => FACT[id])).size).toBe(facts.length);
+    expect(decided(open)).toBe(false);
+    for (const id of facts) {
+      expect(statement(id).sourceType, id).toBe("observation");
+      // The short form never changes the number.
+      expect(statement(id).text.startsWith(FACT[id]!.split(" ")[0]!), id).toBe(true);
+      const s = pointTo(open, id);
+      expect(decided(s) && canExport(validate(s)), id).toBe(true);
+      expect(check(s, "PF014").status, id).toBe(s.problem.cited.includes(id) ? "pass" : "warn");
+    }
+    expect(decided(addWords(open, "Because I said so ok")), "words alone keep the choice").toBe(true);
+    expect(check(addWords(open, "Because I said so ok"), "PF014").status).toBe("warn");
+    expect(decided(addWords(open, "Because"))).toBe(false);
+  });
+  /** ND-03 */
+  it.each(pairs)("%s with %s: the rating has a reason, and with the main part gone it's the reason that's lost", (f, o) => {
+    const opt = scenario.options.find((x) => x.id === o)!, main = opt.requirements.find((r) => r.main)!, whole = rating(chosen(f, o)), less = rating(leaveOut(chosen(f, o), main.id));
+    expect(whole.kind).toBe(opt.test ? "so-so" : { strong: "good", partial: "so-so", weak: "bad" }[opt.fit[f]!]);
+    expect(whole.why).toMatch(/^[A-Z].+\.$/);
+    expect(less).toMatchObject({ kind: "bad", why: main.without });
+  });
+  it.each(pairs)("%s with %s: an older link's reason becomes a fact, a hunch or a question, and is never made up", (f, o) => {
+    const opt = scenario.options.find((x) => x.id === o)!;
+    for (const why of ["1", "2", "3"]) {
+      const old = oldReason(opt, f, why)!;
+      expect(Object.keys(old)).toHaveLength(1);
+      if (old.fact) { expect([o, why]).toEqual(["O2", "2"]); expect(factsFor(opt, f)).toContain(old.fact); }
+      if (old.hunch) expect([opt.fit[f], why]).toEqual(["weak", "3"]);
+    }
+    for (const why of [null, "", "0", "4", "own", "hunch", "S01"]) expect(oldReason(opt, f, why)).toBeNull();
   });
   it("nothing works until it was tried", () => {
     const s = chosen("F1", "O1");
@@ -202,6 +271,54 @@ describe("experience prototype: leaving things out", () => {
     // Changing the problem doesn't make somebody else's judgment the visitor's.
     expect(exportMarkdown(withProblem(linked, "F2"))).toMatch(/\| S05 .*\| not reviewed \|/);
     expect(claim(linked)).toEqual(s);
+  });
+});
+
+describe("experience prototype: the evidence against, and how a test decides", () => {
+  const picked = (f: string, o: string) => pointTo(withOption(withProblem(judge(withFraming("F1"), "assumption"), f), o), factsFor(scenario.options.find((x) => x.id === o)!, f)[0]!);
+  /** ND-04 */
+  it.each(scenario.framings.map((f) => [f.id, f] as const))("%s has an observed fact against it, and the record repeats it", (id, f) => {
+    expect(statement(f.against!.id)).toMatchObject({ id: "S03", sourceType: "observation" });
+    expect(FACT.S03).toMatch(/^58% /);
+    const md = exportMarkdown(picked(id, "O1"))!;
+    expect(md).toContain(`- The strongest fact against it: S03: ${statement("S03").text} ${f.against!.still}`);
+    // The same fact can't sit on both sides without a word about why.
+    expect(md.includes("It is listed above too")).toBe(f.supports.includes("S03"));
+  });
+  const test = scenario.options.find((o) => o.test)!, rule = test.test!;
+  /** Chance of `from` or more finishing out of 20, when each finishes with chance p. */
+  const atLeast = (from: number, p: number) => { let sum = 0; for (let k = from; k <= rule.of; k++) { let ways = 1; for (let i = 0; i < k; i++) ways = (ways * (rule.of - i)) / (i + 1); sum += ways * p ** k * (1 - p) ** (rule.of - k); } return sum; };
+  /** ND-05 */
+  it("the rule's numbers follow from the baseline", () => {
+    expect(scenario.outcome!.text).toContain(rule.rate);
+    const now = parseFloat(rule.rate) / 100;
+    expect(rule.today).toBe(Math.round(now * rule.of));
+    // Doing no better than today is never good enough to go again.
+    expect(rule.again).toBeGreaterThan(rule.today);
+    // Nothing changed: the rule says stop about 8 times in 10. A real jump to 60% is wrongly stopped about 1 time in 8.
+    expect(1 - atLeast(rule.again, now)).toBeCloseTo(0.81, 2);
+    expect(1 - atLeast(rule.again, 0.6)).toBeCloseTo(0.128, 3);
+    // Nothing changed: build comes up about 1 time in 100. A real jump to 60%: only about 4 times in 10.
+    expect(atLeast(rule.build, now)).toBeCloseTo(0.013, 3);
+    expect(atLeast(rule.build, 0.6)).toBeCloseTo(0.416, 3);
+    expect(1.96 * Math.sqrt((now * (1 - now)) / rule.of)).toBeCloseTo(0.21, 2);
+  });
+  it("the record states the baseline, the target, every result, the limit and the caution, for the test only", () => {
+    const md = exportMarkdown(picked("F1", "O4"))!, says = testRule(rule);
+    for (const x of ["Target for the test: 13 of 20 finish", says.today, ...says.results, rule.shows, rule.limit, rule.caution]) expect(md).toContain(`- ${x} [filled in by the demo]`);
+    expect(says.results).toHaveLength(3);
+    expect(md).not.toContain("Target: none");
+    expect(md).not.toContain(NO_COUNT);
+    expect(exportMarkdown(leaveOut(picked("F1", "O4"), "O4-R3"))).toContain(NO_COUNT);
+    const build = exportMarkdown(picked("F1", "O1"))!;
+    expect(build).toContain("Target: none");
+    expect(build).not.toContain("How the test decides");
+  });
+  /** ND-07 */
+  it("asks the QueryForge question the way the homepage does", () => {
+    const src = readFileSync("prototypes/experience/flow.ts", "utf8");
+    expect(src).toContain('"Which channels bring customers who stick around?", "QueryForge"');
+    expect(src).not.toContain("Which customers stick around?");
   });
 });
 

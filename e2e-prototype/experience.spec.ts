@@ -7,7 +7,7 @@ const next = (page: Page) => page.locator("#next");
 const proposal = "#proposal";
 /** One choice, then the one button, on every screen. The fix also asks why, and one press answers. */
 const PATH = ["#j-assumption", "#f-F1", "#o-O1"] as const;
-const WHY = "#r-1";
+const WHY = ".reasons .reason:first-child";
 async function walk(page: Page, choices: readonly string[] = PATH, each?: (i: number) => Promise<void>) {
   for (const [i, c] of choices.entries()) { await each?.(i); await page.locator(c).click(); if (c.startsWith("#o-")) await page.locator(WHY).click(); await next(page).click(); }
 }
@@ -65,15 +65,15 @@ test("a different problem leads to a different fix and a different phone", async
   await expect(page.locator(".phone")).not.toContainText("3 need a fix");
 });
 
-for (const [fix, name] of [["#o-O1", "You agreed with the AI. Why?"], ["#o-O3", "You went against the AI. Why?"]] as const)
+for (const [fix, name, ways] of [["#o-O1", "You agreed with the AI. Why?", 5], ["#o-O3", "You went against the AI. Why?", 4]] as const)
   test(`writing your own reason for ${fix}, by keyboard alone`, async ({ page }) => {
     for (const id of ["#j-assumption", "#f-F1"]) { await page.locator(id).press("Enter"); await next(page).press("Enter"); }
     await page.locator(fix).press("Enter");
     await expect(page.locator(fix)).toBeFocused();
     await expect(next(page)).toBeHidden();
-    await expect(page.getByRole("group", { name }).getByRole("button")).toHaveCount(4);
+    await expect(page.getByRole("group", { name }).getByRole("button")).toHaveCount(ways);
     await page.locator("#r-own").press("Enter");
-    const why = page.getByLabel("Your own reason");
+    const why = page.getByLabel("Your own words");
     await expect(why).toBeFocused();
     await page.keyboard.type("Seeing it work");
     await expect(page.locator("#left")).toHaveText("6 more letters to go.");
@@ -93,20 +93,20 @@ test("a guess called a fact comes back at the end", async ({ page }) => {
   await expect(page.getByText('Nobody measured "setup takes too long."')).toBeVisible();
 });
 
-for (const fix of ["#o-O1", "#o-O2"])
+for (const [fix, press, said, saved] of [["#o-O1", "#r-S03", "The fact you picked.", "Rationale (human), a fact: S03: 58%"], ["#o-O2", "#r-hunch", "A ready-made reason you picked.", 'a ready-made reason you pressed: "It\'s a hunch.']] as const)
   test(`one press gives a reason for ${fix}, by keyboard, and the proposal shows that reason`, async ({ page }) => {
     await walk(page, PATH.slice(0, 2));
     await page.locator(fix).press("Enter");
     await expect(next(page)).toBeHidden();
-    const text = await page.locator("#r-3").innerText();
-    await page.locator("#r-3").press("Enter");
-    await expect(page.locator("#r-3")).toBeFocused();
+    const text = await page.locator(press).innerText();
+    await page.locator(press).press("Enter");
+    await expect(page.locator(press)).toBeFocused();
     await expect(page.locator("#why")).toHaveCount(0);
     await next(page).press("Enter");
     await expect(page.locator(proposal)).toContainText(text);
-    await expect(page.locator(proposal)).toContainText("A ready-made reason you picked.");
+    await expect(page.locator(proposal)).toContainText(said);
     await expect(page.locator("body")).not.toContainText("sample reason");
-    expect(await record(page)).toContain(`a ready-made reason you pressed: "${text}"`);
+    expect(await record(page)).toContain(saved);
   });
 
 test("what you leave out is gone, what you tick stays, and the record saves", async ({ page }) => {
@@ -162,7 +162,7 @@ test("the last thing it has to do can't be left out, and Back works", async ({ p
   await expect(page.locator("#f-F1")).toHaveText("You picked this");
 });
 
-for (const width of [320, 345, 375, 768, 1280])
+for (const width of [320, 345, 375, 390, 768, 1280])
   test(`no sideways scroll and no accessibility violations on any screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const check = async (at: string) => { expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0); expect(await scan(page), at).toEqual([]); };
@@ -185,6 +185,7 @@ test("prints the proposal on its own", async ({ page }) => {
   await walk(page);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(proposal)).toBeVisible();
+  await expect(page.locator("#against")).toBeVisible();
   for (const x of [".top", ".path", ".bar", ".still", "#more-swap", "#again"]) await expect(page.locator(x)).toBeHidden();
 });
 
@@ -242,6 +243,7 @@ for (const width of [320, 345, 1280])
     }
     await toTry(page);
     const read = page.locator("#built");
+    await expect(read).toHaveText("How I made it");
     await expect(read).toBeInViewport({ ratio: 1 });
     expect(await colour(read)).toBe("rgb(255, 255, 255)");
     // Each question comes up on the screen, beside the part you just used.
@@ -311,7 +313,7 @@ test("leaving out the part that matters changes the top of the proposal, the que
   await expect(page.locator(".reqs .out").first()).toContainText("Left out by you. Sellers still can't see how much is left.");
   await toProposal(page);
   const top = page.locator(`${proposal} header`);
-  await expect(top).toContainText("Left out: see every step, hand a step to somebody. Sellers still can't see how much is left. Sellers still get stuck waiting on somebody else.");
+  await expect(top).toContainText("The main part of your fix is gone. Left out: see every step, hand a step to somebody. Sellers still can't see how much is left. Sellers still get stuck waiting on somebody else.");
   await expect(top).not.toContainText("One page that shows every step");
   await expect(page.locator(".still")).toContainText('You left out "See every step". That was the main part.');
   const md = await record(page);
@@ -370,7 +372,7 @@ test("a swapped problem doesn't claim you picked its fix", async ({ page }) => {
   await page.locator("#pick").click();
   await expect(page.locator(".cards [aria-pressed=true]")).toHaveCount(0);
   await page.locator("#o-O2").click(); await page.locator(WHY).click(); await next(page).click();
-  await expect(page.locator(proposal)).toContainText("A ready-made reason you picked.");
+  await expect(page.locator(proposal)).toContainText("The fact you picked.");
 });
 
 /** Firefox reports 44px as 43.999999. Rounded to a hundredth of a pixel. */
@@ -410,8 +412,8 @@ test("a reload comes back to the same step and choices, on every step", async ({
   await page.locator("#j-evidence").click(); await step(0);
   await expect(page.locator("#j-evidence")).toHaveAttribute("aria-pressed", "true");
   await next(page).click(); await page.locator("#f-F2").click(); await step(1);
-  await next(page).click(); await page.locator("#o-O4").click(); await page.locator("#r-2").click(); await step(2);
-  await expect(page.locator("#r-2")).toHaveAttribute("aria-pressed", "true");
+  await next(page).click(); await page.locator("#o-O4").click(); await page.locator("#r-S13").click(); await step(2);
+  await expect(page.locator("#r-S13")).toHaveAttribute("aria-pressed", "true");
   await next(page).click(); await toTry(page);
   await page.getByRole("button", { name: "Book it" }).click(); await page.locator("#v-O4-R1").click(); await page.locator("#k-O4-R2").click();
   await step(4);
@@ -443,7 +445,7 @@ test("your own words stay out of the address, and a reload asks for them again",
   await page.reload();
   await expect(page.locator(".count")).toHaveText("Step 3 of 5: The fix");
   expect(page.url()).toContain("#fix?");
-  await expect(page.locator(".lock")).toContainText("Please write your reason again.");
+  await expect(page.locator(".lock")).toContainText("Please give your reason again.");
   await expect(page.locator("#why")).toHaveValue("");
 });
 
@@ -471,7 +473,7 @@ test("a copied address shows the same proposal, and credits nobody until they sa
 
 for (const [hash, step, wants] of [
   ["#proposal", 1, "#ask"], ["#nonsense?claim=maybe&problem=F9", 1, "#ask"], ["#proposal?claim=guess&problem=F9&fix=O1", 2, "#problem?claim=guess"],
-  ["#proposal?claim=guess&problem=F1&fix=O1&why=7", 3, "#fix?claim=guess&problem=F1&fix=O1"], ["#proposal?claim=guess&problem=F1&fix=O1&why=1&out=O1-R1.O1-R2.O1-R3.%00<b>", 4, "#proposal?claim=guess&problem=F1&fix=O1&why=1&out=O1-R1.O1-R2"],
+  ["#proposal?claim=guess&problem=F1&fix=O1&why=7", 3, "#fix?claim=guess&problem=F1&fix=O1"], ["#proposal?claim=guess&problem=F1&fix=O1&why=S01&out=O1-R1.O1-R2.O1-R3.%00<b>", 4, "#proposal?claim=guess&problem=F1&fix=O1&why=S01&out=O1-R1.O1-R2"],
 ] as const)
   test(`a damaged address opens the furthest step that makes sense: ${hash}`, async ({ page }) => {
     await page.goto("about:blank");
@@ -480,13 +482,13 @@ for (const [hash, step, wants] of [
     expect(new URL(page.url()).hash).toBe(wants);
   });
 
-/** Say less: a heading, a button or a short line that wraps on a phone is too long. Quotes, sources and anything folded away may run on. */
+/** Say less: a heading, a button or a short line that wraps on a phone is too long. Quotes, sources and anything folded away may run on. So may the line on who made this: it is two sentences and a link, and has its own test. */
 test("nothing on the way through wraps on a phone, and nothing is heavier than a heading", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const look = (at: string) => page.evaluate((where) => {
     const bad: string[] = [];
     for (const e of document.querySelectorAll<HTMLElement>("header p, header a, .now span, main h1, main h2, main h3, main p, main q, main button, main summary, .bar button, .bar a, .hint")) {
-      if (!e.innerText.trim() || !e.checkVisibility() || e.closest(".sr") || getComputedStyle(e).width === "1px") continue;
+      if (!e.innerText.trim() || !e.checkVisibility() || e.closest(".sr") || e.closest(".by") || getComputedStyle(e).width === "1px") continue;
       const range = document.createRange(), style = getComputedStyle(e);
       range.selectNodeContents(e);
       if (range.getBoundingClientRect().height > parseFloat(style.lineHeight) * 1.6) bad.push(`${where} wraps: ${e.innerText}`);
@@ -526,7 +528,7 @@ test("a weak choice never looks like a good one, and each has a way back", async
   await page.locator("#f-F1").click(); await next(page).click();
   await expect(page.locator(".goal")).toContainText("Nobody can see how much is left.");
   await page.locator("#o-O3").click();
-  await expect(page.locator(".why .told.bad")).toHaveText("It barely helps your problem.");
+  await expect(page.locator(".why .told.bad")).toHaveText("Barely helps.It doesn't show how much is left.");
   await page.locator(WHY).click(); await next(page).click();
   const score = page.locator(".score");
   await expect(score.locator(".bad")).toHaveCount(2);

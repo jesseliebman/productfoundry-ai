@@ -1,7 +1,7 @@
-import { activeRequirements, aiRecommendation, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf } from "./flow";
+import { activeRequirements, aiRecommendation, banner, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf, standing } from "./flow";
 import { md } from "./markdown";
 import { READINESS_LABEL, readiness } from "./validate";
-import type { Check, Scenario, Source, State } from "./types";
+import type { Check, Scenario, Source, State, TestRule } from "./types";
 
 /** The five things a line of the record can say about itself. Every line says exactly one. */
 export const SOURCE_LABEL: Record<Source, string> = {
@@ -19,6 +19,12 @@ const MEANING: Record<Source, string> = {
   unverified: "nobody tried it and said it works.",
 };
 const EFFORT = { low: "Small", medium: "Medium", high: "Big" };
+/** The rule in words. The page and the record print the same ones. */
+export const testRule = (t: TestRule) => ({
+  today: `${t.rate} finish today, about ${t.today} of ${t.of}.`,
+  results: [`${t.build} or more finish: build the fix.`, `${t.again} to ${t.build - 1}: fix what stopped them, test again.`, `Fewer than ${t.again}: stop.`],
+});
+export const NO_COUNT = "You left out the count, so nobody can use this rule.";
 export const kindWord = (kind: string | undefined) => (kind === "evidence" ? "a fact" : kind === "hypothesis" ? "an idea to test" : "a guess");
 
 /** What the visitor decided, in full. The page and the saved record both print this list. */
@@ -26,7 +32,7 @@ export function decisions(s: State, sc: Scenario): string[] {
   const out: string[] = [], opt = optionOf(s, sc), problem = sc.framings.find((f) => f.id === s.problem.framingId);
   for (const x of sc.statements) if (!isFilled(s, KEY.statement(x.id))) out.push(`Judged one statement: "${x.text}" You called it ${kindWord(s.classifications[x.id])}.`);
   if (problem && !isFilled(s, KEY.problem)) out.push(`Chose the problem: ${problem.statement}`);
-  if (opt && !isFilled(s, KEY.option)) out.push(`Chose the fix: ${opt.name}. ${followedAi(s, sc) ? "You agreed with the AI" : "You went against the AI"}${s.decision.how === "typed" ? ", and wrote your own reason." : ", and pressed a ready-made reason."}`);
+  if (opt && !isFilled(s, KEY.option)) out.push(`Chose the fix: ${opt.name}. ${followedAi(s, sc) ? "You agreed with the AI" : "You went against the AI"}${s.decision.fact ? (s.decision.rationale.trim() ? ", pointed to a fact and added your own words." : ", and pointed to a fact.") : s.decision.how === "typed" ? ", and wrote your own reason, with no fact behind it." : ", and pressed a ready-made reason, with no fact behind it."}`);
   for (const r of requirements(s, sc)) {
     if (!isFilled(s, KEY.requirement(r.id))) out.push(`${r.review?.status === "rejected" ? "Left out" : "Kept"}: ${r.title}.`);
     if (r.review?.status !== "rejected" && r.criteria.every((c) => s.verified[c.id])) out.push(`Tried it and said it works: ${r.title}.`);
@@ -72,6 +78,10 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   item(`Which problem: ${framing.id}`, from(KEY.problem));
   item(`How it's worded: ${md(s.problem.statement)}`, "ai");
   item(`Evidence listed for it: ${s.problem.cited.join(", ")}`, "demo");
+  if (framing.against) {
+    const { id, still } = framing.against;
+    item(`The strongest fact against it: ${id}: ${md(sc.statements.find((x) => x.id === id)!.text)} ${md(still)}${s.problem.cited.includes(id) ? " It is listed above too, because the full wording of this problem includes waiting on somebody else" : ""}`, "demo");
+  }
   item(`Note: ${md(s.problem.rationale)}`, "demo");
   L();
   L(`## The fix (D-${opt.id})`);
@@ -82,17 +92,32 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
     item(`Left out: ${md(r.title)}`, from(KEY.requirement(r.id)));
     item(`What leaving that out weakens: ${md(r.without!)}`, "ai");
   }
+  item(`How it looks now: ${banner(s, sc)!.said}`, "ai");
   item(`Size of the job: ${EFFORT[opt.effort]}`, "ai");
   item(`What it costs: ${md(opt.costs.join(". "))}`, "ai");
   item(`What the AI would pick: ${md(sc.options.find((o) => o.id === rec.optionId)!.name)}. Its rule is the best fit, then the smaller job`, "ai");
-  if (from(KEY.reason) === "unreviewed") item(`Reason that came with the link: "${md(s.decision.rationale)}"`, "unreviewed");
+  const { fact, rationale } = s.decision, linked = from(KEY.reason) === "unreviewed", by: Source = linked ? "unreviewed" : "you";
+  if (fact) {
+    item(`${linked ? "Reason that came with the link" : "Rationale (human)"}, a fact: ${fact}: ${md(sc.statements.find((x) => x.id === fact)!.text)}${s.problem.cited.includes(fact) ? "" : " It is about a different problem"}`, by);
+    if (rationale.trim()) item(`Rationale (human), in your own words: "${md(rationale)}"`, "you");
+  } else if (linked) item(`Reason that came with the link: "${md(rationale)}"`, "unreviewed");
   else if (isFilled(s, KEY.option)) item("Reason: none. You didn't pick this fix, so nobody has said why", "unreviewed");
-  else item(`Rationale (human), ${s.decision.how === "typed" ? "in your own words" : "a ready-made reason you pressed"}: "${md(s.decision.rationale)}"`, "you");
+  else item(`Rationale (human), ${s.decision.how === "typed" ? "in your own words" : "a ready-made reason you pressed"}: "${md(rationale)}"`, "you");
+  if (!fact && from(KEY.option) !== "demo") item("That reason doesn't point to a fact", by);
   L();
   if (sc.outcome) {
     L("## The number to move");
     item(`${sc.outcome.id}: ${md(sc.outcome.text)} ${md(sc.outcome.source)}`, "demo");
-    item("Target: none. Nobody has set one", "unreviewed");
+    if (opt.test) item(`Target for the test: ${opt.test.build} of ${opt.test.of} finish`, "demo");
+    else item("Target: none. Nobody has set one", "unreviewed");
+    L();
+  }
+  if (opt.test) {
+    const t = testRule(opt.test);
+    L("## How the test decides");
+    item("This rule was on the screen before the test was picked", "demo");
+    for (const x of [t.today, ...t.results, opt.test.shows, opt.test.limit, opt.test.caution]) item(md(x), "demo");
+    if (standing(s, sc)!.gone === "main") item(NO_COUNT, "ai");
     L();
   }
   L("## What still has to be proven");

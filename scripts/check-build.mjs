@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 /** Each page must have its own title and load a script that holds words only that app has. */
 const PAGES = [
-  { dir: "dist", title: "ProductFoundry", words: "How I built this" },
+  { dir: "dist", title: "ProductFoundry", words: "How I made it" },
   { dir: "dist/first-version", title: "ProductFoundry · The first version", words: "Simulated AI draft" },
 ];
 const problems = [];

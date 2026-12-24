@@ -22,6 +22,8 @@ export interface Step {
 export interface FlowOptions {
   product: string;
   note: string;
+  /** What the demo shows, in one sentence. */
+  shows: string;
   /** The case study, offered on the last step. */
   built: string;
   steps: Step[];
@@ -44,8 +46,11 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const hint = el("p", { class: "hint", id: "hint" });
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
   const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { if (typeof o.steps[at]!.next() !== "string") go(at + 1); } });
-  const built = el("a", { id: "built", class: "back", href: o.built }, "How I built this");
+  const built = el("a", { id: "built", class: "back", href: o.built }, "How I made it");
   const bar = el("nav", { class: "bar", "aria-label": "Back and next" }, back, el("div", { class: "where" }, count, hint), built, next);
+
+  /** Whose demo this is, for somebody who came straight here. Only on the first screen, so it's read once. */
+  const by = el("p", { class: "by" }, `A demo by Jesse Liebman. ${o.shows} `, el("a", { id: "how", href: o.built }, "How I made it"));
 
   /** The address for a step, with what was picked. Empty until there's something to say. */
   function address(i: number) {
@@ -76,6 +81,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     const place = `Step ${at + 1} of ${o.steps.length}`, name = o.steps[at]!.label;
     now.replaceChildren(el("span", { class: "nth" }, place), " ", el("span", {}, name));
     count.textContent = `${place}: ${name}`;
+    by.hidden = at > 0;
     back.hidden = at === 0;
     const last = at === o.steps.length - 1;
     bar.classList.toggle("end", last);
@@ -110,7 +116,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(history.state ? Math.max(0, o.steps.findIndex((x) => x.id === location.hash.slice(1).split("?")[0])) : read(false)));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note)),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note), by),
     el("nav", { class: "path", "aria-label": "Steps" }, now, progress),
     screen,
     bar,
@@ -129,7 +135,7 @@ export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex
 /** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
 const OTHERS = [
   ["ca", "Who knows the answer?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
-  ["qf", "Which customers stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
+  ["qf", "Which channels bring customers who stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
 ] as const;
 export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
   el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),

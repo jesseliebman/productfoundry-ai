@@ -1,6 +1,6 @@
 # ProductFoundry MVP: Acceptance Criteria
 
-These are the first version's criteria. The new design is described in [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
+Sections A to H are the first version's criteria. Section I holds the new design's rules about decisions. The new design is described in [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
 
 ## Purpose
 ProductFoundry is **not a PRD generator**. It shows how a product leader moves from an ambiguous problem to an evidence-based decision, traceable requirements, and a validated prototype, using AI-assisted drafting while keeping human judgment visible and recorded.
@@ -101,6 +101,19 @@ Test column: `U` unit, `I` integration, `M` manual browser check.
 | AC-33 | All dynamic text rendered through `textContent`; vague-word lint on edited text | U |
 | AC-34 | The core can be driven to completion by a scripted test with no DOM | U |
 | AC-35 | `npm test`, `npm run typecheck`, `npm run build` pass; README, architecture, ADRs, verification log exist; CI and Pages workflows exist | CI/M |
+
+## I. The new design: decisions
+Test column adds `B`, a browser test.
+
+| ID | Criterion | Test |
+|---|---|---|
+| ND-01 | The fix is judged by what is left in it. For every problem, option and set of parts, the banner, the check behind the boss's question (PF006) and the saved record agree. Taking out the main part always changes the banner, and nothing is praised once its main part is gone | U/B |
+| ND-02 | One press on a fact is a reason, and words can be added to it. A hunch or words alone also keep the choice, and then the proposal, the boss's questions (PF014) and the record say the reason doesn't point to a fact. A fact about another problem says that. Nothing claims to have judged the words | U/B |
+| ND-03 | No fix is rated, on the screen or to a screen reader, until one is picked. Then its rating and the reason for it show without scrolling, and one press changes the pick | U/B |
+| ND-04 | Each problem shows the strongest fact for it and against it before one is picked, at 345px too. The fact against the chosen one is repeated in the proposal, outside any fold, and in the record | U/B |
+| ND-05 | The two-week test states its baseline, target and what each result means before it can be picked, and again in the proposal and record. It says 20 sellers can't prove a small gain, and that helping by hand may push the count up. With the count left out, it says the rule can't be used | U/B |
+| ND-06 | The first screen, and only that one, says whose demo this is, what it shows and where to read how it was made. At 345px it takes two lines at most, and the first choice stays on the screen | B |
+| ND-07 | The link to QueryForge asks its question the way the homepage does | U |
 
 ## Sign-off rule
 A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.

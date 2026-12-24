@@ -50,5 +50,22 @@
 ## ADR-015: Choices live in the address
 - ADR-010 still holds: no cookies and no storage. The new design puts what was picked in the part of the address after `#`, so a reload or the browser's own Back keeps it. Words somebody typed never go there. Choices from a link somebody else opened are marked as not reviewed until the visitor takes them on.
 
+## ADR-016: One standing for the fix
+- The banner on the proposal used to look only at how well the whole option fits, so it kept praising a fix whose main part had been left out. `standing` in `src/core/flow.ts` now works it out once, from the fit and the parts kept. The banner, check PF006 and the record all read it. Rejected: a second rule for the banner, which is how they came apart.
+
+## ADR-017: A reason points to a fact, or says it doesn't
+- Twenty letters of anything used to pass as judgment, and so did a ready-made sentence. The visitor now presses the fact behind the choice. Without one the choice still stands, and the proposal and record say no fact is behind it. The app compares the fact with the ones listed for the problem and does nothing with the words, because it can't judge writing. Rejected: refusing a reason with no fact, which would teach people to press any fact.
+- Replaces the ready-made reasons, one of which always admitted a doubt. "It's a hunch" does that now. Links shared before the change keep every pick. One old sentence was a fact and one was the hunch, so those carry over. For the rest the page asks for the fact, since guessing one would put words in somebody's mouth.
+
+## ADR-018: The visitor judges first
+- The ratings used to sit on every fix, so the page answered before the visitor did. A rating now shows only on the fix that's picked, with one line on why. The others stay unrated until they are picked. "The AI would pick this" still shows, because agreeing or not with the AI is part of the exercise.
+
+## ADR-019: The fact against a problem is on its card
+- 58% of the people who quit had stopped at a step that needed somebody else, and the choice screen never said so. It is the strongest fact against all three problems, so all three show it. For the first problem it also counts as evidence, because that problem's full wording includes waiting on somebody else, and the record says why it is on both sides. Rejected: a different, weaker fact for each card just so they'd look different.
+
+## ADR-020: The test's rule comes before the test
+- Of 20 sellers, 13 or more finishing means build, 10 to 12 means fix what stopped them and test again, and fewer means stop. Fewer than 10 is too close to the 8 who'd finish anyway. If nothing changed, the rule says stop about 81% of the time, test again 18% and build 1%. If the fix really got 60% to finish, it says build 42% of the time, test again 46% and stop 13%, so testing again is an ordinary result and not a failure. Rejected: testing again from 8, which made stop and test again equally likely when nothing had changed. That is why the page says 20 sellers can't prove a small gain. A unit test holds the arithmetic.
+- Only the test has a target. Nobody in the scenario set one for the other fixes, and the page still says so.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

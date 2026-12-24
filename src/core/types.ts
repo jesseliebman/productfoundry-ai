@@ -19,6 +19,8 @@ export interface Framing {
   why: string;
   supports: string[]; // statement ids offered as supporting evidence
   reliesOn: string[]; // assumption/hypothesis ids
+  /** The strongest fact that points somewhere else, and what fixing this problem would not change. */
+  against?: { id: string; still: string };
 }
 
 export interface Risk {
@@ -47,6 +49,22 @@ export interface RequirementDraft {
   main?: true;
 }
 
+/** What a test's result will mean, settled before anybody sees one. Counts are people out of `of`. */
+export interface TestRule {
+  of: number;
+  /** The share that finishes today, and how many of the group that makes. */
+  rate: string;
+  today: number;
+  /** This many or more means build. */
+  build: number;
+  /** This many or more, but under `build`, means test again. Fewer means stop. */
+  again: number;
+  /** What a group this size can show, and what it can't. */
+  shows: string;
+  limit: string;
+  caution: string;
+}
+
 export interface Option {
   id: string;
   name: string;
@@ -59,6 +77,8 @@ export interface Option {
   reliesOn: string[];
   risks: Risk[];
   requirements: RequirementDraft[];
+  /** Set on an option that finds something out and builds nothing. */
+  test?: TestRule;
 }
 
 export interface Scenario {
@@ -91,8 +111,11 @@ export interface State {
   classifications: Record<string, Kind>;
   problem: { framingId: string | null; statement: string; cited: string[]; rationale: string };
   dispositions: Record<string, Disposition>;
-  /** `how` is set only where a reason can be either typed or picked from a list. */
-  decision: { optionId: string | null; rationale: string; how?: "typed" | "pressed" };
+  /**
+   * `how` is set only where a reason can be either typed or pressed. `fact` is the statement a person pointed to as their
+   * reason, and then `rationale` holds only the words they added, if any.
+   */
+  decision: { optionId: string | null; rationale: string; how?: "typed" | "pressed"; fact?: string };
   reviews: Record<string, Review>;
   verified: Record<string, boolean>;
   riskActions: Record<string, "mitigate" | "accept">;

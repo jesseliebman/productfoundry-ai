@@ -119,11 +119,13 @@ export function chooseOption(s: State, optionId: string): State {
   return n;
 }
 
-export function setDecisionRationale(s: State, rationale: string, how?: "typed" | "pressed"): State {
+export function setDecisionRationale(s: State, rationale: string, how?: "typed" | "pressed", fact?: string): State {
   const n = clone(s);
   n.decision.rationale = rationale;
   if (how) n.decision.how = how;
   else delete n.decision.how;
+  if (fact) n.decision.fact = fact;
+  else delete n.decision.fact;
   own(n, KEY.reason);
   return n;
 }
@@ -201,6 +203,9 @@ export function followedAi(s: State, sc: Scenario = defaultScenario): boolean | 
   return rec.optionId === s.decision.optionId;
 }
 
+/** A fact somebody pointed to is a reason. Without one it takes words, and more of them to go against the AI. */
+export const hasReason = (s: State, sc: Scenario = defaultScenario): boolean => !!s.decision.fact || s.decision.rationale.trim().length >= (followedAi(s, sc) === false ? MIN_OVERRIDE_RATIONALE : MIN_RATIONALE);
+
 /** Assumptions/hypotheses that the chosen problem and option depend on. */
 export function reliedOn(s: State, sc: Scenario = defaultScenario): string[] {
   const f = sc.framings.find((x) => x.id === s.problem.framingId);
@@ -239,6 +244,27 @@ export function activeCriteria(s: State, sc: Scenario = defaultScenario) {
 /** What was left out, for requirements that say what that costs. */
 export const leftOut = (s: State, sc: Scenario = defaultScenario) => requirements(s, sc).filter((r) => r.review?.status === "rejected" && r.without);
 
+/** How the fix stands now: how well all of it fits, and what is gone from it. The banner, PF006 and the record all read this. */
+export interface Standing { fit: Fit; gone: "none" | "part" | "main" }
+export function standing(s: State, sc: Scenario = defaultScenario): Standing | null {
+  const o = optionOf(s, sc), gone = leftOut(s, sc);
+  if (!o || !s.problem.framingId) return null;
+  return { fit: o.fit[s.problem.framingId] as Fit, gone: gone.some((r) => r.main) ? "main" : gone.length ? "part" : "none" };
+}
+
+/** The same standing in one line. It never praises a fix whose main part is gone. */
+export interface Banner { kind: "good" | "so-so" | "bad"; said: string }
+export function banner(s: State, sc: Scenario = defaultScenario): Banner | null {
+  const now = standing(s, sc);
+  if (!now) return null;
+  const { fit, gone } = now;
+  if (optionOf(s, sc)!.test) return gone === "main" ? { kind: "bad", said: "A test with nobody counting who finishes." } : { kind: "so-so", said: gone === "part" ? "A test first, but part of it is gone." : "A test first. Nothing's fixed yet." };
+  if (fit === "weak") return { kind: "bad", said: gone === "main" ? "This fix misses the problem, and its main part is gone." : "This fix mostly misses the problem." };
+  if (gone === "main") return { kind: "bad", said: "The main part of your fix is gone." };
+  if (fit === "partial") return { kind: "so-so", said: gone === "part" ? "This fix only helps a little, and part of it is gone." : "This fix only helps a little." };
+  return gone === "part" ? { kind: "so-so", said: "Your fix helps, but part of it is gone." } : { kind: "good", said: "Your fix goes right at the problem." };
+}
+
 export interface StepStatus {
   complete: boolean;
   unlocked: boolean;
@@ -259,8 +285,7 @@ export function stepStatus(s: State, sc: Scenario = defaultScenario): StepStatus
   if (!s.decision.optionId) reasons[2]!.push("Choose an option");
   else {
     const over = followedAi(s, sc) === false;
-    const need = over ? MIN_OVERRIDE_RATIONALE : MIN_RATIONALE;
-    if (s.decision.rationale.trim().length < need) reasons[2]!.push(over ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters` : "Record your rationale");
+    if (!hasReason(s, sc)) reasons[2]!.push(over ? `Overriding the AI recommendation needs a rationale of ${MIN_OVERRIDE_RATIONALE}+ characters` : "Record your rationale");
     const open = reliedOn(s, sc).filter((id) => !s.dispositions[id]).length;
     if (open) reasons[2]!.push(`Set a disposition for ${open} assumption${open > 1 ? "s" : ""}`);
   }

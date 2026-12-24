@@ -68,3 +68,13 @@ Not done: a real phone, a real screen reader, Safari itself, or somebody seeing 
 
 ## Step count on a phone (2026-12-24)
 Up to 700px wide, the bar at the top named the step but not how many there are. It now reads "Step 2 of 5" above the name, in the same height as before. The browser tests at 320, 345 and 375px check both lines show in full on every step.
+
+## Decisions with the evidence in view (2026-12-24)
+Type check clean. 177 unit tests pass. 83 browser tests pass in Chrome against the production build: 72 of the new design, 9 of the first version and 2 of what the site serves. Criteria ND-01 to ND-07 are met by those tests.
+
+- **Reproduced first:** the praise after the main part was left out, "Because I said so ok" passing as a reason, the missing 58%, and the ratings before a pick. The new browser tests all fail on the build from before these changes.
+- **Every fix, every set of parts:** 84 combinations of problem, fix and kept parts. The banner, check PF006 and the record agree on all of them.
+- **The test's arithmetic,** by hand and in a unit test: at 38%, about 8 of 20 finish, and 13 or more happens about 1.3% of the time. At 60%, 13 or more happens about 42% of the time. Fewer than 10, which means stop, happens about 81% of the time at 38% and 13% at 60%. Chance alone moves the result about 21 points either way.
+- **Widths:** axe and sideways scroll at 320, 345, 390 and 1280px on every changed screen.
+
+Not done: a real phone, a real screen reader, or somebody seeing it for the first time.
