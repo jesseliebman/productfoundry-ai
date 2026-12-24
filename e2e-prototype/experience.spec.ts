@@ -12,8 +12,12 @@ async function walk(page: Page, choices: readonly string[] = PATH, each?: (i: nu
   for (const [i, c] of choices.entries()) { await each?.(i); await page.locator(c).click(); if (c.startsWith("#o-")) await page.locator(WHY).click(); await next(page).click(); }
 }
 /** The parts of the proposal that stay closed until somebody wants one. */
-const open = (page: Page, id: "try" | "swap" | "facts") => page.locator(`#more-${id}-s`).click();
+const open = (page: Page, id: "swap" | "facts") => page.locator(`#more-${id}-s`).click();
+/** The phone has a step of its own, the last one. */
+const toTry = async (page: Page) => { await next(page).click(); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Does your fix work?"); };
+const toProposal = (page: Page) => page.locator("#back").click();
 async function record(page: Page) {
+  if (await page.locator(".s-try").count()) await toProposal(page);
   if (!(await page.locator("#save").isVisible())) await open(page, "facts");
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
   return readFileSync(await file.path(), "utf8");
@@ -55,7 +59,7 @@ test("a different problem leads to a different fix and a different phone", async
   await expect(page.locator("#f-F2")).toBeFocused();
   await next(page).click();
   await expect(page.locator(".card", { hasText: "The AI would pick this" })).toContainText("Product list fixer");
-  await page.locator("#o-O2").click(); await page.locator(WHY).click(); await next(page).click(); await open(page, "try");
+  await page.locator("#o-O2").click(); await page.locator(WHY).click(); await next(page).click(); await toTry(page);
   await expect(page.locator(".phone")).toContainText("3 need a fix");
   await page.locator("#k-O2-R2").click();
   await expect(page.locator(".phone")).not.toContainText("3 need a fix");
@@ -107,7 +111,7 @@ for (const fix of ["#o-O1", "#o-O2"])
 
 test("what you leave out is gone, what you tick stays, and the record saves", async ({ page }) => {
   await walk(page);
-  await open(page, "try");
+  await toTry(page);
   await page.locator("#k-O1-R3").click();
   await expect(page.locator(".phone")).not.toContainText("Stop for today");
   await page.getByRole("button", { name: "Put it back: Stop and come back" }).click();
@@ -115,9 +119,13 @@ test("what you leave out is gone, what you tick stays, and the record saves", as
   await page.getByRole("button", { name: "Mark done: Load your products" }).click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.getByRole("button", { name: "Stop for today" }).click();
+  await toProposal(page);
   await expect(page.locator("#to-try")).toHaveText("You tried it all. Does it all work?");
-  for (const c of await page.getByLabel("It works").all()) await c.check();
+  await toTry(page);
+  for (const c of await page.getByRole("button", { name: /^It works/ }).all()) await c.click();
   await expect(page.locator(".phone")).toContainText("✓ Load your products");
+  await expect(page.locator(".told.good")).toHaveText("It all works.");
+  await toProposal(page);
   await expect(page.locator("#to-try")).toHaveCount(0);
   expect(await record(page)).toContain("Traceability matrix");
   await expect(page.getByText("Saved to your downloads.")).toBeVisible();
@@ -125,13 +133,14 @@ test("what you leave out is gone, what you tick stays, and the record saves", as
 
 test("everything it has to do can say why it's there, and swapping the problem swaps the list", async ({ page }) => {
   await walk(page);
-  await open(page, "try");
+  await toTry(page);
   const whys = page.locator(".reqs details");
   await expect(whys).toHaveCount(3);
   for (const w of await whys.all()) {
     await w.locator("summary").click();
     await expect(w.locator("small").first()).toBeVisible();
   }
+  await toProposal(page);
   await open(page, "swap");
   await page.locator("#swap-F2").click();
   const cells = page.getByRole("row", { name: /^It has to/ }).getByRole("cell");
@@ -141,10 +150,12 @@ test("everything it has to do can say why it's there, and swapping the problem s
 
 test("the last thing it has to do can't be left out, and Back works", async ({ page }) => {
   await walk(page);
-  await open(page, "try");
+  await toTry(page);
   for (const r of ["R1", "R2"]) await page.locator(`#k-O1-${r}`).click();
   await expect(page.getByText("Keep at least one.")).toBeVisible();
   await expect(page.locator("#k-O1-R3")).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator(proposal)).toBeVisible();
   await page.goBack();
   await expect(page.locator("#o-O1")).toHaveText("You picked this");
   await page.locator("#back").click();
@@ -157,10 +168,17 @@ for (const width of [320, 345, 375, 768, 1280])
     const check = async (at: string) => { expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0); expect(await scan(page), at).toEqual([]); };
     await walk(page, PATH, async (i) => { await check(`screen ${i + 1}`); });
     await check("proposal");
-    for (const x of ["try", "swap", "facts"] as const) await open(page, x);
+    for (const x of ["swap", "facts"] as const) await open(page, x);
     await check("proposal, everything open");
     await page.locator("#swap-F2").click();
     await check("proposal, another problem");
+    await page.locator("#swap-F1").click();
+    await toTry(page);
+    await check("try it");
+    await page.getByRole("button", { name: "Stop for today" }).click();
+    await page.locator("#v-O1-R3").click(); await page.locator("#k-O1-R2").click();
+    await page.locator("#w-O1-R1-s").click();
+    await check("try it, used");
   });
 
 test("prints the proposal on its own", async ({ page }) => {
@@ -181,10 +199,12 @@ for (const [width, height] of [[1280, 720], [375, 667]] as const)
     await expect(page.locator(".change tbody tr").first()).toHaveText("The planSetup mapProduct list fixer");
     await expect(page.locator(".change")).toContainText("Medium buildBig build");
     await expect(page.locator(proposal)).toContainText("Build the product list fixer.");
-    await open(page, "try");
+    await toTry(page);
     await expect(page.locator(".reqs")).toContainText("Fix it without starting over");
     await expect(page.locator(".reqs")).not.toContainText("Hand a step to somebody");
     await expect(page.locator(".phone")).toContainText("3 need a fix");
+    await toProposal(page);
+    await open(page, "swap");
     await page.locator("#swap-F1").click();
     await expect(page.locator(".change table")).toHaveCount(0);
   });
@@ -204,30 +224,42 @@ test("swapping the problem and back keeps what you wrote, by keyboard alone", as
 });
 
 for (const width of [320, 345, 1280])
-  test(`the last screen leads to the prototype first, and the case study is one press away, at ${width}px`, async ({ page }) => {
+  test(`the proposal leads to trying it, and trying it leads on to somewhere else, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.route(/case-studies\/productfoundry-ai\/$/, (r) => r.fulfill({ contentType: "text/html", body: "<h1>Case study</h1>" }));
     await walk(page);
-    for (const x of ["try", "swap", "facts"]) await expect(page.locator(`#more-${x}`)).not.toHaveAttribute("open");
-    await expect(next(page)).toHaveText("Try the prototype");
+    for (const x of ["swap", "facts"]) await expect(page.locator(`#more-${x}`)).not.toHaveAttribute("open");
+    await expect(next(page)).toHaveText("Now try it");
     await expect(next(page)).toBeInViewport({ ratio: 1 });
-    const read = page.getByRole("link", { name: "How I built this" });
-    await expect(read).toBeInViewport({ ratio: 1 });
-    // Yellow is the one thing to press, and it stays in the app.
-    const colour = (l: ReturnType<Page["locator"]>) => l.evaluate((x) => getComputedStyle(x).backgroundColor);
-    expect(await colour(next(page))).toBe("rgb(255, 207, 26)");
-    expect(await colour(read)).toBe("rgb(255, 255, 255)");
+    // Solid green is the one thing to press, and it stays in the app.
+    const colour = (l: ReturnType<Page["locator"]>) => l.evaluate((x) => getComputedStyle(x).backgroundColor), green = "rgb(18, 56, 43)";
+    expect(await colour(next(page))).toBe(green);
     for (const way of ["#to-try", "#next"]) {
       await page.locator(way).press("Enter");
-      await expect(page.locator("#more-try-s")).toBeFocused();
-      await expect(page.locator("#more-try-s")).toBeInViewport({ ratio: 1 });
-      await expect(page.locator(".phone")).toBeInViewport();
-      await page.locator("#more-try-s").press("Enter");
+      await expect(page.getByRole("heading", { name: "Does your fix work?" })).toBeFocused();
+      await expect(page.locator(".phone .px-btn").first()).toBeInViewport({ ratio: 1 });
+      await toProposal(page);
     }
+    await toTry(page);
+    const read = page.locator("#built");
+    await expect(read).toBeInViewport({ ratio: 1 });
+    expect(await colour(read)).toBe("rgb(255, 255, 255)");
+    // Each question comes up on the screen, beside the part you just used.
+    for (const [i, [r, press]] of TRY.O1!.entries()) {
+      await expect(page.locator("#hint")).toHaveText(`${i} of 3 tried`);
+      await press(page);
+      await expect(page.locator(`#v-O1-${r}`)).toBeInViewport({ ratio: 1 });
+      await page.locator(`#v-O1-${r}`).click();
+    }
+    await expect(page.locator("#hint")).toHaveText("All tried.");
+    expect(await colour(read)).toBe(green);
+    // Nobody is left at a dead end.
+    const on = page.getByRole("region", { name: "Try another app" }).getByRole("link");
+    expect(await on.evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname))).toEqual(["/capability-atlas/", "/queryforge/", "/jesse-liebman-portfolio/"]);
     await read.click();
     await expect(page.getByRole("heading", { name: "Case study" })).toBeVisible();
     await page.goBack();
-    await expect(page.locator(proposal)).toContainText("Build the setup map.");
+    await expect(page.getByRole("heading", { name: "Does your fix work?" })).toBeVisible();
     await page.getByRole("button", { name: "Pick another problem" }).press("Enter");
     await expect(page.getByRole("heading", { name: "Which would you fix first?" })).toBeFocused();
     await expect(page.locator("#f-F1")).toHaveText("You picked this");
@@ -244,19 +276,19 @@ const TRY: Record<string, [string, (page: Page) => Promise<void>][]> = {
 for (const [fix, parts] of Object.entries(TRY))
   test(`${fix}: nothing can be said to work until that part of the phone was used, by keyboard`, async ({ page }) => {
     await walk(page, [...PATH.slice(0, 2), `#o-${fix}`]);
-    await open(page, "try");
+    await toTry(page);
     for (const [r, press] of parts) {
       const box = page.locator(`#v-${fix}-${r}`), note = page.locator(`#t-${fix}-${r}`);
-      await expect(box).toBeDisabled();
-      await expect(note).toContainText("Try it first:");
-      await expect(box).toHaveAccessibleDescription(/^Try it first: /);
+      await expect(box).toHaveCount(0);
+      await expect(note).toHaveText(/^[A-Z].+\.$/);
       await press(page);
       await expect(note).toHaveText("You tried it. Does it work?");
       await expect(page.locator("#app > [role=status]")).toContainText("You tried it. Does it work?");
       // The press never drops a keyboard user back at the top of the page.
       expect(await page.evaluate(() => !!document.activeElement?.closest(".phone")), `${fix}-${r} focus`).toBe(true);
       await box.press("Space");
-      await expect(box).toBeChecked();
+      await expect(box).toHaveAttribute("aria-pressed", "true");
+      await expect(box).toBeFocused();
     }
     const md = await record(page);
     expect(md).not.toContain("[not verified]");
@@ -265,25 +297,28 @@ for (const [fix, parts] of Object.entries(TRY))
 
 test("a price that isn't a number doesn't count as trying it", async ({ page }) => {
   await walk(page, ["#j-assumption", "#f-F2", "#o-O2"]);
-  await open(page, "try");
+  await toTry(page);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("A price is a number, like 12.50.")).toBeVisible();
-  await expect(page.locator("#v-O2-R3")).toBeDisabled();
+  await expect(page.locator("#v-O2-R3")).toHaveCount(0);
 });
 
 test("leaving out the part that matters changes the top of the proposal, the questions and the record", async ({ page }) => {
   await walk(page);
   await expect(page.locator(proposal)).toContainText("One page that shows every step");
-  await open(page, "try");
+  await toTry(page);
   for (const r of ["R1", "R2"]) await page.locator(`#k-O1-${r}`).click();
   await expect(page.locator(".reqs .out").first()).toContainText("Left out by you. Sellers still can't see how much is left.");
+  await toProposal(page);
   const top = page.locator(`${proposal} header`);
   await expect(top).toContainText("Left out: see every step, hand a step to somebody. Sellers still can't see how much is left. Sellers still get stuck waiting on somebody else.");
   await expect(top).not.toContainText("One page that shows every step");
   await expect(page.locator(".still")).toContainText('You left out "See every step". That was the main part.');
   const md = await record(page);
   for (const code of ["PF006", "PF010"]) expect(md).toMatch(new RegExp(`- OPEN ${code}`));
+  await toTry(page);
   for (const r of ["R1", "R2"]) await page.locator(`#k-O1-${r}`).click();
+  await toProposal(page);
   await expect(top).toContainText("One page that shows every step");
   await expect(top).not.toContainText("Left out");
   await expect(page.locator(".still")).not.toContainText("You left out");
@@ -340,7 +375,7 @@ test("a swapped problem doesn't claim you picked its fix", async ({ page }) => {
 
 /** Firefox reports 44px as 43.999999. Rounded to a hundredth of a pixel. */
 const px = (n: number) => Math.round(n * 100) / 100;
-const STEPS = ["The ask", "The problem", "The fix", "The proposal"];
+const STEPS = ["The ask", "The problem", "The fix", "The proposal", "Try it"];
 for (const width of [320, 345, 375])
   test(`the step's name always shows and the bar stays one short row, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
@@ -361,7 +396,7 @@ for (const width of [320, 345, 375])
     for (const [i, c] of PATH.entries()) { await check(i); await page.locator(c).click(); await check(i); if (i === 2) await page.locator(WHY).click(); await next(page).click(); }
     await check(3);
     await next(page).click();
-    await check(3);
+    await check(4);
   });
 
 test("the two bars are landmarks with different names", async ({ page }) => {
@@ -370,23 +405,24 @@ test("the two bars are landmarks with different names", async ({ page }) => {
 });
 
 test("a reload comes back to the same step and choices, on every step", async ({ page }) => {
-  const step = async (i: number) => { await page.reload(); await expect(page.locator(".count")).toHaveText(`Step ${i + 1} of 4: ${STEPS[i]}`); expect(new URL(page.url()).hash.slice(1).split("?")[0]).toBe(["ask", "problem", "fix", "proposal"][i]); };
+  const step = async (i: number) => { await page.reload(); await expect(page.locator(".count")).toHaveText(`Step ${i + 1} of 5: ${STEPS[i]}`); expect(new URL(page.url()).hash.slice(1).split("?")[0]).toBe(["ask", "problem", "fix", "proposal", "try"][i]); };
   await page.locator("#j-evidence").click(); await step(0);
   await expect(page.locator("#j-evidence")).toHaveAttribute("aria-pressed", "true");
   await next(page).click(); await page.locator("#f-F2").click(); await step(1);
   await next(page).click(); await page.locator("#o-O4").click(); await page.locator("#r-2").click(); await step(2);
   await expect(page.locator("#r-2")).toHaveAttribute("aria-pressed", "true");
-  await next(page).click(); await open(page, "try");
-  await page.getByRole("button", { name: "Book it" }).click(); await page.locator("#v-O4-R1").check(); await page.locator("#k-O4-R2").click();
-  await step(3);
+  await next(page).click(); await toTry(page);
+  await page.getByRole("button", { name: "Book it" }).click(); await page.locator("#v-O4-R1").click(); await page.locator("#k-O4-R2").click();
+  await step(4);
+  await toProposal(page);
   await expect(page.locator(proposal)).toContainText("Run a two-week test first.");
   await expect(page.locator(".note")).toHaveCount(0);
-  await open(page, "try");
-  await expect(page.locator("#v-O4-R1")).toBeChecked();
+  await toTry(page);
+  await expect(page.locator("#v-O4-R1")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#k-O4-R2")).toHaveText("Put it back");
   expect(await page.evaluate(async () => [document.cookie, localStorage.length, sessionStorage.length])).toEqual(["", 0, 0]);
-  await page.goBack();
-  await expect(page.locator(".count")).toHaveText("Step 3 of 4: The fix");
+  await page.locator(".progress button").nth(2).click();
+  await expect(page.locator(".count")).toHaveText("Step 3 of 5: The fix");
 });
 
 test("a reload with another problem swapped in keeps both", async ({ page }) => {
@@ -404,7 +440,7 @@ test("your own words stay out of the address, and a reload asks for them again",
   await next(page).click();
   expect(page.url()).not.toMatch(/Something|only/);
   await page.reload();
-  await expect(page.locator(".count")).toHaveText("Step 3 of 4: The fix");
+  await expect(page.locator(".count")).toHaveText("Step 3 of 5: The fix");
   expect(page.url()).toContain("#fix?");
   await expect(page.locator(".lock")).toContainText("Please write your reason again.");
   await expect(page.locator("#why")).toHaveValue("");
@@ -412,8 +448,9 @@ test("your own words stay out of the address, and a reload asks for them again",
 
 test("a copied address shows the same proposal, and credits nobody until they say so", async ({ page, context }) => {
   await walk(page);
-  await open(page, "try");
-  await page.getByRole("button", { name: "Stop for today" }).click(); await page.locator("#v-O1-R3").check();
+  await toTry(page);
+  await page.getByRole("button", { name: "Stop for today" }).click(); await page.locator("#v-O1-R3").click();
+  await toProposal(page);
   const other = await context.newPage();
   await other.goto(page.url());
   await expect(other.locator(proposal)).toContainText("Build the setup map.");
@@ -438,7 +475,7 @@ for (const [hash, step, wants] of [
   test(`a damaged address opens the furthest step that makes sense: ${hash}`, async ({ page }) => {
     await page.goto("about:blank");
     await page.goto(`./${hash}`);
-    await expect(page.locator(".count")).toHaveText(`Step ${step} of 4: ${STEPS[step - 1]}`);
+    await expect(page.locator(".count")).toHaveText(`Step ${step} of 5: ${STEPS[step - 1]}`);
     expect(new URL(page.url()).hash).toBe(wants);
   });
 
@@ -466,6 +503,10 @@ test("nothing on the way through wraps on a phone, and nothing is heavier than a
     await next(page).click();
   }
   bad.push(...await look("proposal"));
+  await toTry(page);
+  bad.push(...await look("try it"));
+  for (const [r, press] of TRY.O1!) { await press(page); await page.locator(`#v-O1-${r}`).click(); }
+  bad.push(...await look("try it, done"));
   expect(bad).toEqual([]);
 });
 

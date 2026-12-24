@@ -4,8 +4,8 @@ import { activeRequirements, aiRecommendation, claim, fromLink, KEY, leftOut, op
 import { decisions } from "../../src/core/record";
 import type { State } from "../../src/core/types";
 import { el } from "../../src/ui/dom";
-import { createFlow, PORTFOLIO, title, type Kid } from "./flow";
-import { buildPhone, HOW_TO_TRY } from "./phone";
+import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
+import { buildPart, HOW_TO_TRY } from "./phone";
 import { scenario } from "./scenario";
 import { BASELINE, cameWithLink, decided, fitKind, fitLine, headline, judge, judged, leaveOut, lettersLeft, markTried, pickedFix, pickedProblem, pickLabel, OUTCOME, putBack, reasonsFor, sayItWorks, SEEN, SHORT, size, statement, TESTED_CLAIM, verdict, withFraming, withOption, withProblem, works } from "./story";
 
@@ -26,7 +26,8 @@ function keep(next: State) {
 
 const show = (selector: string) => document.querySelector(selector)?.scrollIntoView({ block: "nearest", behavior: "instant" });
 const ai = (t: string) => el("span", { class: "tag ai" }, t);
-const seen = (id: string) => { const x = statement(id); return el("li", {}, x.text, el("small", {}, x.source)); };
+/** A count at the start of what somebody saw is set large, because it is the evidence. */
+const seen = (id: string) => { const x = statement(id), n = /^\d+%?/.exec(x.text)?.[0] ?? ""; return el("li", {}, n && el("b", {}, n), x.text.slice(n.length), el("small", {}, x.source)); };
 function change(next: State, message: string) { keep(next); flow.redraw(); flow.say(message); }
 /** A choice that came with a link isn't called the visitor's until they say it is. */
 const pickedText = (key: string) => (sourceOf(s, key) === "unreviewed" ? "Picked in this link" : "You picked this");
@@ -128,34 +129,6 @@ const drawFix = (): Kid[] => {
 /** Closed until somebody wants it. A redraw leaves it the way it is on the page. */
 const fold = (id: string, cls: string, label: string, ...kids: Kid[]): HTMLElement =>
   el("details", { id, class: cls, open: !!document.querySelector<HTMLDetailsElement>(`#${id}`)?.open }, el("summary", { id: `${id}-s` }, label), ...kids);
-function openTry() {
-  const d = document.querySelector<HTMLDetailsElement>("#more-try")!, sum = d.querySelector<HTMLElement>("summary")!;
-  d.open = true;
-  sum.focus({ preventScroll: true });
-  d.scrollIntoView({ block: "start", behavior: "instant" });
-}
-let phoneKey = "", phoneEl: HTMLElement;
-/** The phone keeps what you did in it until the list of things it can do changes. */
-function phone(): HTMLElement {
-  const keys = activeRequirements(s).map((r) => r.feature), k = keys.join();
-  if (k !== phoneKey || !phoneEl) { phoneKey = k; phoneEl = buildPhone(keys, used); }
-  return phoneEl;
-}
-function used(feature: string, said: string) {
-  const r = requirements(s).find((x) => x.feature === feature)!;
-  if (s.tried?.[r.id]) return;
-  change(markTried(s, r.id), `${said} You tried it. Does it work?`.trim());
-}
-const drawTry = (): HTMLElement => el("div", { class: "trying" }, phone(), el("ul", { class: "reqs" }, ...requirements(s).map((r) => {
-  const out = r.review?.status === "rejected", last = !out && activeRequirements(s).length === 1, tried = !!s.tried?.[r.id], by = sourceOf(s, KEY.requirement(r.id));
-  const status = by === "unreviewed" ? `${out ? "Left out" : "Kept"} in this link.` : out ? "Left out by you." : by === "demo" ? "Kept by default." : "Kept by you.";
-  return el("li", { class: out ? "out" : "" }, el("h3", {}, r.title), el("p", { class: "aside" }, out ? `${status} ${r.without}` : status),
-    el("div", { class: "row" }, !out && el("label", { class: `tick${tried ? "" : " off"}` }, el("input", { type: "checkbox", id: `v-${r.id}`, checked: works(s, r.id), disabled: !tried, "aria-describedby": `t-${r.id}`, onchange: (e) => { const on = (e.target as HTMLInputElement).checked; change(sayItWorks(s, r.id, on), on ? `${r.title} works.` : "Unticked."); } }), "It works"),
-      last ? el("p", { class: "aside" }, "Keep at least one.") : el("button", { type: "button", id: `k-${r.id}`, class: "small", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => change(out ? putBack(s, r.id) : leaveOut(s, r.id), out ? `${r.title} is back.` : `${r.title} is left out. ${r.without}`) }, out ? "Put it back" : "Leave it out")),
-    !out && el("p", { class: "aside", id: `t-${r.id}` }, !tried ? `Try it first: ${HOW_TO_TRY[r.feature]}.` : works(s, r.id) ? "You tried it and said it works." : "You tried it. Does it work?"),
-    !out && fold(`w-${r.id}`, "", "Why is this here?", el("ul", { class: "quotes" }, ...r.evidence.map((e) => seen(e.id)))));
-})));
-
 /** Swap the problem here and the whole proposal follows. Each version keeps what the visitor did to it. */
 function swap(id: string) {
   const was = s.problem.framingId!;
@@ -188,7 +161,7 @@ const drawProposal = (): Kid[] => {
     PF006: fitKind(o, s.problem.framingId!) === "bad" ? null : gone.some((r) => r.main) ? `You left out ${list(gone.filter((r) => r.main).map((r) => r.title))}. That was the main part.` : `You left out ${list(gone.map((r) => r.title))}. Is the rest enough?`,
     PF007: `${unproven === 1 ? "One guess still needs" : `${unproven} guesses still need`} proof.`,
     PF010: open.has("PF006") ? null : "No evidence ties this fix to the problem.",
-    PF011: el("button", { type: "button", id: "to-try", class: "link", onclick: openTry }, !tried ? "You haven't tried it yet." : tried < all.length ? `You've tried ${tried} of ${all.length} parts.` : "You tried it all. Does it all work?"),
+    PF011: el("button", { type: "button", id: "to-try", class: "link", onclick: () => flow.go(4) }, !tried ? "You haven't tried it yet." : tried < all.length ? `You've tried ${tried} of ${all.length} parts.` : "You tried it all. Does it all work?"),
     PF012: "Nobody has a plan for the risks.",
   };
   const fit = fitKind(o, s.problem.framingId!), change = (id: string, label: string, step: number) => el("button", { type: "button", id, class: "small", onclick: () => flow.go(step) }, label);
@@ -205,20 +178,50 @@ const drawProposal = (): Kid[] => {
         el("section", {}, el("h3", {}, "Why this one"), ...whyThisFix()),
         el("section", {}, el("h3", {}, "The number to raise"), el("p", {}, OUTCOME), el("p", {}, "Nobody has set a target yet."))),
       v.open.length > 0 && el("div", { class: "still" }, el("h3", {}, "What your boss will ask"), el("ul", {}, ...v.open.filter((c) => plain[c.code] !== null).map((c) => el("li", {}, plain[c.code] ?? c.message))))),
-    fold("more-try", "more", "Try it on a phone", drawTry()),
     fold("more-swap", "more", "Swap the problem", drawChange()),
     fold("more-facts", "more", "Evidence, cost and risks",
-      el("div", { class: "cols" },
-        el("section", {}, el("h3", {}, "What somebody saw"), el("ul", { class: "quotes" }, ...s.problem.cited.map(seen))),
-        el("section", {}, el("h3", {}, "What it costs"), el("p", {}, `${size(o)}. ${o.costs.join(". ")}.`), el("h3", {}, "What still has to be proven"), el("p", { class: "aside" }, "Nobody has tested these."), el("ul", { class: "plain" }, ...reliedOn(s).map((id) => el("li", {}, statement(id).text)))),
-        el("section", {}, el("h3", {}, "What could go wrong"), el("ul", { class: "plain" }, ...o.risks.map((r) => el("li", {}, r.text, el("small", {}, `Still open. The AI suggests: ${r.mitigation}`)))))),
-      el("h3", {}, "What you decided"), el("ul", { class: "plain mine" }, ...decisions(s, scenario).map((x) => el("li", {}, x))),
+      el("div", { class: "facts" },
+        el("section", { class: "saw" }, el("h3", {}, "What somebody saw"), el("ul", { class: "quotes" }, ...s.problem.cited.map(seen))),
+        el("section", { class: "costs" }, el("h3", {}, "What it costs"), el("p", { class: "size" }, `${size(o)}.`), ...o.costs.map((c) => el("p", {}, `${c}.`))),
+        el("section", { class: "unproven" }, el("h3", {}, "What still has to be proven"), el("p", { class: "aside" }, "Nobody has tested these."), el("ul", {}, ...reliedOn(s).map((id) => el("li", {}, statement(id).text)))),
+        el("section", { class: "risks" }, el("h3", {}, "What could go wrong"), el("ul", {}, ...o.risks.map((r) => el("li", {}, r.text, el("small", {}, "Still open. The AI suggests:"), el("p", {}, r.mitigation)))))),
+      decisions(s, scenario).length > 0 && el("h3", { class: "decided" }, "What you decided"), el("ul", { class: "plain mine" }, ...decisions(s, scenario).map((x) => { const at = x.indexOf(":") + 1; return el("li", {}, el("i", {}, x.slice(0, at)), x.slice(at)); })),
       el("p", { class: "aside" }, cameWithLink(s) ? "The link, the demo or the simulated AI filled in the rest. The full record says which." : "The demo or the simulated AI filled in the rest. The full record says which."),
       md && el("div", { class: "row" }, el("button", { type: "button", id: "save", class: "small", onclick: () => { const a = el("a", { href: URL.createObjectURL(new Blob([md], { type: "text/markdown" })), download: "shelfmate-decision-record.md" }); a.click(); URL.revokeObjectURL(a.href); saved.textContent = "Saved to your downloads."; } }, "Save the full record"), saved)),
-    el("div", { class: "again" }, el("button", { type: "button", id: "again", class: "small", onclick: () => flow.go(1) }, "Pick another problem")),
   ];
 };
 const saved = el("p", { role: "status" });
+
+/* ---------- 5. try it ---------- */
+/** Each part of the phone keeps what you did in it. */
+const parts: Record<string, HTMLElement> = {};
+const partKey = (feature: string) => `${at(s)}/${feature}`;
+const part = (feature: string) => (parts[partKey(feature)] ??= buildPart(feature, (said) => {
+  const r = requirements(s).find((x) => x.feature === feature)!;
+  if (!s.tried?.[r.id]) change(markTried(s, r.id), `${said} You tried it. Does it work?`.trim());
+}));
+const progressOf = () => { const all = activeRequirements(s); return { all: all.length, tried: all.filter((r) => s.tried?.[r.id]).length, works: all.filter((r) => works(s, r.id)).length }; };
+const allWork = () => { const p = progressOf(); return p.works === p.all; };
+/** What to do, the part of the phone to do it on, and the question about it, side by side. */
+const drawTry = (): Kid[] => [
+  ...title("Does your fix work?", "Try each part. Then you decide."),
+  el("div", { class: "phone", role: "group", "aria-label": "Interactive prototype" }, el("p", { class: "phone-top" }, "Shelfmate (prototype)"),
+    el("ol", { class: "reqs" }, ...requirements(s).map((r) => {
+      const out = r.review?.status === "rejected", last = !out && activeRequirements(s).length === 1, tried = !!s.tried?.[r.id], ok = works(s, r.id), how = HOW_TO_TRY[r.feature]!;
+      const by = sourceOf(s, KEY.requirement(r.id)) === "unreviewed" ? "Left out in this link." : "Left out by you.";
+      return el("li", { class: out ? "out" : ok ? "ok" : tried ? "ask" : "" },
+        el("div", { class: "what" }, el("h2", {}, r.title), el("p", { class: tried && !out ? "" : "aside", id: `t-${r.id}` }, out ? `${by} ${r.without}` : ok ? "You said it works." : tried ? "You tried it. Does it work?" : `${how.charAt(0).toUpperCase()}${how.slice(1)}.`)),
+        out ? el("div", { class: "px-sec gone" }, "Left out") : part(r.feature),
+        el("div", { class: "answer" },
+          el("div", { class: "row" },
+            !out && tried && el("button", { type: "button", id: `v-${r.id}`, class: "choice", "aria-pressed": String(ok), "aria-label": `It works: ${r.title}`, onclick: () => change(sayItWorks(s, r.id, !ok), ok ? "Not yet, then." : `${r.title} works.${allWork() ? " It all works." : ""}`) }, "It works"),
+            last ? el("p", { class: "aside" }, "Keep at least one.") : el("button", { type: "button", id: `k-${r.id}`, class: out || tried ? "small" : "link", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => { delete parts[partKey(r.feature)]; change(out ? putBack(s, r.id) : leaveOut(s, r.id), out ? `${r.title} is back.` : `${r.title} is left out. ${r.without}`); } }, out ? "Put it back" : "Leave it out")),
+          !out && fold(`w-${r.id}`, "", "Why is this here?", el("ul", { class: "quotes" }, ...r.evidence.map((e) => seen(e.id))))));
+    }))),
+  allWork() && told("good", "It all works."),
+  el("div", { class: "again" }, el("button", { type: "button", id: "again", class: "small", onclick: () => flow.go(1) }, "Pick another problem")),
+  onward(),
+];
 
 /* ---------- the address ---------- */
 /** What was picked, short enough to share. The visitor's own words never go in it. */
@@ -244,7 +247,7 @@ function choices(): Record<string, string> {
 /** Puts choices back from an address, one at a time, and stops at the first that makes no sense. */
 function load(q: URLSearchParams, own: boolean) {
   mine = ""; before = null; askAgain = "";
-  for (const m of [kept, lastFix, ownWords] as Record<string, unknown>[]) for (const k in m) delete m[k];
+  for (const m of [kept, lastFix, ownWords, parts] as Record<string, unknown>[]) for (const k in m) delete m[k];
   let n = withFraming("F1");
   const call = q.get("claim"), problem = scenario.framings.find((f) => f.id === q.get("problem")), fix = scenario.options.find((o) => o.id === q.get("fix")), ids: string[] = [KEY.statement(TESTED_CLAIM), KEY.problem, KEY.option, KEY.reason];
   const finish = () => { s = n; keep(own ? n : fromLink(n, ids)); };
@@ -280,12 +283,13 @@ const flow = createFlow(document.getElementById("app")!, {
   built: `${PORTFOLIO}case-studies/productfoundry-ai/`,
   choices, load, own: () => !cameWithLink(s),
   // Trying another problem from the proposal stays on the proposal, whether or not the visitor picked its fix.
-  allowed: () => (!judged(s) ? 0 : !pickedProblem(s) ? 1 : pickedFix(s) && decided(s) || trying() ? 3 : 2),
+  allowed: () => (!judged(s) ? 0 : !pickedProblem(s) ? 1 : pickedFix(s) && decided(s) || trying() ? 4 : 2),
   steps: [
     { id: "ask", label: "The ask", draw: () => [...linkNote(), ...drawAsk()], next: () => (judged(s) ? { label: s.classifications[TESTED_CLAIM] === "evidence" ? "Go on anyway" : "See the real problems" } : "Fact or guess? You decide.") },
     { id: "problem", label: "The problem", draw: () => [...linkNote(), ...drawProblem()], next: () => (pickedProblem(s) ? { label: "See the fixes" } : "Pick one to fix.") },
     { id: "fix", label: "The fix", draw: () => [...linkNote(), ...drawFix()], next: () => (!pickedFix(s) ? "Pick one to do first." : decided(s) ? { label: "See your proposal" } : "Say why.") },
-    { id: "proposal", label: "The proposal", draw: () => [...linkNote(), ...drawProposal()], next: () => ({ label: "Try the prototype", go: openTry, last: true }) },
+    { id: "proposal", label: "The proposal", draw: () => [...linkNote(), ...drawProposal()], next: () => ({ label: "Now try it" }) },
+    { id: "try", label: "Try it", draw: () => [...linkNote(), ...drawTry()], done: allWork, next: () => { const p = progressOf(); return p.tried < p.all ? `${p.tried} of ${p.all} tried` : p.works < p.all ? "Does it work?" : "All tried."; } },
   ],
 });
 /** On the proposal with another problem swapped in, and nothing picked for it yet. */

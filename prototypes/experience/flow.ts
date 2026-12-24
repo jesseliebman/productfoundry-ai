@@ -7,14 +7,15 @@ import { el } from "../../src/ui/dom";
  */
 export const PORTFOLIO = "https://jesseliebman.github.io/jesse-liebman-portfolio/";
 export type Kid = Node | string | null | undefined | false;
-/** `last` marks the end of the path: the case study is offered there, beside something still to do here. */
-export interface Next { label: string; go?: () => void; last?: true }
+export interface Next { label: string }
 export interface Step {
   id: string;
   label: string;
   draw: () => Kid[];
   /** The one button. A string instead means there is something to do first, and says what. */
   next: () => Next | string;
+  /** On the last step: true once there is nothing left to do here, and the case study becomes the one button. */
+  done?: () => boolean;
   /** Return true to handle Back inside the step. */
   back?: () => boolean;
 }
@@ -42,7 +43,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const now = el("p", { class: "now" }), count = el("p", { class: "count" });
   const hint = el("p", { class: "hint", id: "hint" });
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
-  const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = o.steps[at]!.next(); if (typeof n === "string") return; if (n.go) n.go(); else go(at + 1); } });
+  const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { if (typeof o.steps[at]!.next() !== "string") go(at + 1); } });
   const built = el("a", { id: "built", class: "back", href: o.built }, "How I built this");
   const bar = el("nav", { class: "bar", "aria-label": "Back and next" }, back, el("div", { class: "where" }, count, hint), built, next);
 
@@ -75,9 +76,10 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     now.textContent = o.steps[at]!.label;
     count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
     back.hidden = at === 0;
-    const last = typeof n !== "string" && !!n.last;
+    const last = at === o.steps.length - 1;
     bar.classList.toggle("end", last);
     built.hidden = !last;
+    built.className = o.steps[at]!.done?.() ? "next" : "back";
     next.hidden = typeof n === "string";
     hint.textContent = typeof n === "string" ? n : "";
     if (typeof n !== "string") next.textContent = n.label;
@@ -107,7 +109,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(history.state ? Math.max(0, o.steps.findIndex((x) => x.id === location.hash.slice(1).split("?")[0])) : read(false)));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "By Jesse Liebman"), el("p", { class: "made-up" }, o.note)),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note)),
     el("nav", { class: "path", "aria-label": "Steps" }, now, progress),
     screen,
     bar,
@@ -122,3 +124,12 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 
 /** Every screen has one headline, and it takes focus when the screen changes. */
 export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex: "-1" }, text), sub ? el("p", { class: "sub" }, sub) : null];
+
+/** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
+const OTHERS = [
+  ["ca", "Who knows the answer?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
+  ["qf", "Which customers stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
+] as const;
+export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
+  el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),
+  el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));

@@ -25,9 +25,9 @@ The saved record holds to the same rule. Every line ends with one of five labels
 
 ## How somebody gets through it without help
 
-Four screens: the ask, the problem, the fix, the proposal. One choice on each of the first three. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too. On a phone the step's name stays at the top. What you picked is in the address, so a reload comes back to it. Your own words are not, so the page asks for them again.
+Five screens: the ask, the problem, the fix, the proposal, then trying it. One choice on each of the first three. The button that moves you on is solid green and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too. On a phone the step's name stays at the top. What you picked is in the address, so a reload comes back to it. Your own words are not, so the page asks for them again.
 
-There is no tour. An earlier one was optional, and with four screens it was a second thing to get through.
+There is no tour. An earlier one was optional, and with so few screens it was a second thing to get through.
 
 Browser tests hold two rules at phone and laptop size:
 
@@ -36,15 +36,16 @@ Browser tests hold two rules at phone and laptop size:
 
 ## What is folded under the proposal
 
-The proposal fits one page. Three folds sit under it, closed until somebody wants one:
+The proposal fits one page. Two folds sit under it, closed until somebody wants one:
 
-- **Try it on a phone first.** The prototype, and what it has to do. Leave something out and it's gone from the phone, and the top of the proposal says what that costs. "It works" can be ticked only after you used that part. "Why is this here?" shows what somebody saw that put it on the list.
 - **What if you'd picked a different problem?** The whole proposal changes in place, with your first pick beside the new one. Going back brings back what you wrote.
 - **The evidence, the cost and the risks.** Also where the full record is saved.
 
 ## How it ends
 
-The last screen's main button is "Try the prototype", which opens it on the same page. "How I built this" sits beside it and opens the case study. "Go round again", at the end of the page, goes back to the first real choice without clearing anything.
+The proposal's button is "Now try it". Trying it is the last step, and has a screen to itself. Each part of the phone sits beside what to press and the question "Does it work?", which comes up only after that part was used. Leave something out and it's gone from the phone, and the top of the proposal says what that costs. "Why is this here?" shows what somebody saw that put it on the list.
+
+When every part works, "How I built this" becomes the one button. Under it are the other two apps, by the question each one answers, and the way back to the site. "Pick another problem" goes back to the first real choice without clearing anything.
 
 ## Taken out because it got in the way
 
@@ -79,7 +80,7 @@ It was six screens, and the last one was 5.5 phone screens long. The reason used
 
 - **Its own scenario, the first version's rules.** `prototypes/experience/scenario.ts` replaces the scenario in this build and its tests only. The first version still uses Fernwood. Cost: two scenarios.
 - **Seller setup instead of trail planning.** The lane is one the author has worked in. The company, figures and findings are invented.
-- **One family look.** Overpass, ink, off-white and yellow are shared with the portfolio and the other apps. Green is ProductFoundry's own.
+- **One family look.** Overpass, Source Serif italic for quiet lines, ink, off-white and yellow are shared with the portfolio and the other apps. Green is ProductFoundry's own.
 - **Left out on purpose:** classifying all 14 statements, editing requirement wording and choosing risk responses stay in the first version.
 - **Browser tests for both apps run in CI**, on the build that gets deployed.
 
