@@ -44,7 +44,7 @@ The proposal fits one page. Three folds sit under it, closed until somebody want
 
 ## How it ends
 
-The last screen's main button is "Try the prototype", which opens it on the same page. "Read how I built this" sits beside it and opens the case study. "Go round again", at the end of the page, goes back to the first real choice without clearing anything.
+The last screen's main button is "Try the prototype", which opens it on the same page. "How I built this" sits beside it and opens the case study. "Go round again", at the end of the page, goes back to the first real choice without clearing anything.
 
 ## Taken out because it got in the way
 

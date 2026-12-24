@@ -43,7 +43,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const hint = el("p", { class: "hint", id: "hint" });
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
   const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = o.steps[at]!.next(); if (typeof n === "string") return; if (n.go) n.go(); else go(at + 1); } });
-  const built = el("a", { id: "built", class: "back", href: o.built }, "Read how I built this");
+  const built = el("a", { id: "built", class: "back", href: o.built }, "How I built this");
   const bar = el("nav", { class: "bar", "aria-label": "Back and next" }, back, el("div", { class: "where" }, count, hint), built, next);
 
   /** The address for a step, with what was picked. Empty until there's something to say. */
@@ -72,7 +72,8 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     const reach = o.allowed(), n = o.steps[at]!.next(), focused = document.activeElement?.closest("li")?.dataset.step;
     progress.replaceChildren(...o.steps.map((x, i) => el("li", { "data-step": i }, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > Math.min(seen, reach), onclick: () => go(i) }, el("span", { class: "n", "aria-hidden": "true" }, String(i + 1)), el("span", { class: "sr" }, `Step ${i + 1}: `), el("span", { class: "name" }, x.label)))));
     if (focused) progress.querySelector<HTMLElement>(`[data-step="${focused}"] button`)?.focus({ preventScroll: true });
-    now.textContent = count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
+    now.textContent = o.steps[at]!.label;
+    count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
     back.hidden = at === 0;
     const last = typeof n !== "string" && !!n.last;
     bar.classList.toggle("end", last);

@@ -79,7 +79,7 @@ describe("experience prototype: the record says who decided what", () => {
   const yours = (md: string) => facts(md).filter((l) => labels(l)[0] === "decided by you");
   const line = (md: string, has: string) => { const all = facts(md).filter((l) => l.includes(has)); expect(all, has).toHaveLength(1); return all[0]!; };
   const agree = (s: State) => setDecisionRationale(withOption(s, "O1"), PRESSED, "pressed");
-  const PRESSED = "It goes right at the problem I picked.";
+  const PRESSED = "It goes right at the problem.";
   const OWN = "Support tickets come first for us this quarter.";
   const PATHS: Record<string, () => State> = {
     "nothing pressed": () => withFraming("F1"),
