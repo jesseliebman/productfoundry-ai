@@ -47,7 +47,8 @@ export function read(saved: Saved): Answer {
   if (saved.response.stop_reason !== "end_turn") return null;
   try { return JSON.parse(saved.response.content.find((b) => b.type === "text")!.text!) as Truth; } catch { return null; }
 }
-const cents = (s: Saved) => (s.response.usage.input_tokens * PRICE.input + s.response.usage.output_tokens * PRICE.output) / 10_000;
+/** What one answer cost, in cents. */
+export const cents = (s: Saved) => (s.response.usage.input_tokens * PRICE.input + s.response.usage.output_tokens * PRICE.output) / 10_000;
 const middle = (n: number[]) => { const s = [...n].sort((a, b) => a - b), m = s.length / 2; return s.length % 2 ? s[Math.floor(m)]! : (s[m - 1]! + s[m]!) / 2; };
 const HERE = import.meta.dirname, json = <T>(f: string) => JSON.parse(readFileSync(`${HERE}/${f}`, "utf8")) as T;
 
