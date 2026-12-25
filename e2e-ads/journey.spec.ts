@@ -18,7 +18,9 @@ test("a first-time visitor gets from the sheet to a proposal they can save", asy
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
   const saved = readFileSync(await file.path(), "utf8");
   expect(saved).toContain("# Test this: say “you” in the headline");
-  expect(saved).toContain("You chose the trend to test, not the one the AI picked.");
+  expect(saved).toContain("You: the trend and the reason. The trend is not the one the AI picked.");
+  expect(saved).toContain("The app: first ad, test size, pass mark.");
+  await expect(page.locator(".who-chose li")).toHaveCount(3);
   await expect(page.locator("#built")).toHaveAttribute("href", /stories\/best-ad\/$/);
 });
 
@@ -43,6 +45,61 @@ test("taking out the best ad turns the deadline result around", async ({ page })
   await expect(page.locator(".halves")).toContainText("14");
   await expect(page.locator(".told")).toContainText("It falls apart.");
   await expect(page.locator(".bars li")).toHaveCount(11);
+});
+
+test("nobody gets past Ask it without taking out Holiday pies", async ({ page }) => {
+  await walk(page, PATH.slice(0, 2));
+  const fill = (c: string) => page.locator(c).evaluate((e) => getComputedStyle(e).backgroundColor);
+  await page.locator("#t-you").click();
+  await expect(page.locator("#next")).toBeHidden();
+  await expect(page.locator("#hint")).toHaveText("Take out Holiday pies first.");
+  await expect(page.locator(".progress button").nth(3)).toBeDisabled();
+  expect(await fill("#out")).toBe("rgb(18, 56, 43)");
+  expect(await fill("#t-you")).not.toBe("rgb(18, 56, 43)");
+  await page.reload();
+  await expect(page.locator("#next")).toBeHidden();
+  await page.locator("#out").click();
+  await expect(page.locator("#next")).toBeVisible();
+  await expect(page.locator(".chart")).toContainText("96 of 276 signups");
+  // Somebody who only asks about "you" is told where to see one fall apart.
+  await expect(page.locator(".chart")).toContainText("Now ask about ads with a deadline. That one falls apart.");
+  // Once is enough, even after a reload with it back in.
+  await page.locator("#out").click(); await expect(page.locator("#next")).toBeVisible();
+  await page.reload(); await expect(page.locator("#next")).toBeVisible();
+});
+
+test("agreeing with the AI takes one press for the reason, and every reason is in view", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  await walk(page, PATH.slice(0, 3));
+  await page.locator("#p-deadline").click();
+  await expect(page.locator("#why-h")).toHaveText("You agreed with the AI. Why?");
+  for (const r of await page.locator(".reason").all()) await expect(r).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#next")).toBeHidden();
+  await page.locator("#w-average").click();
+  await expect(page.locator("#next")).toBeVisible();
+});
+
+test("each verdict folds the rest away, and it stays open once opened", async ({ page }) => {
+  await walk(page, PATH.slice(0, 3));
+  await page.locator("#p-you").click();
+  const more = page.getByText("1 time in 330");
+  await expect(more).toBeHidden();
+  await page.getByText("How sure is this?").click();
+  await expect(more).toBeVisible();
+  await page.locator("#w-twins").click();
+  await expect(more).toBeVisible();
+});
+
+test("the proposal is short on a phone, and a rating says it can't run yet", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  await walk(page, PATH.slice(0, 3));
+  for (const [t, why] of ["you", "deadline", "rating"].flatMap((t) => [[t, "average"], [t, "hunch"]] as const)) {
+    await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
+    await expect(page.locator("#plan details[open]")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1700);
+    if (t === "rating") await expect(page.locator(".needs")).toContainText("This can't run until somebody has a real rating and legal has checked it.");
+    await page.locator("#again").click();
+  }
 });
 
 test("agreeing with the AI is allowed, and the proposal says the numbers don't back it", async ({ page }) => {
@@ -105,9 +162,13 @@ for (const width of [320, 375, 390, 768, 1280])
       expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
+    const unfold = () => page.locator("#plan details").evaluateAll((all) => all.forEach((d) => d.setAttribute("open", "")));
+    await unfold();
+    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     // The other two proposals say different things, so they're checked too.
     for (const [t, why] of [["deadline", "hunch"], ["rating", "average"]]) {
-      await page.locator("#again").click(); await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
+      await page.locator("#again").click(); await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click(); await unfold();
       expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     }

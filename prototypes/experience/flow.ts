@@ -21,6 +21,8 @@ export interface Step {
 }
 export interface FlowOptions {
   product: string;
+  /** What it does, in a few plain words, beside the name and in the page title. */
+  plain?: string;
   note: string;
   /** What the demo shows, in one sentence. */
   shows: string;
@@ -102,7 +104,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     redraw();
     window.scrollTo({ top: 0, behavior: "instant" });
     if (focus) screen.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-    document.title = `${o.steps[at]!.label} · ${o.product}`;
+    document.title = `${o.steps[at]!.label} · ${o.product}${o.plain ? `: ${o.plain}` : ""}`;
   }
   function go(i: number) {
     const to = clamp(i);
@@ -119,7 +121,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(history.state ? Math.max(0, o.steps.findIndex((x) => x.id === location.hash.slice(1).split("?")[0])) : read(false)));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note), by),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), o.plain && el("p", { class: "plain-line" }, o.plain), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note), by),
     el("nav", { class: "path", "aria-label": "Steps" }, now, progress),
     screen,
     bar,

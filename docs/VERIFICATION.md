@@ -100,3 +100,13 @@ Type check clean. 204 unit tests and 105 browser tests pass in Chrome against th
 - **Left alone:** the order of the steps, the 14 ads, the first pass, and the two earlier versions.
 
 Not done: a real phone, a real screen reader, or somebody seeing it for the first time.
+
+## The last steps of the ads demo (2026-12-25)
+Type check clean. 207 unit tests pass, and 1 is skipped because its private word list isn't in the repo. 109 browser tests pass in Chrome against the production build. Criteria AD-07 to AD-14 are met by those tests.
+
+- **Height of the proposal at 345x740, folds closed:** "you" 1,612px (was 2,794), a deadline 1,665px (was 2,550), a rating 1,655px (was 2,611). A test holds all three under 1,700, with a fact and with a hunch.
+- **Nothing lost:** the browser tests compare every line on the proposal, folded ones too, with the saved file. Printing opens the folds.
+- **Widths:** axe and sideways scroll at 320, 375, 390, 768 and 1280px, with the proposal's folds open too. The changed screens were looked at, at 345x740 and 1440x900.
+- **The earlier versions:** their own browser tests pass unchanged. The second version shares the header code, which gained an optional line that it doesn't use.
+
+Not done: Firefox and WebKit on this machine, a real phone, a real screen reader, or somebody seeing it for the first time.
