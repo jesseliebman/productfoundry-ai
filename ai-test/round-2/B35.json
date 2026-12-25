@@ -1,0 +1,18 @@
+{
+  "id": "B35",
+  "picture": "B35.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "You pick the fruit. We send the crust",
+    "text": "Pie kits, rated 4.5 by 720 cooks. Each one feeds eight.",
+    "button": "Order a kit",
+    "rating": "4.5",
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

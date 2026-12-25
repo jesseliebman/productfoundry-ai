@@ -1,0 +1,18 @@
+{
+  "id": "A34",
+  "picture": "A34.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "Eat more greens, not more salad",
+    "text": "Wilt them, roast them or blend them into a sauce.",
+    "button": "Get ideas",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

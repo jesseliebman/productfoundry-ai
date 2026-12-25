@@ -129,5 +129,25 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 | The name alone, "ProductFoundry" | "ProductFoundry" and "Find out which ad words work" | The case study could add the line |
 | The homepage's pictures: "All 14 ads are live." and "5 have a problem." | "The sheet said all 14 were live." and "5 had a problem, and nobody knew." | Yes |
 
+## ADR-031: A real model is tested, and the demo stays simulated
+**Chosen:** a real model read 50 made-up ads, once for the result and once more to see if the answers stayed the same. The answers are saved, and the page at `ai-test/` is built from them. The bar was committed first, in `docs/AI_TEST_PLAN.md`.
+**Rejected:** calling a model from the browser. It would need a key, cost money on every visit and could fail in front of a visitor.
+**Cost:** the page shows one model on one day. It has to be run again when the model changes.
+
+## ADR-032: The model is reached through Claude Code
+**Chosen:** a new Claude Opus 5.6 for each ad, with no tools, through Claude Code. There was no API key to use.
+**Rejected:** waiting for a key, or showing simulated results.
+**Cost:** cost and time include what Claude Code adds, so they were dropped from the bar before the run. The model is also a Claude, like the one that wrote the ads, the instructions and the scoring. A model from another company would be a more independent test.
+
+## ADR-033: No mistakes, so the page shows three hard ads instead
+**Chosen:** the model got all 50 right, both times. The page says there are no mistakes to show, and shows three hard ads it read correctly: cut-off words, almost no contrast, and look-alike letters. These three were picked by hand after the run.
+**Rejected:** making the ads harder until something broke and calling that the result, and running round 2. Round 2 was only for testing changed instructions, and nothing needed changing.
+**Cost:** the test doesn't show where the model breaks, or whether the length rules would catch a mistake.
+
+## ADR-034: The link at the end is one short line
+**Chosen:** "See how a real AI did on this job." The full sentence made the proposal 1,745px tall on a phone, over its limit of 1,700.
+**Rejected:** raising the limit.
+**Cost:** the end of the demo doesn't repeat that its own AI is simulated. The header still says so on every step.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

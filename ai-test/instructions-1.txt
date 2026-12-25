@@ -1,0 +1,15 @@
+This is a screenshot of one ad. Copy its words exactly as they appear, then sort it.
+
+The words. Use null for anything the ad doesn't have.
+- headline: the biggest line of words.
+- text: the smaller sentence or sentences that go with the headline.
+- button: the words on the button.
+- rating: the score customers gave, as a number only, such as 4.2.
+
+Keep the spelling, capitals and punctuation. Where words wrap onto a new line, join the lines with one space. If words are cut off, give only what shows.
+Leave out the brand name, the "Ad" label, any sticker on the picture, and a separate line of stars.
+
+Then sort the whole ad, stickers included.
+- says_you: true if the headline says "you", "your" or a form of it such as "you'll".
+- has_deadline: true if the ad says when an offer or a chance to buy or book ends. A start date, a best-before date or a cooking time isn't a deadline.
+- has_rating: true if the ad shows a score from customers.

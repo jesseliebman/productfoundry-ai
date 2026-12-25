@@ -1,0 +1,18 @@
+{
+  "id": "A49",
+  "picture": "A49.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Tamales for a crowd",
+    "text": "Makes 36. Ask for help with the folding.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

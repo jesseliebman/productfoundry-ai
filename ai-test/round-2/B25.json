@@ -1,0 +1,18 @@
+{
+  "id": "B25",
+  "picture": "B25.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "Youthful wines, old recipes",
+    "text": "Pour one glass for you and one for the pot.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

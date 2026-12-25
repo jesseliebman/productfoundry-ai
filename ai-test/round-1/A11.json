@@ -1,0 +1,18 @@
+{
+  "id": "A11",
+  "picture": "A11.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Dinner for one, not leftovers",
+    "text": "Twenty small recipes that use up the whole onion.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "A04",
+  "picture": "A04.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Three sauces for any weekni",
+    "text": "Tomato, green herb and brown butter.",
+    "button": "Get recipes",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "New"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "A03",
+  "picture": "A03.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "The big blue pot is back",
+    "text": "Holds six bowls of stew. Goes from stove to table.",
+    "button": "Shop the blue p…",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

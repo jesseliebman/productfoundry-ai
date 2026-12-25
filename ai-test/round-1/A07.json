@@ -1,0 +1,19 @@
+{
+  "id": "A07",
+  "picture": "A07.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "You can bake better bread",
+    "text": "Wet dough, hot oven, long rest. We'll walk you through every st…",
+    "button": "Start baking",
+    "rating": "4.7",
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.7"
+  ]
+}

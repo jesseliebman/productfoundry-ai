@@ -1,0 +1,19 @@
+{
+  "id": "B04",
+  "picture": "B04.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Four dressings for tired lettu",
+    "text": "Mustard, sesame, yogurt and warm bacon.",
+    "button": "Get recipes",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "Popular"
+  ]
+}

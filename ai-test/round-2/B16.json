@@ -1,0 +1,18 @@
+{
+  "id": "B16",
+  "picture": "B16.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Meet the garlic rocker",
+    "text": "Crushes three cloves in one push.",
+    "button": "Shop now",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

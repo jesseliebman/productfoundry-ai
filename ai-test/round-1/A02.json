@@ -1,0 +1,18 @@
+{
+  "id": "A02",
+  "picture": "A02.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Pickles in a day",
+    "text": "Slice, salt and wait. Our short class shows you which jars, how much vinegar and…",
+    "button": "Save a seat",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

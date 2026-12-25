@@ -1,0 +1,18 @@
+{
+  "id": "B01",
+  "picture": "B01.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Bake a cheesecake that never cra…",
+    "text": "Low heat, a water bath and some patience.",
+    "button": "See how",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

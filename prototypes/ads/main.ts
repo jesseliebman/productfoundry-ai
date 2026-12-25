@@ -45,6 +45,9 @@ const drawAsk = (): Kid[] => [
     s.start === "words" ? told("good", "Good start.", "You can't compare words that are stuck in an image.") : s.start === "sort" && told("bad", "You'd know which ad won, not why.", "You still couldn't read what it said.")),
 ];
 
+/** The AI in here is simulated. This says where to see a real one. */
+const realOne = (id: string, before: string, link: string) => el("p", { class: "aside real" }, before, el("a", { id, href: "./ai-test/" }, link), ".");
+
 /* ---------- 2. the first pass ---------- */
 const drawPass = (): Kid[] => [
   ...(s.checked ? title(`The sheet said all ${ADS.length} were live.`, `${BROKEN.length} had a problem, and nobody knew.`) : s.read ? title("Now it's text.", "So a rule can check it.") : title("Right now it's only an image.", "You can't search it, check it or compare it.")),
@@ -54,6 +57,7 @@ const drawPass = (): Kid[] => [
         s.read ? el("dl", { class: "fields" }, ...([["Headline", sample.headline], ["Text", sample.body], ["Button", sample.button]] as const).map(([name, said]) => el("div", {}, el("dt", {}, name), el("dd", {}, said, el("small", {}, `${said.length} characters`))))) : el("p", { class: "after" }, "None yet."),
         s.read ? act("check", `Check all ${ADS.length} ads`, () => { change({ ...s, checked: true }, `${BROKEN.length} of ${ADS.length} had a problem.`); window.scrollTo({ top: 0, behavior: "instant" }); document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true }); }) : act("turn", "Turn it into text", () => { change({ ...s, read: true }, "Now it's text."); show("#check"); document.getElementById("check")?.focus({ preventScroll: true }); }))),
   s.checked && el("p", { class: "after" }, "The rules are the same for every ad: how long the words can be, and whether anybody has seen it."),
+  realOne("real-pass", "The AI here is simulated. ", "See how a real one did"),
 ];
 
 /* ---------- 3. ask it ---------- */
@@ -127,6 +131,7 @@ const drawPlan = (): Kid[] => {
         fold("f-ads", "See both ads", el("div", { class: "both" }, whole("Old ad", run.now, p.notes.now), whole("New ad", run.next, p.notes.next))),
         fold("f-fix", "Fix these now", el("ul", {}, ...p.fix.map((f) => el("li", {}, f.line)))))),
     el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(3) }, "Pick another trend")),
+    realOne("real-end", "", "See how a real AI did on this job"),
     onward(),
   ];
 };

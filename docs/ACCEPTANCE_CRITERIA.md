@@ -132,6 +132,9 @@ Test column adds `B`, a browser test.
 | AD-12 | A reason is asked for whether the visitor agrees with the AI or not. It takes one press, and every reason is in view at 345x740 as soon as the AI's pick is chosen | B |
 | AD-13 | The proposal and the file say what the visitor decided and what the app decided | U/B |
 | AD-14 | With its folds closed, every proposal is under 1,700px tall at 345px wide | B |
+| AD-15 | `ai-test/` leads with the result, names the model and the date, and says the ads are made up and that 50 is a small test | U/B |
+| AD-16 | Its numbers come from the saved answers, and counting them again gives the same result | U |
+| AD-17 | The first pass and the last step link to it, and Back returns to the same place. The page calls no model | U/B |
 
 ## Sign-off rule
 A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.

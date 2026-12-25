@@ -1,0 +1,18 @@
+{
+  "id": "A32",
+  "picture": "A32.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Flour, $1.89 a pound",
+    "text": "Milled 11/02. Best before 05/27.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

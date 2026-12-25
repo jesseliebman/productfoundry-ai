@@ -1,0 +1,18 @@
+{
+  "id": "B49",
+  "picture": "B49.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Pierogi for a party",
+    "text": "Makes 48. Freeze half before you boil them.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

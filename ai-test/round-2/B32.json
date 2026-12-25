@@ -1,0 +1,18 @@
+{
+  "id": "B32",
+  "picture": "B32.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Butter, $5.49 a pound",
+    "text": "Churned 09/16. Best before 11/30.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

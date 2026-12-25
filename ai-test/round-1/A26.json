@@ -1,0 +1,19 @@
+{
+  "id": "A26",
+  "picture": "A26.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "One pan. Five dinners.",
+    "text": "Less washing up, more sitting down.",
+    "button": "Show me",
+    "rating": "4.5",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.5"
+  ]
+}

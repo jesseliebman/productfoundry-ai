@@ -1,0 +1,18 @@
+{
+  "id": "B15",
+  "picture": "B15.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Crisp skin, no smoke",
+    "text": "Dry it well, then start in a cold pan.",
+    "button": "Watch it",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

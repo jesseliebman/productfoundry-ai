@@ -1,0 +1,18 @@
+{
+  "id": "A29",
+  "picture": "A29.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Book by March 14",
+    "text": "Rated 4.9 by 310 cooks. $65 for two people.",
+    "button": "Book two seats",
+    "rating": "4.9",
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

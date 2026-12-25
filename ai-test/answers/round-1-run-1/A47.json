@@ -1,0 +1,101 @@
+{
+ "picture": "A47.jpg",
+ "instructions": 1,
+ "effort": "medium",
+ "sent": "2026-12-25T22:45:10.438Z",
+ "failed_tries": [],
+ "steps": [
+  {
+   "model": "claude-opus-5-6",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Co1Lb7UJaVNPnoFgMbyUNz",
+     "name": "StructuredOutput",
+     "input": {
+      "headline": "Your first sourdough",
+      "text": "Seven days of feeding, then one good loaf.",
+      "button": "Start day one",
+      "rating": null,
+      "says_you": true,
+      "has_deadline": false,
+      "has_rating": false
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  }
+ ],
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "stop_reason": "tool_use",
+  "num_turns": 2,
+  "duration_ms": 1673,
+  "duration_api_ms": 1648,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1589,
+   "cache_read_input_tokens": 605,
+   "output_tokens": 212,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1589,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 212,
+     "cache_read_input_tokens": 605,
+     "cache_creation_input_tokens": 1589,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1589
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 2,
+    "outputTokens": 212,
+    "cacheReadInputTokens": 605,
+    "cacheCreationInputTokens": 1589,
+    "webSearchRequests": 0,
+    "costUSD": 0.017081,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 1589,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "structured_output": {
+   "headline": "Your first sourdough",
+   "text": "Seven days of feeding, then one good loaf.",
+   "button": "Start day one",
+   "rating": null,
+   "says_you": true,
+   "has_deadline": false,
+   "has_rating": false
+  },
+  "said": "{\"headline\":\"Your first sourdough\",\"text\":\"Seven days of feeding, then one good loaf.\",\"button\":\"Start day one\",\"rating\":null,\"says_you\":true,\"has_deadline\":false,\"has_rating\":false}"
+ }
+}

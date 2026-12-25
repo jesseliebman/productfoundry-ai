@@ -1,0 +1,18 @@
+{
+  "id": "A19",
+  "picture": "A19.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Stock from scraps",
+    "text": "Save the ends. Simmer them for three hours.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

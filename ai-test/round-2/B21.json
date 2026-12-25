@@ -1,0 +1,18 @@
+{
+  "id": "B21",
+  "picture": "B21.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "Snacks you can make ahead",
+    "text": "Seeds, oats and dates in one tray.",
+    "button": "See snacks",
+    "rating": null,
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "B13",
+  "picture": "B13.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Cake stands, 25% off",
+    "text": "Heavy glass with a foot that won't tip.",
+    "button": "Shop the sale",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "Ends Friday"
+  ]
+}

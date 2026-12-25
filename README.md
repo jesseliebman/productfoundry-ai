@@ -2,7 +2,7 @@
 
 **What does our best ad say? The numbers are in a dashboard and the words are in screenshots. Turn them into text, connect the two, and test what you learn.**
 
-> Portfolio project. **Fictional companies, synthetic data, built from scratch.** No employer code, data, or branding. **All AI output is simulated**: it was written in advance and labeled. No model is called, and no account, API key, or paid service is needed.
+> Portfolio project. **Fictional companies, synthetic data, built from scratch.** No employer code, data, or branding. **All AI output is simulated**: it was written in advance and labeled. The demo never calls a model, and no account, API key, or paid service is needed. Separately, a real model was tested on the same job, and [the AI test](https://jesseliebman.github.io/productfoundry-ai/ai-test/) shows how it did.
 
 - **Try it:** https://jesseliebman.github.io/productfoundry-ai/
 - **The second version,** "Why do people quit setup?": https://jesseliebman.github.io/productfoundry-ai/second-version/
@@ -37,8 +37,8 @@ Things worth trying: classify "Planning takes too long" as evidence (the AI sugg
 ```powershell
 npm install
 npm run dev        # the front page (dev:second-version and dev:first-version for the earlier ones)
-npm test           # 208 tests of the rules and all three apps
-npm run e2e        # 109 real-browser tests of the production build, all three apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
+npm test           # 220 tests of the rules and all three apps
+npm run e2e        # 115 real-browser tests of the production build, all three apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 npm run typecheck
 npm run build      # all three apps in dist/, checked
 ```
@@ -52,6 +52,7 @@ src/core/flow.ts       immutable state, updates, step gating, traced requirement
 src/core/validate.ts   coded checks (PF001..PF014), readiness, vague-word lint
 src/core/export.ts     Markdown decision record with traceability matrix
 src/core/record.ts     the record when some values were filled in: every line says where it came from
+ai-test/               The test of a real model: 50 made-up ads, their true text, every answer, and the scripts
 src/core/drafter.ts    Drafter interface (simulated now; a model could implement it later)
 src/ui/                vanilla TS + CSS; prototype.ts holds the scripted simulations
 tests/core.test.ts     tests named by acceptance criterion

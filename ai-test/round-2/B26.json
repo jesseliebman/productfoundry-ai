@@ -1,0 +1,19 @@
+{
+  "id": "B26",
+  "picture": "B26.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "One bowl. Six cakes.",
+    "text": "Less mess, more frosting.",
+    "button": "Show me",
+    "rating": "4.3",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.3"
+  ]
+}

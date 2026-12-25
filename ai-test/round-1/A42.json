@@ -1,0 +1,19 @@
+{
+  "id": "A42",
+  "picture": "A42.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Burnt butter, modern corn",
+    "text": "Turn it to low when it foams. Learn the smell.",
+    "button": "Learn it",
+    "rating": "4.1",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.1"
+  ]
+}

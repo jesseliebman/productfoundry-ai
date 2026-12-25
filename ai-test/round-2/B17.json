@@ -1,0 +1,18 @@
+{
+  "id": "B17",
+  "picture": "B17.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Taco night, sorted",
+    "text": "Three salsas, made hot, hotter and mild.",
+    "button": "Get salsas",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

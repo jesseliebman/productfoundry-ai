@@ -1,0 +1,19 @@
+{
+  "id": "A27",
+  "picture": "A27.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "The grill class",
+    "text": "Learn hot side, cool side and when to close the lid.",
+    "button": "Join in",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "Last seats, book by 6 May"
+  ]
+}

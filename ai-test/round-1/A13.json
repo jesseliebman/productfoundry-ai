@@ -1,0 +1,19 @@
+{
+  "id": "A13",
+  "picture": "A13.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Copper pans, 30% off",
+    "text": "Lined with steel, so tomatoes are fine.",
+    "button": "Shop the sale",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "Ends Monday"
+  ]
+}

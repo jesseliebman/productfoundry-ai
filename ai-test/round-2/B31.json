@@ -1,0 +1,18 @@
+{
+  "id": "B31",
+  "picture": "B31.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "3 for $20 until 8 pm",
+    "text": "Dried beans, 750 g each. Mix and match.",
+    "button": "Add to cart",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

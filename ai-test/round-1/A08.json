@@ -1,0 +1,18 @@
+{
+  "id": "A08",
+  "picture": "A08.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Your freezer is a pantry",
+    "text": "Cook once on Sunday. Eat well on Wednesday.",
+    "button": "Plan a week",
+    "rating": null,
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

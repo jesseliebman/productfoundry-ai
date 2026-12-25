@@ -1,0 +1,18 @@
+{
+  "id": "B12",
+  "picture": "B12.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "The folding fruit basket",
+    "text": "Hangs on a hook. Carries nine apples.",
+    "button": "Shop baskets",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

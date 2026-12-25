@@ -1,0 +1,101 @@
+{
+ "picture": "A42.png",
+ "instructions": 1,
+ "effort": "medium",
+ "sent": "2026-12-25T22:45:38.544Z",
+ "failed_tries": [],
+ "steps": [
+  {
+   "model": "claude-opus-5-6",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01MfiUo8q5yBDGgw9NeiAwKG",
+     "name": "StructuredOutput",
+     "input": {
+      "headline": "Burnt butter, modern corn",
+      "text": "Turn it to low when it foams. Learn the smell.",
+      "button": "Learn it",
+      "rating": "4.1",
+      "says_you": false,
+      "has_deadline": false,
+      "has_rating": true
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  }
+ ],
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "stop_reason": "tool_use",
+  "num_turns": 2,
+  "duration_ms": 1818,
+  "duration_api_ms": 1793,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 2290,
+   "output_tokens": 220,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 220,
+     "cache_read_input_tokens": 2290,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 2,
+    "outputTokens": 220,
+    "cacheReadInputTokens": 2290,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0048660000000000005,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "structured_output": {
+   "headline": "Burnt butter, modern corn",
+   "text": "Turn it to low when it foams. Learn the smell.",
+   "button": "Learn it",
+   "rating": "4.1",
+   "says_you": false,
+   "has_deadline": false,
+   "has_rating": true
+  },
+  "said": "{\"headline\":\"Burnt butter, modern corn\",\"text\":\"Turn it to low when it foams. Learn the smell.\",\"button\":\"Learn it\",\"rating\":\"4.1\",\"says_you\":false,\"has_deadline\":false,\"has_rating\":true}"
+ }
+}
