@@ -1,5 +1,5 @@
 name: Other browsers
-# The front page in Firefox and in WebKit, the engine Safari is built on. Not required for merging: read the result.
+# The front page and the second version in Firefox and in WebKit, the engine Safari is built on. Not required for merging: read the result.
 on:
   pull_request:
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - run: npm run e2e -- --project="front page"
+      - run: npm run e2e -- --project="front page" --project="second version"
         env:
           E2E_BROWSER: ${{ matrix.browser }}
           E2E_BUILT: 1

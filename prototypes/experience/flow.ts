@@ -26,6 +26,8 @@ export interface FlowOptions {
   shows: string;
   /** The case study, offered on the last step. */
   built: string;
+  /** What the link to it says. */
+  builtLabel?: string;
   steps: Step[];
   allowed: () => number;
   /** What was picked, for the address. */
@@ -38,6 +40,7 @@ export interface FlowOptions {
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
+  const made = o.builtLabel ?? "How I made it";
   const live = el("p", { class: "sr", role: "status" });
   const screen = el("main", { id: "main", tabindex: "-1" });
   const progress = el("ol", { class: "progress" });
@@ -46,11 +49,11 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const hint = el("p", { class: "hint", id: "hint" });
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
   const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { if (typeof o.steps[at]!.next() !== "string") go(at + 1); } });
-  const built = el("a", { id: "built", class: "back", href: o.built }, "How I made it");
+  const built = el("a", { id: "built", class: "back", href: o.built }, made);
   const bar = el("nav", { class: "bar", "aria-label": "Back and next" }, back, el("div", { class: "where" }, count, hint), built, next);
 
   /** Whose demo this is, for somebody who came straight here. Only on the first screen, so it's read once. */
-  const by = el("p", { class: "by" }, `A demo by Jesse Liebman. ${o.shows} `, el("a", { id: "how", href: o.built }, "How I made it"));
+  const by = el("p", { class: "by" }, `A demo by Jesse Liebman. ${o.shows} `, el("a", { id: "how", href: o.built }, made));
 
   /** The address for a step, with what was picked. Empty until there's something to say. */
   function address(i: number) {
@@ -134,8 +137,8 @@ export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex
 
 /** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
 const OTHERS = [
-  ["ca", "Who knows the answer?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
-  ["qf", "Which stores are people heading to?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
+  ["ca", "What does your team do?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
+  ["qf", "Which channels bring customers who stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
 ] as const;
 export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
   el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),

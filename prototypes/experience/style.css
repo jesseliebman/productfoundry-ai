@@ -89,12 +89,3 @@ h1 + .sub ~ .aside, .aside, small, .count { font: var(--voice); font-size: 17px;
 @media print { .onward { display: none; } }
 /* On a narrow phone the line on who made this still fits in two. */
 @media (max-width: 374px) { .by, .top .by a { font-size: 14px; letter-spacing: -.01em; } }
-
-/* What was counted, and what the fix goes after. Filled: a kept part does. Red, with a cross: a part did until it was left out. Open: nothing does. Each also says so in words. */
-.reach { border-top: 1px solid var(--line); padding: 16px clamp(18px, 2.4vw, 28px) 22px; } .reach h3 { color: var(--accent); } .reach h4 { margin: 14px 0 6px; font: var(--voice); font-size: 17px; color: var(--soft); }
-.facts-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.fact { border-radius: 8px; padding: 10px 14px 12px; border: 1.5px dashed var(--edge); line-height: 1.3; } .fact b { display: block; font-size: 26px; font-weight: 600; line-height: 1.15; } .fact small { display: block; margin-top: 4px; font-size: 16px; }
-.fact.after { background: var(--accent); border: 1.5px solid var(--accent); color: #fff; } .fact.after small { color: #fff; } .fact.after small::before { content: "\2713\00a0"; font-style: normal; }
-.fact.dropped { background: #fbe3de; border: 1.5px solid #9c2712; } .fact.dropped small { color: #7d1f0e; } .fact.dropped small::before { content: "\2715\00a0"; font-style: normal; }
-@media (max-width: 480px) { .facts-map { grid-template-columns: 1fr; gap: 6px; } .fact { padding: 7px 10px 8px; } .fact b { display: inline; font-size: inherit; } .fact small { margin-top: 0; } }
-@media print { .reach { font-size: 13px; } .facts-map { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

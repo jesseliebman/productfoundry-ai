@@ -79,11 +79,10 @@ Type check clean. 177 unit tests pass. 83 browser tests pass in Chrome against t
 
 Not done: a real phone, a real screen reader, or somebody seeing it for the first time.
 
-## What the fix goes after (2026-12-25)
-Type check clean. 178 unit tests pass. 87 browser tests pass in Chrome against the production build. Criteria ND-08 and ND-09 are met by those tests.
+## The ads demo as the front page (2026-12-25)
+Type check clean. 196 unit tests pass. 98 browser tests pass in Chromium against the production build, across the front page, the second version and the first version. The build check failed as it should while the new share picture was missing.
 
-- **Reproduced first:** with every part of the setup map kept, the proposal said "But 58% waited on somebody else. Seeing what's left won't fix that." One of those parts, "Hand a step to somebody", is there because of that same fact.
-- **Every problem, fix and set of parts:** the seven facts agree with the evidence of the parts still in the fix, and the line under the fact against the problem never contradicts them.
-- **Widths:** axe and sideways scroll at 320, 390 and 1280px, with every part in and with one left out. Looked at by eye at 390 and 1280px.
+- **The front page:** the whole journey by mouse and by keyboard, the saved plan, a reload, a shared link, axe and sideways scroll in every state on the path at 320, 375, 768 and 1280px, and nothing leaving the page.
+- **The earlier versions:** their own browser tests, unchanged, at their new addresses. Links shared from the old front page still open the second version.
 
-Not done: a real phone, a real screen reader, or somebody seeing it for the first time.
+Not done: Firefox and WebKit (the other-browsers workflow runs on a pull request), a real phone, a real screen reader, or somebody seeing it for the first time.

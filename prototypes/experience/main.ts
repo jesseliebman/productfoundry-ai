@@ -1,6 +1,6 @@
 import "./style.css";
 import { exportMarkdown } from "../../src/core/export";
-import { activeRequirements, againstNow, aiRecommendation, banner, claim, fromLink, KEY, leftOut, optionOf, reach, reliedOn, requirements, setDecisionRationale, sourceOf, standing } from "../../src/core/flow";
+import { activeRequirements, aiRecommendation, banner, claim, fromLink, KEY, leftOut, optionOf, reliedOn, requirements, setDecisionRationale, sourceOf, standing } from "../../src/core/flow";
 import { decisions, NO_COUNT, testRule } from "../../src/core/record";
 import type { State, TestRule } from "../../src/core/types";
 import { el } from "../../src/ui/dom";
@@ -167,18 +167,6 @@ const whyThisFix = (): Kid[] =>
     : [...(s.decision.fact ? [el("p", {}, FACT[s.decision.fact]!), el("p", { class: "aside" }, fromTheLink() ? "This fact came with the link." : "The fact you picked.")] : []),
       ...(s.decision.rationale.trim() ? [el("p", {}, s.decision.rationale), el("p", { class: "aside" }, fromTheLink() ? "This reason came with the link." : s.decision.how === "typed" ? "Your own words." : "A ready-made reason you picked.")] : []),
       reasonGap(s) && el("p", { class: "lock", id: "gap" }, reasonGap(s)), askAgain && el("p", { class: "lock" }, askAgain)];
-/** Everything somebody counted, and which of it this fix goes after. Leave a part out and its facts come loose. */
-function drawReach(): HTMLElement {
-  const all = reach(s), mine = all.filter((r) => r.mine), after = mine.filter((r) => r.reach === "after").length, test = isTest(optionOf(s)!);
-  const tile = (r: (typeof all)[number]) => {
-    const t = FACT[r.id]!, n = /^\d+(?: of \d+|%)?/.exec(t)![0], parts = r.parts.map((p) => `"${p}"`).join(" and ");
-    return el("li", { class: `fact ${r.reach}` }, el("p", {}, el("b", {}, n), t.slice(n.length)), el("small", {}, r.reach === "after" ? parts : r.reach === "dropped" ? `You left out ${parts}.` : test ? "The test will watch for it." : "Not in this fix."));
-  };
-  return el("section", { class: "reach", "aria-labelledby": "reach-h" }, el("h3", { id: "reach-h" }, "What your fix goes after"),
-    el("p", { id: "reach-says" }, test ? "None of it yet. A test finds out what matters." : `${after === mine.length ? `All ${after}` : after ? `${after} of the ${mine.length}` : `None of the ${mine.length}`} facts about your problem.`),
-    el("h4", {}, "Your problem"), el("ul", { class: "facts-map" }, ...mine.map(tile)),
-    el("h4", {}, "The other two problems"), el("ul", { class: "facts-map" }, ...all.filter((r) => !r.mine).map(tile)));
-}
 const list = (names: string[]) => names.map((x) => `"${x}"`).join(" and ");
 const drawProposal = (): Kid[] => {
   const v = verdict(s), o = optionOf(s)!, all = activeRequirements(s), gone = leftOut(s), md = exportMarkdown(s);
@@ -204,10 +192,9 @@ const drawProposal = (): Kid[] => {
       el("header", {}, el("h2", {}, headline(o)), el("p", {}, gone.length ? `What's still in it: ${all.map((r) => r.title.toLowerCase()).join(", ")}.` : o.summary),
         gone.length > 0 && el("p", { class: "lost" }, `${now.said} Left out: ${gone.map((r) => r.title.toLowerCase()).join(", ")}. ${gone.map((r) => r.without).join(" ")}`)),
       el("div", { class: "cols" },
-        el("section", {}, el("h3", {}, "The problem"), el("p", {}, `${SHORT[s.problem.framingId!]}.`), el("p", { class: "but", id: "against" }, `But ${FACT[against.id]}`), el("p", { class: "aside" }, againstNow(s))),
+        el("section", {}, el("h3", {}, "The problem"), el("p", {}, `${SHORT[s.problem.framingId!]}.`), el("p", { class: "but", id: "against" }, `But ${FACT[against.id]}`), el("p", { class: "aside" }, against.still)),
         el("section", {}, el("h3", {}, "Why this one"), ...whyThisFix()),
         el("section", {}, el("h3", {}, "The number to raise"), el("p", {}, OUTCOME), el("p", {}, o.test ? `Target: ${o.test.build} of ${o.test.of} in the test.` : "Nobody has set a target yet."))),
-      drawReach(),
       o.test && el("div", { class: "rule" }, el("h3", {}, "How the test decides"), ...drawRule(o.test, standing(s)!.gone === "main")),
       v.open.length > 0 && el("div", { class: "still" }, el("h3", {}, "What your boss will ask"), el("ul", {}, ...v.open.filter((c) => plain[c.code] !== null).map((c) => el("li", {}, plain[c.code] ?? c.message))))),
     fold("more-swap", "more", "Swap the problem", drawChange()),
@@ -237,8 +224,6 @@ const progressOf = () => { const all = activeRequirements(s); return { all: all.
 const mainGone = () => standing(s)!.gone === "main";
 const allWork = () => { const p = progressOf(); return p.works === p.all; };
 /** What to do, the part of the phone to do it on, and the question about it, side by side. */
-/** The facts nothing goes after once this part is gone. */
-const loose = (title: string) => reach(s).filter((r) => r.reach === "dropped" && r.parts.includes(title)).map((r) => ` Nothing goes after this now: ${FACT[r.id]!}`).join("");
 const drawTry = (): Kid[] => [
   ...title("Does your fix work?", "Try each part. Then you decide."),
   el("div", { class: "phone", role: "group", "aria-label": "Interactive prototype" }, el("p", { class: "phone-top" }, "Shelfmate (prototype)"),
@@ -246,12 +231,12 @@ const drawTry = (): Kid[] => [
       const out = r.review?.status === "rejected", last = !out && activeRequirements(s).length === 1, tried = !!s.tried?.[r.id], ok = works(s, r.id), how = HOW_TO_TRY[r.feature]!;
       const by = sourceOf(s, KEY.requirement(r.id)) === "unreviewed" ? "Left out in this link." : "Left out by you.";
       return el("li", { class: out ? "out" : ok ? "ok" : tried ? "ask" : "" },
-        el("div", { class: "what" }, el("h2", {}, r.title), el("p", { class: tried && !out ? "" : "aside", id: `t-${r.id}` }, out ? `${by} ${r.without}${loose(r.title)}` : ok ? "You said it works." : tried ? "You tried it. Does it work?" : `${how.charAt(0).toUpperCase()}${how.slice(1)}.`)),
+        el("div", { class: "what" }, el("h2", {}, r.title), el("p", { class: tried && !out ? "" : "aside", id: `t-${r.id}` }, out ? `${by} ${r.without}` : ok ? "You said it works." : tried ? "You tried it. Does it work?" : `${how.charAt(0).toUpperCase()}${how.slice(1)}.`)),
         out ? el("div", { class: "px-sec gone" }, "Left out") : part(r.feature),
         el("div", { class: "answer" },
           el("div", { class: "row" },
             !out && tried && el("button", { type: "button", id: `v-${r.id}`, class: "choice", "aria-pressed": String(ok), "aria-label": `It works: ${r.title}`, onclick: () => change(sayItWorks(s, r.id, !ok), ok ? "Not yet, then." : `${r.title} works.${allWork() && !mainGone() ? " It all works." : ""}`) }, "It works"),
-            last ? el("p", { class: "aside" }, "Keep at least one.") : el("button", { type: "button", id: `k-${r.id}`, class: out || tried ? "small" : "link", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => { delete parts[partKey(r.feature)]; change(out ? putBack(s, r.id) : leaveOut(s, r.id), out ? `${r.title} is back.` : `${r.title} is left out. ${r.without}${loose(r.title)}`); } }, out ? "Put it back" : "Leave it out")),
+            last ? el("p", { class: "aside" }, "Keep at least one.") : el("button", { type: "button", id: `k-${r.id}`, class: out || tried ? "small" : "link", "aria-label": `${out ? "Put it back" : "Leave it out"}: ${r.title}`, onclick: () => { delete parts[partKey(r.feature)]; change(out ? putBack(s, r.id) : leaveOut(s, r.id), out ? `${r.title} is back.` : `${r.title} is left out. ${r.without}`); } }, out ? "Put it back" : "Leave it out")),
           !out && fold(`w-${r.id}`, "", "Why is this here?", el("ul", { class: "quotes" }, ...r.evidence.map((e) => seen(e.id))))));
     }))),
   allWork() && (mainGone() ? told("bad", "What you kept works.", "The main part is still left out.") : told("good", "It all works.")),
