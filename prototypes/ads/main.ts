@@ -3,7 +3,7 @@ import "./style.css";
 import { el } from "../../src/ui/dom";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "../experience/flow";
 import { ADS, COLUMNS, COMPANY, SAMPLE, type Ad } from "./data";
-import { AI_PICK, allowed, BROKEN, byId, compare, credits, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, lower, METRIC, pickOf, planFile, PROBLEMS, rate, reason, RISK, running, START, targets, test, toAddress, TOP, TRAITS, TWINS, verdict, x, type Kind, type Problem, type State, type Trait } from "./model";
+import { AI_PICK, allowed, BROKEN, byId, compare, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, lower, METRIC, pickOf, planFile, PROBLEMS, rate, reason, RISK, running, START, targets, test, toAddress, TOP, TRAITS, TWINS, verdict, x, type Kind, type Problem, type State, type Trait } from "./model";
 
 let s: State = { ...START };
 const sample = byId(SAMPLE);
@@ -108,12 +108,8 @@ const drawPlan = (): Kid[] => {
         el("div", {}, el("h3", {}, "The test"), el("p", {}, plan.how), el("p", { class: "after" }, plan.rule)),
         el("div", {}, el("h3", {}, "If it works"), el("p", {}, `Rewrite ${targets(t).length - 1} more. ${expectedLine(t)}`), el("p", { class: "aside" }, "An estimate, not a promise."), el("h3", {}, "What could be wrong"), el("p", {}, RISK[t]))),
       el("div", { class: "still" }, el("h3", {}, "Fix these now"), el("ul", {}, ...(["cut", "hidden", "off"] as Problem[]).map((p) => el("li", {}, `${PROBLEMS[p].name}: ${found(p).map((a) => a.name).join(", ")}.`))))),
-    el("h2", {}, "Who did what"),
-    el("ul", { class: "mine" }, ...credits(s).map(([who, did]) => el("li", {}, el("b", {}, who), ` ${did}.`))),
     el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(3) }, "Pick another trend")),
-    everyAd(),
     onward(),
-    el("p", { class: "aside" }, "This app used to ask a different question. ", el("a", { id: "older", href: "./second-version/" }, "Why do people quit setup?")),
   ];
 };
 

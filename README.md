@@ -15,7 +15,7 @@ Five screens, on a made-up recipe app called Larder:
 2. **First pass.** The simulated AI turns a screenshot into text, and rules check every ad. Some are cut off, one isn't showing and one never ran.
 3. **Ask it.** The numbers are connected. Ask what the good ads share, then take out the biggest one and see whether the trend still holds.
 4. **Pick one.** The AI goes by the biggest average, which is the one that falls apart. Agree or not, say why.
-5. **The test.** An old headline against a new one, what each result means, what to fix now, and who did what. Save it as a file.
+5. **The test.** An old headline against a new one, what each result means, and what to fix now. Save it as a file, which also says who did what.
 
 Every number shown is worked out from the 14 ads in `prototypes/ads/data.ts`. The rules are in `prototypes/ads/model.ts`.
 

@@ -14,9 +14,11 @@ test("a first-time visitor gets from the sheet to a proposal they can save", asy
   await expect(page.locator("#next")).toBeHidden();
   await walk(page);
   await expect(page.locator("#plan")).toContainText("Test this: say “you” in the headline.");
-  await expect(page.locator(".mine")).toContainText("You chose the trend to test, not the one the AI picked.");
+  await expect(page.locator("#older, .mine, #all")).toHaveCount(0);
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
-  expect(readFileSync(await file.path(), "utf8")).toContain("# Test this: say “you” in the headline");
+  const saved = readFileSync(await file.path(), "utf8");
+  expect(saved).toContain("# Test this: say “you” in the headline");
+  expect(saved).toContain("You chose the trend to test, not the one the AI picked.");
   await expect(page.locator("#built")).toHaveAttribute("href", /stories\/best-ad\/$/);
 });
 
@@ -79,6 +81,7 @@ for (const width of [320, 375, 768, 1280])
       expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
+    await page.locator(".progress button").nth(2).click();
     await page.locator("#all-s").click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
