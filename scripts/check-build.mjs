@@ -4,7 +4,8 @@ import { join } from "node:path";
 
 /** Each page must have its own title and load a script that holds words only that app has. */
 const PAGES = [
-  { dir: "dist", title: "ProductFoundry", words: "How I made it" },
+  { dir: "dist", title: "ProductFoundry", words: "What does our best ad say?" },
+  { dir: "dist/second-version", title: "ProductFoundry · The second version", words: "Why do people quit setup?" },
   { dir: "dist/first-version", title: "ProductFoundry · The first version", words: "Simulated AI draft" },
 ];
 const problems = [];
@@ -17,6 +18,6 @@ for (const { dir, title, words } of PAGES) {
   if (!icon || !existsSync(join(dir, icon))) problems.push(`${file} has no tab icon`);
   if (!src || !readFileSync(join(dir, src), "utf8").includes(words)) problems.push(`${file} does not load the app that says "${words}"`);
 }
-if (!existsSync("dist/share.png")) problems.push("dist/share.png is missing");
+for (const p of ["dist/share.png", "dist/second-version/share.png"]) if (!existsSync(p)) problems.push(`${p} is missing`);
 if (problems.length) { console.error(`Wrong build:\n- ${problems.join("\n- ")}`); process.exit(1); }
-console.log("Build checked: the new design is the front page, and the first version is at first-version/.");
+console.log("Build checked: the ads demo is the front page, and the two earlier versions are in their own folders.");

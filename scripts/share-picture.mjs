@@ -1,5 +1,5 @@
 /**
- * Draws prototypes/experience/public/share.png, the picture shown when the link is shared. Type and colour only, so it can't go stale.
+ * Draws prototypes/ads/public/share.png, the picture shown when the link is shared. Type and colour only, so it can't go stale.
  * Run it by hand after changing the words: node scripts/share-picture.mjs
  */
 import { chromium } from "@playwright/test";
@@ -15,10 +15,10 @@ body { width: 1200px; height: 630px; padding: 64px 72px; background: #12382b; co
 h1 { font-size: 92px; line-height: 1.04; text-wrap: balance; font-weight: 700; letter-spacing: -0.02em; }
 h1 b { display: block; font-weight: inherit; color: #ffcf1a; }
 p { font-size: 34px; font-weight: 600; } small { display: block; margin-top: 10px; font-size: 26px; font-weight: 500; }
-</style><div class="brand"><i></i>ProductFoundry</div><h1>Everybody knows why people quit.<b>Nobody measured it.</b></h1><p>Pick the problem, pick the fix, and say why.<small>Made-up company, simulated AI.</small></p>`;
+</style><div class="brand"><i></i>ProductFoundry</div><h1>What does our best ad say?<b>Nobody could tell you.</b></h1><p>Turn screenshots into text. Find the trend. Test it.<small>Made-up company, simulated AI.</small></p>`;
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL ?? "chrome" });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
-await page.screenshot({ path: "prototypes/experience/public/share.png" });
+await page.screenshot({ path: "prototypes/ads/public/share.png" });
 await browser.close();

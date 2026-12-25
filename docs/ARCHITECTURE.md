@@ -2,16 +2,17 @@
 
 ## What the site serves
 
-`npm run build` makes both apps in one folder, and that folder is what gets deployed.
+`npm run build` makes all three apps in one folder, and that folder is what gets deployed.
 
 | Address | App | Code | Browser tests |
 |---|---|---|---|
-| `/` | The new design | `prototypes/experience/` | `e2e-prototype/` |
+| `/` | The ads demo | `prototypes/ads/` | `e2e-ads/` |
+| `/second-version/` | The new design | `prototypes/experience/` | `e2e-prototype/` |
 | `/first-version/` | The first version | `src/ui/`, `index.html` | `e2e/` |
 
-Both use the rules in `src/core`. The new design's build swaps in its own scenario and phone; nothing else differs. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
+The ads demo has its own data and rules (`data.ts`, `model.ts`) and shares the second version's step bar and look. The other two use the rules in `src/core`. The new design's build swaps in its own scenario and phone; nothing else differs. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
 
-## The rules, shared by both
+## The rules, shared by the two earlier versions
 
 ```
 scenario.ts (synthetic, deterministic)

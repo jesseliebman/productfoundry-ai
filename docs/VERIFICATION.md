@@ -78,3 +78,11 @@ Type check clean. 177 unit tests pass. 83 browser tests pass in Chrome against t
 - **Widths:** axe and sideways scroll at 320, 345, 390 and 1280px on every changed screen.
 
 Not done: a real phone, a real screen reader, or somebody seeing it for the first time.
+
+## The ads demo as the front page (2026-12-25)
+Type check clean. 196 unit tests pass. 98 browser tests pass in Chromium against the production build, across the front page, the second version and the first version. The build check failed as it should while the new share picture was missing.
+
+- **The front page:** the whole journey by mouse and by keyboard, the saved plan, a reload, a shared link, axe and sideways scroll in every state on the path at 320, 375, 768 and 1280px, and nothing leaving the page.
+- **The earlier versions:** their own browser tests, unchanged, at their new addresses. Links shared from the old front page still open the second version.
+
+Not done: Firefox and WebKit (the other-browsers workflow runs on a pull request), a real phone, a real screen reader, or somebody seeing it for the first time.

@@ -10,9 +10,10 @@ const other = process.env.E2E_BROWSER as "firefox" | "webkit" | undefined;
 const PORT = 4173;
 const SITE = `http://127.0.0.1:${PORT}/`;
 export default defineConfig({
-  // One build, two apps: the front page, and the first version kept at first-version/.
+  // One build, three apps: the front page, and the two earlier versions in their own folders.
   projects: [
-    { name: "front page", testDir: "e2e-prototype", use: { baseURL: SITE } },
+    { name: "front page", testDir: "e2e-ads", use: { baseURL: SITE } },
+    { name: "second version", testDir: "e2e-prototype", use: { baseURL: `${SITE}second-version/` } },
     { name: "first version", testDir: "e2e", use: { baseURL: `${SITE}first-version/` } },
   ],
   fullyParallel: true,
