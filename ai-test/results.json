@@ -80,6 +80,11 @@
       "past": 0,
       "changedARule": 0
     },
+    "flagged": 6,
+    "cutOff": {
+      "ads": 8,
+      "flagged": 4
+    },
     "noAnswer": 0,
     "sentAgain": 0,
     "slowest": 3.9,

@@ -1,0 +1,10 @@
+/* Only what this page has that the demo doesn't. */
+.ai-test { width: 100%; }
+.ai-test > .aside { margin-top: 10px; }
+.part { margin-top: 36px; } .part > h2 { font-size: clamp(21px, 2.2vw, 26px); margin-bottom: 8px; } .part > p, .part > ul, .part > ol, .part > .told { max-width: 720px; } .part p + p { margin-top: 10px; }
+.part .sheet { max-width: 860px; } .part .sheet b { font-weight: 650; } .part .sheet + p { margin-top: 14px; }
+.dots { padding-left: 24px; } ul.dots { list-style: disc; } ol.dots { list-style: decimal; } .dots li + li { margin-top: 8px; }
+.ai-test .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .reading { min-width: 0; } .reading img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; } .reading .fields dd { overflow-wrap: anywhere; } .reading .fields div { grid-template-columns: minmax(0, 1fr); }
+.ai-test > .row { margin-top: 36px; }
+@media (max-width: 860px) { .ai-test .cards { grid-template-columns: minmax(0, 1fr); } .reading img { max-width: 440px; } }
+@media (max-width: 700px) { .part { margin-top: 28px; } }

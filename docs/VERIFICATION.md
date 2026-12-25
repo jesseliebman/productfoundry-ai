@@ -110,3 +110,14 @@ Type check clean. 207 unit tests pass, and 1 is skipped because its private word
 - **The earlier versions:** their own browser tests pass unchanged. The second version shares the header code, which gained an optional line that it doesn't use.
 
 Not done: Firefox and WebKit on this machine, a real phone, a real screen reader, or somebody seeing it for the first time.
+
+## A real model on the same job (2026-12-25)
+Type check clean. 220 unit tests pass, and 1 is skipped because its private word list isn't in the repo. 115 browser tests pass in Chrome against the production build. Criteria AD-15 to AD-17 are met by those tests.
+
+- **The count:** a second script, written separately, compared all 700 answers with the true text and found no difference.
+- **The counting can fail:** 350 wrong answers were planted, one for every part of every ad, and the scoring found all 350.
+- **No leaks:** each model had no tools and an empty folder, and the picture files hold no hidden text.
+- **Caught by a test:** the first link at the end made the proposal too tall on a phone. It was shortened, and the limit stayed.
+- **Looked at:** the new page, the first pass and the last step, at 345x740 and 1440x900.
+
+Not done: real screenshots, a model from another company, a proper test of cost and time, Firefox and WebKit on this machine, a real phone or a real screen reader.

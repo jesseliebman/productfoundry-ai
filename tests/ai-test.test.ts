@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MADE, type Truth } from "../ai-test/ads";
-import { madeUp, mistakes, plain, read, type Saved } from "../ai-test/score";
+import results from "../ai-test/results.json";
+import { madeUp, mistakes, plain, read, score, type Saved } from "../ai-test/score";
 
 const ad: Truth = { headline: "Three sauces for any weekni", text: "Rated 4.6 by 12 cooks.", button: null, rating: "4.6", says_you: false, has_deadline: false, has_rating: true };
 const also = ["Larder", "Ad", "Ends Monday"], find = (got: Partial<Truth>) => mistakes(ad, { ...ad, ...got }, also);
@@ -63,5 +64,21 @@ describe("AI test: the counting", () => {
     expect(read(saved(true, ad))).toBeNull();
     expect(read(saved(false))).toBeNull();
     expect(read(saved(false, ad))).toEqual(ad);
+  });
+});
+
+describe("AI test: the result", () => {
+  it("comes out the same when the saved answers are counted again", () => expect(JSON.parse(JSON.stringify([score("round-1")]))).toEqual(results));
+  it("used one model, one round and one set of instructions, and every ad has two answers", () => {
+    expect(results.map((r) => [r.round, r.model, r.instructions, r.ads, r.noAnswer])).toEqual([["round-1", ["claude-opus-5-6"], 1, 50, 0]]);
+  });
+  /** The page says "exactly right" and "no mistakes to show". If this fails, the page needs new words, not only new numbers. */
+  it("still has no mistakes, which is what the page says", () => {
+    expect(results[0]).toMatchObject({ pass: true, perfect: 50, wrong: [], madeUp: { ads: 0 }, cutOff: { ads: 8, flagged: 4 } });
+  });
+  it("is shown from saved files, so the site never calls a model", () => {
+    const page = readFileSync("prototypes/ads/ai-test/main.ts", "utf8");
+    expect(page).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|anthropic/i);
+    for (const say of ["Claude Opus 5.6", "made up", "50 is a small test", "weren't properly tested"]) expect(page).toContain(say);
   });
 });

@@ -5,7 +5,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tooLong } from "../prototypes/ads/model.ts";
-import type { Truth } from "./ads.ts";
+import { MADE, type Truth } from "./ads.ts";
 
 export const WORDS = ["headline", "text", "button"] as const, SORTS = ["says_you", "has_deadline", "has_rating"] as const;
 type Part = (typeof WORDS)[number] | "rating" | (typeof SORTS)[number];
@@ -63,6 +63,8 @@ export function score(round: string) {
   const list = ads.map((a, i) => ({ id: a.id, picture: a.picture, hard: a.hard, answered: read(first[i]!) !== null, mistakes: mistakes(a.truth, read(first[i]!), a.also) }));
   const right = (part: Part) => list.filter((a) => !a.mistakes.some((m) => m.part === part)).length;
   const all = list.flatMap((a) => a.mistakes), withMade = (k: Mistake["madeUp"][]) => list.filter((a) => a.mistakes.some((m) => k.includes(m.madeUp))).length;
+  // Ads with words cut off, and how many of those the length rules flagged, going by what the model read.
+  const cut = MADE.filter((a) => a.round === round && (a.style.edge || [a.headline, a.text, a.button].some((t) => t?.endsWith("…")))).map((a) => a.id), isFlagged = (id: string) => { const a = read(first[ads.findIndex((x) => x.id === id)]!); return !!a && flagged(a).length > 0; };
   const key = (s: Saved) => { const a = read(s); return a && JSON.stringify([...WORDS, "rating" as const].map((k) => plain(a[k]) as unknown).concat(SORTS.map((k) => a[k]))); };
   const same = second ? first.filter((s, i) => key(s) !== null && key(s) === key(second[i]!)).length : null;
   const least = (share: number) => Math.ceil(share * of - 1e-9), atLeast = (n: number, share: number) => ({ got: n, of, need: least(share), pass: n >= least(share) });
@@ -79,6 +81,7 @@ export function score(round: string) {
     pass: Object.values(bars).every((b) => b?.pass), bars, cents: Number(cost.toFixed(2)), seconds: Number(seconds.toFixed(1)), perfect: list.filter((a) => !a.mistakes.length).length, rating: right("rating"),
     madeUp: { ads: withMade(["invented", "misread"]), invented: withMade(["invented"]), misread: withMade(["misread"]) },
     mistakes: { all: all.length, caught: all.filter((m) => m.caught).length, past: all.filter((m) => !m.caught).length, changedARule: all.filter((m) => m.rule !== "same").length },
+    flagged: ads.filter((a) => isFlagged(a.id)).length, cutOff: { ads: cut.length, flagged: cut.filter(isFlagged).length },
     noAnswer: list.filter((a) => !a.answered).length, sentAgain: every.reduce((n, s) => n + s.failed_tries.length, 0),
     slowest: Number((Math.max(...first.map((s) => s.result.duration_ms)) / 1000).toFixed(1)), dollars: Number((every.reduce((n, s) => n + cents(s), 0) / 100).toFixed(3)),
     tokens: { input: Math.round(first.reduce((n, s) => n + sentIn(s), 0) / of), output: Math.round(first.reduce((n, s) => n + s.result.usage.output_tokens, 0) / of) },
