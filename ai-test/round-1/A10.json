@@ -1,0 +1,18 @@
+{
+  "id": "A10",
+  "picture": "A10.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "A cheese board for eight",
+    "text": "Three cheeses, two fruits, one jar of honey. Serve it cool, not cold, and cut the hard cheese first.",
+    "button": "See the list",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

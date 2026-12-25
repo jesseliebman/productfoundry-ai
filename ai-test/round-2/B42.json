@@ -1,0 +1,19 @@
+{
+  "id": "B42",
+  "picture": "B42.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Stern advice on stem ginger",
+    "text": "Return the syrup to the jar. Never burn it.",
+    "button": "Learn it",
+    "rating": "4.7",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.7"
+  ]
+}

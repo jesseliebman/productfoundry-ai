@@ -1,0 +1,18 @@
+{
+  "id": "A18",
+  "picture": "A18.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Grow herbs on a sill",
+    "text": "Basil, mint and thyme from one small tray.",
+    "button": "Shop trays",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

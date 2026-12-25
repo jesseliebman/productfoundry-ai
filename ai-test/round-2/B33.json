@@ -1,0 +1,19 @@
+{
+  "id": "B33",
+  "picture": "B33.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Mugs from $13.75",
+    "text": "Stoneware that keeps coffee warm.",
+    "button": "Shop mugs",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "Sale ends 02/28"
+  ]
+}

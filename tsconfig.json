@@ -10,7 +10,8 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "e2e", "e2e-ads", "e2e-prototype", "prototypes", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "tests", "e2e", "e2e-ads", "e2e-prototype", "prototypes", "ai-test", "vite.config.ts", "playwright.config.ts"]
 }

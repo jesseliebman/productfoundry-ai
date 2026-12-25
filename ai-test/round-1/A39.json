@@ -1,0 +1,18 @@
+{
+  "id": "A39",
+  "picture": "A39.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Fern and corn chowder",
+    "text": "A modern bowl from the Barnham kitchen.",
+    "button": "Cook it",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

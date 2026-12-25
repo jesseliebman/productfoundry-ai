@@ -1,0 +1,18 @@
+{
+  "id": "B37",
+  "picture": "B37.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "A calmer way to carve a turkey",
+    "text": "Legs off first. Then the breast. Then slice.",
+    "button": "Watch the clip",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "B23",
+  "picture": "B23.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "Stew season",
+    "text": null,
+    "button": "Find a stew",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

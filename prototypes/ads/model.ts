@@ -1,5 +1,5 @@
 /** The rules. No page code in here. Every number on the page is worked out from ./data, so the words can't drift from it. */
-import { ADS, COMPANY, FIXED_BODY, HEADLINES, LIMITS, type Ad } from "./data";
+import { ADS, COMPANY, FIXED_BODY, HEADLINES, LIMITS, type Ad } from "./data.ts";
 
 export type Trait = "you" | "deadline" | "rating";
 type Words = Pick<Ad, "headline" | "body" | "button">;

@@ -1,0 +1,18 @@
+{
+  "id": "A30",
+  "picture": "A30.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Starts April 7 at 6:30 pm",
+    "text": "Four Tuesdays of handmade pasta. $120 in all.",
+    "button": "See the class",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

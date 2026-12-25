@@ -60,4 +60,6 @@ If round 1 shows mistakes that clearer instructions could fix, I'll change them 
 - An AI, Claude, wrote the ads, the instructions and the scoring, and the model being tested is also Claude. The true text comes from the drawing script, not from a model reading the picture, and the scoring is plain code with no AI in it.
 
 ## Changes to this plan
-None.
+Made on 2026-12-25, after the ads were drawn and before the model was called. No bar changed.
+- "Words in the picture" includes the brand name, the "Ad" label, stickers and the line of stars. If one of those turns up in the wrong place, it's a wrong answer but not made-up text.
+- Requests go four at a time. The time for an ad is still only that ad's own.

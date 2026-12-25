@@ -1,0 +1,18 @@
+{
+  "id": "B02",
+  "picture": "B02.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Noodles by hand",
+    "text": "Flour, water and a rolling pin. Our evening class shows you how thin to roll and wh…",
+    "button": "Save a seat",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

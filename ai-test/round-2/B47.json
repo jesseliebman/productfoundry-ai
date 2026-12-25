@@ -1,0 +1,18 @@
+{
+  "id": "B47",
+  "picture": "B47.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Your first layer cake",
+    "text": "Two pans, one filling and a steady hand.",
+    "button": "Start here",
+    "rating": null,
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "A15",
+  "picture": "A15.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Soft eggs, every time",
+    "text": "Six minutes, then straight into ice water.",
+    "button": "Watch it",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "B24",
+  "picture": "B24.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "Big salad, small effort",
+    "text": "Chop on Monday and eat until Thursday.",
+    "button": "Get the plan",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

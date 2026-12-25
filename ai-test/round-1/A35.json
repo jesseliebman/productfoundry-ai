@@ -1,0 +1,18 @@
+{
+  "id": "A35",
+  "picture": "A35.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "You bring the friends. We bring the dough",
+    "text": "Pizza night at home, rated 4.7 by 640 cooks. Kits feed four.",
+    "button": "Order a kit",
+    "rating": "4.7",
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

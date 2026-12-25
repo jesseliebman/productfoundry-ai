@@ -1,0 +1,18 @@
+{
+  "id": "A12",
+  "picture": "A12.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "The pasta drying rack",
+    "text": "Folds flat. Holds two pounds of fresh noodles.",
+    "button": "Shop racks",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

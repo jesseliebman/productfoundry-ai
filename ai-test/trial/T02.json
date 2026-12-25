@@ -1,0 +1,18 @@
+{
+  "id": "T02",
+  "picture": "T02.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Weeknight ramen",
+    "text": "Rated 4.5 by 980 cooks. Twenty minutes, one pot.",
+    "button": "Get the recipe",
+    "rating": "4.5",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

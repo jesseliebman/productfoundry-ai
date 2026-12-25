@@ -1,0 +1,18 @@
+{
+  "id": "A01",
+  "picture": "A01.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Cook a whole chicken without dry…",
+    "text": "One pan, one lemon and about an hour.",
+    "button": "See how",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

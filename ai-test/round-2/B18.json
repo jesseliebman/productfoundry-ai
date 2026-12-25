@@ -1,0 +1,18 @@
+{
+  "id": "B18",
+  "picture": "B18.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Keep berries longer",
+    "text": "Rinse them in vinegar and dry them flat.",
+    "button": "Learn why",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

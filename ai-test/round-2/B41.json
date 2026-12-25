@@ -1,0 +1,18 @@
+{
+  "id": "B41",
+  "picture": "B41.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Will it fill? It will.",
+    "text": "Tall lidded tins that hold 1 litre or 11 cups.",
+    "button": "Try it",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

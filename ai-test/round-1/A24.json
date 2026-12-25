@@ -1,0 +1,18 @@
+{
+  "id": "A24",
+  "picture": "A24.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "Slow beans, fast week",
+    "text": "Cook one pot and eat it four ways.",
+    "button": "Get the plan",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

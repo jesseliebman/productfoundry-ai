@@ -1,0 +1,18 @@
+{
+  "id": "B19",
+  "picture": "B19.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Croutons from old bread",
+    "text": "Tear, oil and toast until they rattle.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

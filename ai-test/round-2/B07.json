@@ -1,0 +1,19 @@
+{
+  "id": "B07",
+  "picture": "B07.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "You can poach an egg",
+    "text": "Fresh eggs, gentle water, one spoon. We'll show you what to do whe…",
+    "button": "Start today",
+    "rating": "4.2",
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.2"
+  ]
+}
