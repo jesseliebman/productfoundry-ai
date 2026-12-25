@@ -137,7 +137,7 @@ export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex
 
 /** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
 const OTHERS = [
-  ["ca", "Who knows the answer?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
+  ["ca", "What does your team do?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
   ["qf", "Which channels bring customers who stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
 ] as const;
 export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
