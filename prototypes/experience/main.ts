@@ -1,6 +1,6 @@
 import "./style.css";
 import { exportMarkdown } from "../../src/core/export";
-import { activeRequirements, aiRecommendation, banner, claim, fromLink, KEY, leftOut, optionOf, reliedOn, requirements, setDecisionRationale, sourceOf, standing } from "../../src/core/flow";
+import { activeRequirements, againstNow, aiRecommendation, banner, claim, fromLink, KEY, leftOut, optionOf, reliedOn, requirements, setDecisionRationale, sourceOf, standing } from "../../src/core/flow";
 import { decisions, NO_COUNT, testRule } from "../../src/core/record";
 import type { State, TestRule } from "../../src/core/types";
 import { el } from "../../src/ui/dom";
@@ -192,7 +192,7 @@ const drawProposal = (): Kid[] => {
       el("header", {}, el("h2", {}, headline(o)), el("p", {}, gone.length ? `What's still in it: ${all.map((r) => r.title.toLowerCase()).join(", ")}.` : o.summary),
         gone.length > 0 && el("p", { class: "lost" }, `${now.said} Left out: ${gone.map((r) => r.title.toLowerCase()).join(", ")}. ${gone.map((r) => r.without).join(" ")}`)),
       el("div", { class: "cols" },
-        el("section", {}, el("h3", {}, "The problem"), el("p", {}, `${SHORT[s.problem.framingId!]}.`), el("p", { class: "but", id: "against" }, `But ${FACT[against.id]}`), el("p", { class: "aside" }, against.still)),
+        el("section", {}, el("h3", {}, "The problem"), el("p", {}, `${SHORT[s.problem.framingId!]}.`), el("p", { class: "but", id: "against" }, `But ${FACT[against.id]}`), el("p", { class: "aside" }, againstNow(s))),
         el("section", {}, el("h3", {}, "Why this one"), ...whyThisFix()),
         el("section", {}, el("h3", {}, "The number to raise"), el("p", {}, OUTCOME), el("p", {}, o.test ? `Target: ${o.test.build} of ${o.test.of} in the test.` : "Nobody has set a target yet."))),
       o.test && el("div", { class: "rule" }, el("h3", {}, "How the test decides"), ...drawRule(o.test, standing(s)!.gone === "main")),

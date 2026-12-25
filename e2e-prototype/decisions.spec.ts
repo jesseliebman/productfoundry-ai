@@ -162,7 +162,10 @@ for (const [width, height] of [[345, 740], [390, 844], [1280, 720]] as const)
     await page.locator("#o-O1").click(); await page.locator(REASON).click(); await next(page).click();
     await expect(page.locator("#against")).toBeVisible();
     expect(await page.locator("#against").evaluate((x) => !!x.closest("details"))).toBe(false);
-    await expect(page.locator(proposal)).toContainText("But 58% waited on somebody else.Seeing what's left won't fix that.");
+    // "Hand a step to somebody" is in this fix because of that fact. Leave it out and the fact stands again.
+    await expect(page.locator("#against + p")).toHaveText('"Hand a step to somebody" is for that.');
+    await next(page).click(); await page.locator("#k-O1-R2").click(); await page.locator("#back").click();
+    await expect(page.locator("#against + p")).toHaveText("Seeing what's left won't fix that.");
   });
 
 test("ND-05 the test's rule is on its card before it's picked, then in the proposal, on paper and in the record", async ({ page }) => {
