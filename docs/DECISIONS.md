@@ -68,7 +68,7 @@
 - Only the test has a target. Nobody in the scenario set one for the other fixes, and the page still says so.
 
 ## ADR-021: The front page is about ads, from work the author did
-- The author couldn't connect the second version to their own work on AI systems. The front page now follows the shape of a job they did: words in screenshots, numbers in a dashboard, nobody able to ask both. The company, the ads and every number are invented, no employer is named, and a test keeps the real job's figures out. Rejected: changing the second version's scenario, because its steps start from facts that somebody already gathered, and gathering them is the point here. Cost: three apps to keep working.
+- The author couldn't connect the second version to their own work on AI systems. The front page now follows the shape of a job they did: words in screenshots, numbers in a dashboard, nobody able to ask both. The company, the ads and every number are invented, no employer is named, and a test checks the page against a private list that isn't in this repo. It's skipped where the list is missing, CI included. Rejected: changing the second version's scenario, because its steps start from facts that somebody already gathered, and gathering them is the point here. Cost: three apps to keep working.
 - Links shared before the change hold a step name only the second version has, so the front page sends those there.
 
 ## ADR-022: The averages mislead on purpose

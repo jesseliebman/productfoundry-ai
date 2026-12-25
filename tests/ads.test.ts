@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADS, SAMPLE } from "../prototypes/ads/data";
 import { AI_PICK, allowed, BROKEN, chance, chanceLine, compare, credits, expected, expectedLine, found, FACTS, fromAddress, pickOf, plan, planFile, RAN, SIZE, START, targets, test, tooLong, toAddress, TOP, TRAITS, TWINS, verdict, type State } from "../prototypes/ads/model";
@@ -42,9 +42,14 @@ describe("ads demo: the data", () => {
       expect(now.headline).not.toBe(next.headline);
     }
   });
-  it("names no employer and uses none of the real job's figures", () => {
+  // One pattern a line. Git ignores the file, because a list of what to keep out would publish it. Without it this is skipped.
+  const PRIVATE = "tests/private-words.txt";
+  it.skipIf(!existsSync(PRIVATE))("uses nothing on the private list", () => {
     const all = ["data.ts", "model.ts", "main.ts", "index.html"].map(src).join("\n");
-    expect(all).not.toMatch(/amazon|walmart|nike|warner|58M|400K|21.hour|35 rows|70 col|74.week|4.9x|3.4x/i);
+    const words = readFileSync(PRIVATE, "utf8").split(/\r?\n/).map((w) => w.trim()).filter(Boolean);
+    expect(words.length).toBeGreaterThan(0);
+    // Gives the line number only, so a failure doesn't print the word.
+    expect(words.flatMap((w, i) => (new RegExp(w, "i").test(all) ? [i + 1] : []))).toEqual([]);
   });
 });
 
