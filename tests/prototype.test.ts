@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { addWords, BASELINE, decided, FACT, factsFor, HUNCH, judge, leaveOut, markTried, MEETING_CLAIMS, pointTo, putBack, rating, reasonGap, oldReason, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
 import { exportMarkdown } from "../src/core/export";
-import { activeCriteria, activeRequirements, aiRecommendation, banner, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
+import { activeCriteria, activeRequirements, againstNow, aiRecommendation, banner, claim, contributions, fromLink, KEY, reach, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
 import { decisions, NO_COUNT, SOURCE_LABEL, testRule } from "../src/core/record";
 import type { State } from "../src/core/types";
 import { canExport, validate } from "../src/core/validate";
@@ -276,14 +276,39 @@ describe("experience prototype: leaving things out", () => {
 
 describe("experience prototype: the evidence against, and how a test decides", () => {
   const picked = (f: string, o: string) => pointTo(withOption(withProblem(judge(withFraming("F1"), "assumption"), f), o), factsFor(scenario.options.find((x) => x.id === o)!, f)[0]!);
+  const cut = (s: State, ids: string[]) => ids.reduce((x, id) => leaveOut(x, id), s);
   /** ND-04 */
   it.each(scenario.framings.map((f) => [f.id, f] as const))("%s has an observed fact against it, and the record repeats it", (id, f) => {
     expect(statement(f.against!.id)).toMatchObject({ id: "S03", sourceType: "observation" });
     expect(FACT.S03).toMatch(/^58% /);
     const md = exportMarkdown(picked(id, "O1"))!;
-    expect(md).toContain(`- The strongest fact against it: S03: ${statement("S03").text} ${f.against!.still}`);
+    // The setup map hands a step to somebody because of S03, so that part is named. Without it, the fact still stands.
+    expect(md).toContain(`- The strongest fact against it: S03: ${statement("S03").text} "Hand a step to somebody" is for that.`);
+    expect(exportMarkdown(cut(picked(id, "O1"), ["O1-R2"]))!).toContain(`- The strongest fact against it: S03: ${statement("S03").text} ${f.against!.still}`);
     // The same fact can't sit on both sides without a word about why.
     expect(md.includes("It is listed above too")).toBe(f.supports.includes("S03"));
+  });
+  /** ND-08, ND-09: every problem, fix and set of kept parts. */
+  it("what a fix goes after follows from the parts still in it, and never contradicts the fact against", () => {
+    let seen = 0;
+    for (const f of scenario.framings) for (const o of scenario.options) {
+      const all = o.requirements.map((r) => r.id), base = picked(f.id, o.id);
+      for (let mask = 0; mask < 2 ** all.length; mask++) {
+        const s = cut(base, all.filter((_, i) => mask & (1 << i))), kept = o.requirements.filter((_, i) => !(mask & (1 << i)));
+        const got = reach(s);
+        expect(got.map((r) => r.id).sort()).toEqual([...new Set(scenario.framings.flatMap((x) => x.supports))].sort());
+        for (const r of got) {
+          expect(FACT[r.id]).toMatch(/^\d/);
+          const now = !o.test && kept.some((x) => x.evidence.includes(r.id)), ever = !o.test && o.requirements.some((x) => x.evidence.includes(r.id));
+          expect(r.reach).toBe(now ? "after" : ever ? "dropped" : "not");
+          expect(r.mine).toBe(f.supports.includes(r.id));
+          expect(r.parts.length > 0).toBe(ever);
+        }
+        expect(againstNow(s) === f.against!.still).toBe(got.find((r) => r.id === f.against!.id)!.reach !== "after");
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(80);
   });
   const test = scenario.options.find((o) => o.test)!, rule = test.test!;
   /** Chance of `from` or more finishing out of 20, when each finishes with chance p. */
@@ -317,8 +342,8 @@ describe("experience prototype: the evidence against, and how a test decides", (
   /** ND-07 */
   it("asks the QueryForge question the way the homepage does", () => {
     const src = readFileSync("prototypes/experience/flow.ts", "utf8");
-    expect(src).toContain('"Which channels bring customers who stick around?", "QueryForge"');
-    expect(src).not.toContain("Which customers stick around?");
+    expect(src).toContain('"Which stores are people heading to?", "QueryForge"');
+    expect(src).not.toMatch(/stick around/);
   });
 });
 

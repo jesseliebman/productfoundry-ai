@@ -67,5 +67,10 @@
 - Of 20 sellers, 13 or more finishing means build, 10 to 12 means fix what stopped them and test again, and fewer means stop. Fewer than 10 is too close to the 8 who'd finish anyway. If nothing changed, the rule says stop about 81% of the time, test again 18% and build 1%. If the fix really got 60% to finish, it says build 42% of the time, test again 46% and stop 13%, so testing again is an ordinary result and not a failure. Rejected: testing again from 8, which made stop and test again equally likely when nothing had changed. That is why the page says 20 sellers can't prove a small gain. A unit test holds the arithmetic.
 - Only the test has a target. Nobody in the scenario set one for the other fixes, and the page still says so.
 
+## ADR-021: The proposal shows what the fix goes after
+- Leaving a part out used to change a sentence. Now the seven counted facts are on the proposal, and the ones a missing part was there for come loose where the visitor can see it. The links already existed as each part's evidence, so nothing new is claimed.
+- "Goes after" is the strongest word the page may use. No part has been shown to work, and the record says so on every line. Rejected: a score or a percentage covered, because seven facts counted in different ways don't add up.
+- It also showed a mistake. The proposal said nothing would fix the 58% who waited on somebody else, even with "Hand a step to somebody" in the fix, which is there because of that fact. The line now follows from the parts. ADR-019 stands: the fact is still on every problem's card.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

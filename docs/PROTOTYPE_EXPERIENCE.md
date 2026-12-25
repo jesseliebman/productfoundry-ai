@@ -43,7 +43,7 @@ The proposal fits one page. Two folds sit under it, closed until somebody wants 
 
 ## How it ends
 
-The proposal's button is "Now try it". Trying it is the last step, and has a screen to itself. Each part of the phone sits beside what to press and the question "Does it work?", which comes up only after that part was used. Leave something out and it's gone from the phone, and the top of the proposal says what that costs. "Why is this here?" shows what somebody saw that put it on the list.
+The proposal's button is "Now try it". Trying it is the last step, and has a screen to itself. Each part of the phone sits beside what to press and the question "Does it work?", which comes up only after that part was used. Leave something out and it's gone from the phone, and the top of the proposal says what that costs. The proposal also shows the seven counted facts, and which of them the fix still goes after. "Why is this here?" shows what somebody saw that put it on the list.
 
 When every part works, "How I made it" becomes the one button. Under it are the other two apps, by the question each one answers, and the way back to the site. "Pick another problem" goes back to the first real choice without clearing anything.
 

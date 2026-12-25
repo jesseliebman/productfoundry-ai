@@ -78,3 +78,12 @@ Type check clean. 177 unit tests pass. 83 browser tests pass in Chrome against t
 - **Widths:** axe and sideways scroll at 320, 345, 390 and 1280px on every changed screen.
 
 Not done: a real phone, a real screen reader, or somebody seeing it for the first time.
+
+## What the fix goes after (2026-12-25)
+Type check clean. 178 unit tests pass. 87 browser tests pass in Chrome against the production build. Criteria ND-08 and ND-09 are met by those tests.
+
+- **Reproduced first:** with every part of the setup map kept, the proposal said "But 58% waited on somebody else. Seeing what's left won't fix that." One of those parts, "Hand a step to somebody", is there because of that same fact.
+- **Every problem, fix and set of parts:** the seven facts agree with the evidence of the parts still in the fix, and the line under the fact against the problem never contradicts them.
+- **Widths:** axe and sideways scroll at 320, 390 and 1280px, with every part in and with one left out. Looked at by eye at 390 and 1280px.
+
+Not done: a real phone, a real screen reader, or somebody seeing it for the first time.

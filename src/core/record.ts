@@ -1,4 +1,4 @@
-import { activeRequirements, aiRecommendation, banner, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reliedOn, requirements, sourceOf, standing } from "./flow";
+import { activeRequirements, againstNow, aiRecommendation, banner, contributions, followedAi, isFilled, KEY, leftOut, optionOf, reach, reliedOn, requirements, sourceOf, standing } from "./flow";
 import { md } from "./markdown";
 import { READINESS_LABEL, readiness } from "./validate";
 import type { Check, Scenario, Source, State, TestRule } from "./types";
@@ -79,7 +79,7 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   item(`How it's worded: ${md(s.problem.statement)}`, "ai");
   item(`Evidence listed for it: ${s.problem.cited.join(", ")}`, "demo");
   if (framing.against) {
-    const { id, still } = framing.against;
+    const { id } = framing.against, still = againstNow(s, sc);
     item(`The strongest fact against it: ${id}: ${md(sc.statements.find((x) => x.id === id)!.text)} ${md(still)}${s.problem.cited.includes(id) ? " It is listed above too, because the full wording of this problem includes waiting on somebody else" : ""}`, "demo");
   }
   item(`Note: ${md(s.problem.rationale)}`, "demo");
@@ -105,6 +105,15 @@ export function filledRecord(s: State, checks: Check[], sc: Scenario): string {
   else item(`Rationale (human), ${s.decision.how === "typed" ? "in your own words" : "a ready-made reason you pressed"}: "${md(rationale)}"`, "you");
   if (!fact && from(KEY.option) !== "demo") item("That reason doesn't point to a fact", by);
   L();
+  if (framing.against) {
+    L("## What the fix goes after");
+    if (opt.test) item("A test goes after none of these yet. It finds out which ones matter", "ai");
+    for (const r of reach(s, sc)) {
+      const parts = r.parts.map((p) => `"${md(p)}"`).join(" and ");
+      item(`${r.id}${r.mine ? "" : ", about another problem"}: ${md(sc.statements.find((x) => x.id === r.id)!.text)} ${r.reach === "after" ? `${parts} goes after it. Nobody has shown it works` : r.reach === "dropped" ? `Nothing goes after it now that ${parts} is left out` : "Nothing in the fix goes after it"}`, "ai");
+    }
+    L();
+  }
   if (sc.outcome) {
     L("## The number to move");
     item(`${sc.outcome.id}: ${md(sc.outcome.text)} ${md(sc.outcome.source)}`, "demo");

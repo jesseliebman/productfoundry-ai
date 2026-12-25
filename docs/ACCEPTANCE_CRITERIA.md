@@ -113,7 +113,9 @@ Test column adds `B`, a browser test.
 | ND-04 | Each problem shows the strongest fact for it and against it before one is picked, at 345px too. The fact against the chosen one is repeated in the proposal, outside any fold, and in the record | U/B |
 | ND-05 | The two-week test states its baseline, target and what each result means before it can be picked, and again in the proposal and record. It says 20 sellers can't prove a small gain, and that helping by hand may push the count up. With the count left out, it says the rule can't be used | U/B |
 | ND-06 | The first screen, and only that one, says whose demo this is, what it shows and where to read how it was made. At 345px it takes two lines at most, and the first choice stays on the screen | B |
-| ND-07 | The link to QueryForge asks its question the way the homepage does | U |
+| ND-07 | The link to QueryForge asks the question that demo opens with | U |
+| ND-08 | The proposal shows all seven counted facts and what the fix does about each: a kept part goes after it, only a left-out part did, or nothing does. Each state is written in words, not only shown by color. The two-week test goes after none of them. The record says the same, marked as filled in | U/B |
+| ND-09 | Leaving a part out says which counted facts nothing goes after now, there and in the proposal. The line under the fact against the problem names the kept part that goes after it, and says it still stands only when no kept part does | U/B |
 
 ## Sign-off rule
 A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.

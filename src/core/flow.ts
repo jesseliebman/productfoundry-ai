@@ -265,6 +265,26 @@ export function banner(s: State, sc: Scenario = defaultScenario): Banner | null 
   return gone === "part" ? { kind: "so-so", said: "Your fix helps, but part of it is gone." } : { kind: "good", said: "Your fix goes right at the problem." };
 }
 
+/** What a fix does about something somebody counted: a kept part goes after it, only a left-out part did, or no part ever has. */
+export type Reach = "after" | "dropped" | "not";
+export interface Reached { id: string; /** Whether it is evidence for the chosen problem. */ mine: boolean; reach: Reach; /** The parts that go after it, or that did. */ parts: string[] }
+/** Every counted fact behind any of the problems, the chosen problem's first, against the parts still in the fix. A test goes after nothing yet. */
+export function reach(s: State, sc: Scenario = defaultScenario): Reached[] {
+  const o = optionOf(s, sc), f = sc.framings.find((x) => x.id === s.problem.framingId);
+  if (!o || !f) return [];
+  const kept = activeRequirements(s, sc), gone = leftOut(s, sc), ids = [...new Set([...f.supports, ...sc.framings.flatMap((x) => x.supports)])];
+  return ids.map((id) => {
+    const by = (rs: TracedRequirement[]) => (o.test ? [] : rs.filter((r) => o.requirements.find((x) => x.id === r.id)!.evidence.includes(id)).map((r) => r.title));
+    const now = by(kept), was = by(gone);
+    return { id, mine: f.supports.includes(id), reach: now.length ? "after" : was.length ? "dropped" : "not", parts: now.length ? now : was };
+  });
+}
+/** What to say beside the strongest fact against the problem. A kept part that goes after it is named; otherwise it still stands. */
+export function againstNow(s: State, sc: Scenario = defaultScenario): string {
+  const a = sc.framings.find((x) => x.id === s.problem.framingId)?.against, r = reach(s, sc).find((x) => x.id === a?.id);
+  return !a ? "" : r?.reach === "after" ? `"${r.parts[0]}" is for that.` : a.still;
+}
+
 export interface StepStatus {
   complete: boolean;
   unlocked: boolean;
