@@ -89,3 +89,14 @@ Not done: Firefox and WebKit (the other-browsers workflow runs on a pull request
 
 ## A link and a contradiction (2026-12-25)
 Type check clean. 197 unit tests and 98 browser tests pass in Chrome against the production build. The link to QueryForge asks the homepage's question. In the second version, the line under the fact against the problem follows from the parts still in the fix, checked for every problem, fix and set of parts.
+
+## Numbers that hold up (2026-12-25)
+Type check clean. 204 unit tests and 105 browser tests pass in Chrome against the production build. Criteria AD-01 to AD-06 are met by those tests.
+
+- **The test's math** adds up every possible result, not an approximation. A unit test holds it for both sizes of test.
+- **Luck:** the shuffle is counted in full, and matches counts done by hand of how many ways there are (330, 165 and 55).
+- **The screen and the saved plan:** every line compared in the browser for all three trends, with facts and with a hunch.
+- **Widths:** axe and sideways scroll at 320, 375, 390, 768 and 1280px, now on all three proposals. The changed screens were also looked at, at 320, 390 and 1280px.
+- **Left alone:** the order of the steps, the 14 ads, the first pass, and the two earlier versions.
+
+Not done: a real phone, a real screen reader, or somebody seeing it for the first time.

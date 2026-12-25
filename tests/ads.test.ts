@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADS, SAMPLE } from "../prototypes/ads/data";
-import { AI_PICK, allowed, BROKEN, compare, credits, expected, found, FACTS, fromAddress, pickOf, planFile, RAN, START, targets, test, tooLong, toAddress, TOP, TRAITS, TWINS, verdict, type State } from "../prototypes/ads/model";
+import { AI_PICK, allowed, BROKEN, chance, chanceLine, compare, credits, expected, expectedLine, found, FACTS, fromAddress, pickOf, plan, planFile, RAN, SIZE, START, targets, test, tooLong, toAddress, TOP, TRAITS, TWINS, verdict, type State } from "../prototypes/ads/model";
 
 const done: State = { start: "words", read: true, checked: true, trait: "you", out: true, pick: "you", why: "twins" };
 const src = (f: string) => readFileSync(`prototypes/ads/${f}`, "utf8");
@@ -65,13 +65,75 @@ describe("ads demo: what the comparison says", () => {
   });
   it("gives each change a different verdict", () => expect(TRAITS.map((t) => verdict(t).kind)).toEqual(["good", "bad", "so-so"]));
   it("never promises a gain for the one that falls apart", () => {
-    expect(expected("deadline")).toBe(0);
-    // Saying "you": 74 signups on five ads, times the smaller of the two measured lifts.
-    expect(expected("you")).toBe(Math.round((74 * (520 / 300 - 1)) / 10) * 10);
-    expect(expected("rating")).toBeGreaterThan(expected("you"));
+    expect(expected("deadline")).toBeNull();
+    expect(expectedLine("deadline")).toBe("No gain we can show.");
+  });
+  it("shows a range of signups for saying “you”, counted from signups and not from clicks", () => {
+    // The two ads that ran both ways: 8 + 20 = 28 signups without "you", 13 + 36 = 49 with it, from the same 45,000 views each.
+    const times = 49 / 28, spread = Math.exp(1.96 * Math.sqrt(1 / 28 + 1 / 49));
+    expect(targets("you").reduce((n, a) => n + a.signups, 0)).toBe(74);
+    const low = 74 * (times / spread - 1), high = 74 * (times * spread - 1);
+    expect([low, high].map(Math.round)).toEqual([7, 132]);
+    // Rounded outward, so it never looks tighter than it is.
+    expect(expected("you")).toEqual({ low: 5, high: 135 });
+    expect(expectedLine("you")).toBe("Maybe 5 to 135 more signups.");
+  });
+  it("gives no estimate for a rating, because no ad ran both with one and without", () => {
+    expect(expected("rating")).toBeNull();
+    expect(expectedLine("rating")).not.toMatch(/\d/);
   });
   it("only suggests a change for ads that don't have it, most seen first", () => {
     for (const t of TRAITS) { const l = targets(t); expect(l.every((a) => !a[t])).toBe(true); expect(l.map((a) => a.views)).toEqual([...l.map((a) => a.views)].sort((a, b) => b - a)); }
+  });
+});
+
+describe("ads demo: could it be luck?", () => {
+  it("counts every way to deal the label out to the 11 ads", () => {
+    // 4 of 11 ads can say "you" 330 ways, 3 can have a rating 165 ways, 2 can have a deadline 55 ways.
+    expect(chance("you")).toBeCloseTo(1 / 330, 10);
+    expect(chance("rating")).toBeCloseTo(1 / 165, 10);
+    expect(chance("deadline")).toBeCloseTo(22 / 55, 10);
+  });
+  it("says so for every trend, and never says a trend holds when it could be luck", () => {
+    expect(chanceLine("you")).toBe("Without Holiday pies, ads that say “you” got 1.9 times the clicks. Luck alone makes a gap that big about 1 time in 330.");
+    expect(chanceLine("deadline")).toBe("Luck alone makes a gap that big about 40 times in 100.");
+    expect(chanceLine("rating")).toContain("about 1 time in 165.");
+    for (const t of TRAITS) if (chance(t) >= 0.05) expect(verdict(t).kind).toBe("bad");
+  });
+  it("rules luck out for both ads that ran twice, even if everybody saw the ad five times", () => {
+    expect(TWINS.map((w) => [w.low.toFixed(1), w.high.toFixed(1)])).toEqual([["1.5", "2.0"], ["1.6", "2.0"]]);
+    for (const { without: a, with: b } of TWINS) {
+      const p = (a.clicks + b.clicks) / (a.views + b.views), z = (b.clicks / b.views - a.clicks / a.views) / Math.sqrt(p * (1 - p) * (1 / a.views + 1 / b.views));
+      expect(z / Math.sqrt(5)).toBeGreaterThan(3);
+    }
+    expect(verdict("you").why).toContain("by too much to be luck");
+  });
+});
+
+describe("ads demo: the test's rule comes before the test", () => {
+  /** How often the new headline beats the old by `more` people or better, adding up every possible result. */
+  const passes = (people: number, more: number, old: number, next: number) => {
+    const upTo = Math.ceil(people * next * 3), all = (p: number) => { const out = [(1 - p) ** people]; for (let k = 1; k <= upTo; k++) out.push(out[k - 1]! * ((people - k + 1) / k) * (p / (1 - p))); return out; };
+    const a = all(old), b = all(next), atLeast = [...b]; for (let k = upTo - 1; k >= 0; k--) atLeast[k]! += atLeast[k + 1]!;
+    return a.reduce((n, p, k) => n + p * (atLeast[k + more] ?? 0), 0);
+  };
+  it("rarely passes a headline that's no better, and usually passes one that is", () => {
+    const { first } = test("you"), { clicks, signups } = SIZE;
+    // 1,080 clicks from 90,000 views is 12 in 1,000. 27 signups is 3 in 10,000.
+    const click = first.clicks / first.views, signup = first.signups / first.views;
+    expect([click, signup]).toEqual([0.012, 0.0003]);
+    for (const p of [passes(clicks.people, clicks.more, click, click), passes(signups.people, signups.more, signup, signup)]) { expect(p).toBeGreaterThan(0.015); expect(p).toBeLessThan(0.025); }
+    for (const p of [passes(clicks.people, clicks.more, click, click * 1.25), passes(signups.people, signups.more, signup, signup * 2)]) { expect(p).toBeGreaterThan(0.8); expect(p).toBeLessThan(0.9); }
+    // Half as many people would miss a real 25% more often than one time in five, with a rule just as strict.
+    expect(passes(12_500, 35, click, click * 1.25)).toBeLessThan(0.8);
+  });
+  it("says how many people, how big a gap, and what to do either way", () => {
+    expect(test("you").how).toBe("Show each version to 25,000 people, on the same days. Then count how many clicked.");
+    expect(test("you").rule).toBe("If at least 50 more people clicked with the new headline, rewrite the next ad. If not, keep the old one and test another trend.");
+    expect(test("rating").how).toContain("80,000 people");
+    expect(test("rating").rule).toContain("at least 15 more people signed up");
+    expect(test("rating").limit).toBe("Few people sign up, so this takes 160,000 people. The ad has had only 90,000 views.");
+    for (const t of TRAITS) expect(test(t).rule).not.toContain("gets more");
   });
 });
 
@@ -90,6 +152,10 @@ describe("ads demo: the visitor decides", () => {
       expect(text).toContain(verdict(t).why);
       expect(text).toContain("so is every number");
       expect(text).toContain("5 with a problem");
+      const p = plan({ ...done, pick: t, why })!;
+      for (const line of [p.why, p.chance, ...p.twins, p.run.how, p.run.rule, p.run.odds, p.run.limit, p.works, p.risk, p.start]) expect(text).toContain(line);
+      expect(text.includes("No fact is behind this yet.")).toBe(why === "hunch");
+      expect(text.includes("the numbers don't back it")).toBe(t === "deadline");
     }
     expect(credits(done)[2]![1]).toContain("not the one the AI picked");
     expect(credits({ ...done, pick: "deadline" })[2]![1]).toContain("the same one as the AI");
