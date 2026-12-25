@@ -1,15 +1,15 @@
-# The new design
+# The second version
 
-**It is what `npm run build` puts at the front of the site.** The first version is in the same build, at `first-version/`.
+**It was the front page until the ads demo replaced it.** It is kept whole at `second-version/`. "The new design" in these docs means this version.
 
 ## Run it
 
 ```bash
 npm ci
-npm run dev
+npm run dev:second-version
 ```
 
-Then open the address it prints. `npm run e2e` runs the browser tests for both apps against the production build.
+Then open the address it prints. `npm run e2e` runs the browser tests for every version against the production build.
 
 ## The question it answers
 

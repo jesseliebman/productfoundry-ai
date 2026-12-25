@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Find out what your best ad says, and why it works. You check what the AI read, put it next to the numbers, and pick what to change. Made-up company, simulated AI." />
+    <title>ProductFoundry</title>
+    <link rel="canonical" href="https://jesseliebman.github.io/productfoundry-ai/" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="ProductFoundry" />
+    <meta property="og:description" content="Find out what your best ad says, and why it works. You check what the AI read, put it next to the numbers, and pick what to change. Made-up company, simulated AI." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jesseliebman.github.io/productfoundry-ai/" />
+    <meta property="og:image" content="https://jesseliebman.github.io/productfoundry-ai/share.png" />
+    <meta property="og:image:alt" content="ProductFoundry. What does our best ad say? Nobody could tell you. Check what the AI read, find what works, and pick what to change. Made-up company, simulated AI." />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="app"></div>
+    <noscript>ProductFoundry needs JavaScript to run.</noscript>
+    <script>
+      // Links shared before this version was the front page belong to the second version.
+      if (/^#(ask|problem|fix|proposal|try)\b/.test(location.hash)) location.replace("./second-version/" + location.hash);
+    </script>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

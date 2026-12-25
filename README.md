@@ -1,15 +1,28 @@
 # ProductFoundry
 
-**Everybody has a theory about why people quit. Follow one vague request to a proposal somebody could approve, and make every decision yourself.**
+**What does our best ad say? The numbers are in a dashboard and the words are in screenshots. Put them together, find what really works, and pick what to change.**
 
 > Portfolio project. **Fictional companies, synthetic data, built from scratch.** No employer code, data, or branding. **All AI output is simulated**: it was written in advance and labeled. No model is called, and no account, API key, or paid service is needed.
 
 - **Try it:** https://jesseliebman.github.io/productfoundry-ai/
+- **The second version,** "Why do people quit setup?": https://jesseliebman.github.io/productfoundry-ai/second-version/
 - **The first version,** with all six steps and the full decision record: https://jesseliebman.github.io/productfoundry-ai/first-version/
 
-Both run on the same rules in `src/core`. The new design asks for three decisions and a reason, and its saved record says which lines are yours, which the demo filled in, which the simulated AI suggested, and what nobody checked. The first version also lets you classify every statement, reword requirements and respond to each risk.
+## The front page
+Five screens, on a made-up recipe app called Larder:
 
-## Why this is not a PRD generator
+1. **The ask.** Nobody can say what the best ad says. Decide what to do first.
+2. **Read it.** The simulated AI turned a screenshot into fields and got one wrong. Find it. A rule counts the letters and finds text that gets cut off.
+3. **Compare.** The words and the numbers are in one place. See what the good ads share, then take out the biggest one and see whether it still holds.
+4. **Pick one.** The AI goes by the biggest average, which is the one that falls apart. Agree or not, say why.
+5. **The plan.** What to change, on which ads, what could be wrong, and who did what. Save it as a file.
+
+Every number shown is worked out from the 12 ads in `prototypes/ads/data.ts`. The rules are in `prototypes/ads/model.ts`.
+
+## The two earlier versions
+Both run on the same rules in `src/core`. The second version asks for three decisions and a reason, and its saved record says which lines are yours, which the demo filled in, which the simulated AI suggested, and what nobody checked. The first version also lets you classify every statement, reword requirements and respond to each risk.
+
+## Why the earlier versions are not PRD generators
 Three principles are enforced in code, not just copy:
 1. **Decisions before deliverables.** Requirements do not exist until a problem is defined (with cited evidence) and an option is chosen (with a rationale).
 2. **Human judgment stays visible.** Every AI draft can be accepted, modified, or rejected, with a recorded reason. AI and human actions carry different labels everywhere. A value nobody chose is never credited to a person.
@@ -23,16 +36,17 @@ Things worth trying: classify "Planning takes too long" as evidence (the AI sugg
 ## Run locally (Node 22+)
 ```powershell
 npm install
-npm run dev        # the new design (npm run dev:first-version for the first one)
-npm test           # 177 tests of the rules and both apps
-npm run e2e        # 83 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
+npm run dev        # the front page (dev:second-version and dev:first-version for the earlier ones)
+npm test           # 195 tests of the rules and all three apps
+npm run e2e        # 98 real-browser tests of the production build, all three apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 npm run typecheck
-npm run build      # both apps in dist/, checked
+npm run build      # all three apps in dist/, checked
 ```
 
 ## Layout
 ```
-prototypes/experience/ the new design, at the front of the site
+prototypes/ads/        the front page: data.ts, model.ts (rules), main.ts (screens)
+prototypes/experience/ the second version, and the look and step bar the front page shares
 src/data/scenario.ts   the first version's scenario (statements, framings, options, requirements)
 src/core/flow.ts       immutable state, updates, step gating, traced requirements, contributions
 src/core/validate.ts   coded checks (PF001..PF014), readiness, vague-word lint
@@ -41,13 +55,14 @@ src/core/record.ts     the record when some values were filled in: every line sa
 src/core/drafter.ts    Drafter interface (simulated now; a model could implement it later)
 src/ui/                vanilla TS + CSS; prototype.ts holds the scripted simulations
 tests/core.test.ts     tests named by acceptance criterion
-tests/prototype.test.ts  the new design's rules, record, reasons and share tags
+tests/ads.test.ts      the front page's numbers, rules and plan
+tests/prototype.test.ts  the second version's rules, record, reasons and share tags
 docs/                  ACCEPTANCE_CRITERIA, ARCHITECTURE, DECISIONS, VERIFICATION
 ```
 
-## Two designs, one build
+## Three versions, one build
 
-The front page is the new design. The first version is kept whole at `first-version/`. Why, and what each one does: [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
+The earlier versions are kept whole at `second-version/` and `first-version/`. Why, and what each one does: [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
 
 ## Documentation
 [Acceptance criteria and journey](docs/ACCEPTANCE_CRITERIA.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Verification log](docs/VERIFICATION.md)

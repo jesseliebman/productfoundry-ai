@@ -67,5 +67,13 @@
 - Of 20 sellers, 13 or more finishing means build, 10 to 12 means fix what stopped them and test again, and fewer means stop. Fewer than 10 is too close to the 8 who'd finish anyway. If nothing changed, the rule says stop about 81% of the time, test again 18% and build 1%. If the fix really got 60% to finish, it says build 42% of the time, test again 46% and stop 13%, so testing again is an ordinary result and not a failure. Rejected: testing again from 8, which made stop and test again equally likely when nothing had changed. That is why the page says 20 sellers can't prove a small gain. A unit test holds the arithmetic.
 - Only the test has a target. Nobody in the scenario set one for the other fixes, and the page still says so.
 
+## ADR-021: The front page is about ads, from work the author did
+- The author couldn't connect the second version to their own work on AI systems. The front page now follows the shape of a job they did: words in screenshots, numbers in a dashboard, nobody able to ask both. The company, the ads and every number are invented, no employer is named, and a test keeps the real job's figures out. Rejected: changing the second version's scenario, because its steps start from facts that somebody already gathered, and gathering them is the point here. Cost: three apps to keep working.
+- Links shared before the change hold a step name only the second version has, so the front page sends those there.
+
+## ADR-022: The averages mislead on purpose
+- One holiday ad makes deadlines look best and hides what pictures do. The simulated AI goes by the averages. Taking that ad out is one press, and two ads that ran with and without a picture give a fair comparison. A page of its own also looks good, but nothing ran both ways, so the page says it isn't proven. Every verdict is worked out from the data. Rejected: one right answer. Pictures have the better proof and pages the bigger estimate.
+- Limit: a real decision would also ask whether differences this size could be chance. The page doesn't, and says its estimates aren't promises.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.
