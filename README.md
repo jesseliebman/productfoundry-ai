@@ -13,9 +13,9 @@ Five screens, on a made-up recipe app called Larder:
 
 1. **The sheet.** It has a column for everything except what an ad says. That's in a screenshot. Decide what to do first.
 2. **First pass.** The simulated AI turns a screenshot into text, and rules check every ad. Some are cut off, one isn't showing and one never ran.
-3. **Ask it.** The numbers are connected. Ask what the good ads share, then take out the biggest one and see whether the trend still holds, and how often luck alone would do that.
+3. **Ask it.** The numbers are connected. Ask what the good ads share, then take out the biggest one and see whether the trend still holds, and how often luck alone would do that. You can't go on until you've taken it out once.
 4. **Pick one.** The AI goes by the biggest average, which is the one that falls apart. Agree or not, say why.
-5. **The test.** An old headline against a new one, how many people it needs, the gap that counts, and what to fix now. Save it as a file, which also says who did what.
+5. **The test.** An old headline against a new one with one thing added, how many people it needs, the gap that counts, and who decided what. Save it as a file, which has everything.
 
 Every number shown is worked out from the 14 ads in `prototypes/ads/data.ts`. The rules are in `prototypes/ads/model.ts`.
 
@@ -37,8 +37,8 @@ Things worth trying: classify "Planning takes too long" as evidence (the AI sugg
 ```powershell
 npm install
 npm run dev        # the front page (dev:second-version and dev:first-version for the earlier ones)
-npm test           # 204 tests of the rules and all three apps
-npm run e2e        # 105 real-browser tests of the production build, all three apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
+npm test           # 208 tests of the rules and all three apps
+npm run e2e        # 109 real-browser tests of the production build, all three apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 npm run typecheck
 npm run build      # all three apps in dist/, checked
 ```

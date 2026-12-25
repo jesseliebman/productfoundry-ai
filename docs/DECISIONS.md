@@ -87,5 +87,47 @@
 - **The estimate** used to turn extra clicks into extra signups and give one number, about 50. It is now 5 to 135, from the signups of the two ads that ran both ways (28 without "you", 49 with it). It assumes the other ads gain as much, and the page says so. The estimate for a rating, about 100, is gone: no ad ran both ways, so it treated a trend as a cause.
 - The screen and the saved plan read the same lines from `plan` in `model.ts`.
 
+## ADR-025: A new headline is the old one with one thing added
+- The page said to change one thing, and then its own test swapped "Save 20% on a knife set" for "You cook a lot. Get sharp knives". That adds "you" and drops the discount, so a win couldn't say which did it. Now each new headline keeps every word of the old one: "You save 20% on a knife set", "Save 20% on a knife set today" and "Save 20% on a [?]-star knife set". All fit in 32 characters. A test checks that nothing is taken away and only one thing is added.
+- **The rating is a blank.** The sheet has no rating for this ad. The page and the file say the test can't run until somebody has a real one and legal has checked it. Rejected: "Rated 4.8 by 2,000 cooks", which was made up. Cost: one of the three proposals can't be run as it is.
+- **"Today" has to be true,** so the page says to run it only on the sale's last day. Rejected: "by Sunday", which is one character too long. Cost: it's hard to show 50,000 people an ad in one day.
+- **The two ads that ran both ways** had the same problem. "Learn 3 soups in an hour" now runs against "You'll learn 3 soups in an hour", and "Dinner planned for the week" against "Dinner planned for your week". The numbers didn't change.
+
+## ADR-026: Say only what the numbers can hold
+- "It holds up." is now "Worth testing.", because only two ads ran both ways. "It holds, but it isn't proven." is now "It isn't proven." Nothing ran both with a rating and without one, so it can't sound surer than "Worth testing". "It falls apart." stays.
+- **One number with each verdict.** The rest, luck included, is under "How sure is this?" Rejected: cutting it. Cost: somebody who never opens it doesn't see how often luck would do the same. This replaces the part of ADR-024 that put it all in view.
+- **Holiday pies** brought 96 of 276 signups. Leaving it out of the average is right, but the page never asked why it worked. It asks now, and the proposal says to run it again in a week with no holiday.
+
+## ADR-027: Nobody gets past "It falls apart"
+- "Pick a trend" stays hidden until Holiday pies has been taken out once, and "Take out Holiday pies" is the one filled button on the screen until then. The question that was picked goes pale so it doesn't compete. Putting the ad back doesn't close the way on again, and the address remembers it.
+- Somebody can take it out while asking about "you" or a rating, so those two say that the deadline one falls apart. Rejected: holding everybody until they ask about deadlines, which is a second gate for one point. Cost: one more press for somebody in a hurry.
+
+## ADR-028: A reason, even when the visitor agrees with the AI
+- The AI's pick here is the weak one. Agreeing is easy, so that's when a reason matters most. It's one press, and the reasons are all in view at 345x740 as soon as a trend is picked. A hunch counts, and the proposal says so. Rejected: asking only when somebody disagrees, which would let the weak pick through without a word. Cost: one press for everybody.
+
+## ADR-029: Say who decided what
+- The visitor chose the trend and the reason. The app chose the first ad, the size of the test and the pass mark. The old list gave the visitor the trend and left the app's choices out. The proposal now has three lines on it, and the file adds the detail. Cost: it shows how much the app decided.
+- **The proposal is under 1,700px at 345px wide,** down from 2,550 to 2,790. It shows the two headlines, the reason, the test, the rule, who decided what and one line on Holiday pies. Four folds hold the rest, and the file holds all of it. Rejected: cutting lines. Cost: "What could be wrong" is now a press away.
+
+## ADR-030: The name stays, with a plain line beside it
+- "ProductFoundry" doesn't say what the app does. "Find out which ad words work" is now beside it in the header and in the page title. Rejected: a new name, which would break the links and the case study. Cost: one more line at the top on a phone. The older versions share the header code, and theirs doesn't change.
+
+## Wording the case study repeats
+The portfolio's case study for ProductFoundry says some of the same things. This is how they compared on 2026-12-25, so a later session can match them.
+
+| The case study says | The app says now | Match? |
+|---|---|---|
+| Ads that say "you": "It holds up." | "Worth testing." | **No. Change the case study.** |
+| "Two ads ran with both headlines. The one that says "you" won each time. It's the fairest comparison in the demo." | The same facts. The app adds that it's only two ads. | Yes, but it could say "only two" |
+| "It falls apart." | "It falls apart." | Yes |
+| "37 clicks for every 1,000 views. All the others got 17." and "Take it out and it's 14 against 17." | The same numbers | Yes |
+| Ads with a rating: "It isn't proven." | "It isn't proven." | Yes, since ADR-026 |
+| "They got twice the signups for every click." | "2.0 times the signups per click" | Yes |
+| "Better products get better ratings. It may be the product, not the words." | The same, under "How sure is this?" | Yes |
+| "Change one thing in the test." | True of every test and both pairs, since ADR-025 | Yes |
+| "Take out the biggest one." | "Take out Holiday pies" | Yes. It could add that the app now asks why that ad worked. |
+| The name alone, "ProductFoundry" | "ProductFoundry" and "Find out which ad words work" | The case study could add the line |
+| The homepage's pictures: "All 14 ads are live." and "5 have a problem." | "The sheet said all 14 were live." and "5 had a problem, and nobody knew." | Yes |
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

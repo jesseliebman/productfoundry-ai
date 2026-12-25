@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ADS, SAMPLE } from "../prototypes/ads/data";
-import { AI_PICK, allowed, BROKEN, chance, chanceLine, compare, credits, expected, expectedLine, found, FACTS, fromAddress, pickOf, plan, planFile, RAN, SIZE, START, targets, test, tooLong, toAddress, TOP, TRAITS, TWINS, verdict, type State } from "../prototypes/ads/model";
+import { ADS, HEADLINES, LIMITS, SAMPLE } from "../prototypes/ads/data";
+import { AI_PICK, allowed, BROKEN, chance, chanceLine, compare, credits, expected, expectedLine, found, FACTS, fromAddress, NEEDS, pickOf, plan, planFile, RAN, SIZE, START, targets, test, tooLong, toAddress, TOP, TOP_NEXT, TOP_WHY, TRAITS, TWINS, verdict, type State } from "../prototypes/ads/model";
 
-const done: State = { start: "words", read: true, checked: true, trait: "you", out: true, pick: "you", why: "twins" };
+const done: State = { start: "words", read: true, checked: true, trait: "you", out: true, tried: true, pick: "you", why: "twins" };
 const src = (f: string) => readFileSync(`prototypes/ads/${f}`, "utf8");
 
 describe("ads demo: the data", () => {
@@ -42,6 +42,27 @@ describe("ads demo: the data", () => {
       expect(now.headline).not.toBe(next.headline);
     }
   });
+  /** AD-07. The old headline is still in there, word for word, with one thing added. */
+  it("adds one thing to the headline and takes nothing away", () => {
+    const old = test("you").now.headline, words = (t: string) => t.toLowerCase().split(" ");
+    const added = { you: ["you"], deadline: ["today"], rating: ["[?]-star"] };
+    for (const t of TRAITS) {
+      const rest = words(old), extra = words(HEADLINES[t]).filter((w) => { if (w !== rest[0]) return true; rest.shift(); return false; });
+      expect(rest, t).toEqual([]);
+      expect(extra, t).toEqual(added[t]);
+      expect(HEADLINES[t].length).toBeLessThanOrEqual(LIMITS.headline);
+    }
+    for (const { without: a, with: b } of TWINS) expect([[a.headline, b.headline]]).toEqual([a.name === "Soup class" ? ["Learn 3 soups in an hour", "You'll learn 3 soups in an hour"] : ["Dinner planned for the week", "Dinner planned for your week"]]);
+  });
+  /** AD-08 */
+  it("never makes up a rating, and says what has to happen first on the screen and in the file", () => {
+    expect(HEADLINES.rating).not.toMatch(/\d(\.\d)?-star|rated/i);
+    expect(NEEDS.rating).toBe("This can't run until somebody has a real rating and legal has checked it.");
+    expect(planFile({ ...done, pick: "rating", why: "average" })).toContain(NEEDS.rating);
+    expect(planFile({ ...done, pick: "deadline", why: "average" })).toContain("Run it only on the sale's last day.");
+    expect(planFile({ ...done, pick: "rating", why: "average" })).toContain("The sheet has no rating for this ad, so that part is blank.");
+    expect(NEEDS.you).toBeUndefined();
+  });
   // One pattern a line. Git ignores the file, because a list of what to keep out would publish it. Without it this is skipped.
   const PRIVATE = "tests/private-words.txt";
   it.skipIf(!existsSync(PRIVATE))("uses nothing on the private list", () => {
@@ -69,6 +90,22 @@ describe("ads demo: what the comparison says", () => {
     expect(compare("you", true).times).toBeGreaterThan(compare("you", false).times);
   });
   it("gives each change a different verdict", () => expect(TRAITS.map((t) => verdict(t).kind)).toEqual(["good", "bad", "so-so"]));
+  /** AD-09. Two pairs of ads are a reason to test, not proof, so nothing "holds up". */
+  it("says no more than the data can, with one number in each verdict", () => {
+    expect(TRAITS.map((t) => verdict(t).said)).toEqual(["Worth testing.", "It falls apart.", "It isn't proven."]);
+    // 1,245 clicks with "you" and 700 without, from the same 45,000 views each.
+    expect(verdict("you").why).toBe("Saying “you” got 1.8 times the clicks when the same ad ran both ways. But only two ads did.");
+    // 13.8 clicks in 1,000 against 17.4.
+    expect(verdict("deadline").why).toBe("Holiday pies did it alone. Without it, ads with a deadline got 21% fewer clicks than the rest.");
+    expect(verdict("rating").why).toBe("Ads with a rating got 2.0 times the signups per click. But no ad ran both with one and without.");
+    for (const t of TRAITS) { expect(verdict(t).why.match(/\d+(\.\d+)?/g)).toHaveLength(1); expect(verdict(t).sure).toContain(chanceLine(t)); }
+  });
+  /** AD-10 */
+  it("asks why Holiday pies worked, instead of only leaving it out", () => {
+    expect(TOP_WHY).toContain("96 of 276 signups");
+    expect(TOP_NEXT).toContain("96 of 276 signups");
+    for (const t of TRAITS) expect(planFile({ ...done, pick: t, why: "average" })).toContain(TOP_NEXT);
+  });
   it("never promises a gain for the one that falls apart", () => {
     expect(expected("deadline")).toBeNull();
     expect(expectedLine("deadline")).toBe("No gain we can show.");
@@ -111,7 +148,7 @@ describe("ads demo: could it be luck?", () => {
       const p = (a.clicks + b.clicks) / (a.views + b.views), z = (b.clicks / b.views - a.clicks / a.views) / Math.sqrt(p * (1 - p) * (1 / a.views + 1 / b.views));
       expect(z / Math.sqrt(5)).toBeGreaterThan(3);
     }
-    expect(verdict("you").why).toContain("by too much to be luck");
+    expect(verdict("you").sure[0]).toContain("by too much to be luck");
   });
 });
 
@@ -144,7 +181,9 @@ describe("ads demo: the test's rule comes before the test", () => {
 
 describe("ads demo: the visitor decides", () => {
   it("opens one step at a time", () => {
-    expect([START, { ...START, start: "words" as const }, { ...done, trait: undefined }, { ...done, why: undefined }, done].map(allowed)).toEqual([0, 1, 2, 3, 4]);
+    expect([START, { ...START, start: "words" as const }, { ...done, trait: undefined }, { ...done, out: false, tried: false }, { ...done, why: undefined }, done].map(allowed)).toEqual([0, 1, 2, 2, 3, 4]);
+    // Putting Holiday pies back doesn't close the way on again.
+    expect(allowed({ ...done, out: false })).toBe(4);
   });
   it("asks for a new reason after a new pick, and keeps it for the same one", () => {
     expect(pickOf(done, "rating").why).toBeUndefined();
@@ -158,12 +197,15 @@ describe("ads demo: the visitor decides", () => {
       expect(text).toContain("so is every number");
       expect(text).toContain("5 with a problem");
       const p = plan({ ...done, pick: t, why })!;
-      for (const line of [p.why, p.chance, ...p.twins, p.run.how, p.run.rule, p.run.odds, p.run.limit, p.works, p.risk, p.start]) expect(text).toContain(line);
+      for (const line of [p.why, ...p.v.sure, ...p.who.flat(), p.next, p.run.how, p.run.rule, p.run.odds, p.run.limit, p.works, p.risk, p.start]) expect(text).toContain(line);
       expect(text.includes("No fact is behind this yet.")).toBe(why === "hunch");
       expect(text.includes("the numbers don't back it")).toBe(t === "deadline");
     }
-    expect(credits(done)[2]![1]).toContain("not the one the AI picked");
-    expect(credits({ ...done, pick: "deadline" })[2]![1]).toContain("the same one as the AI");
+    expect(credits("you")[0]![1]).toContain("not the one the AI picked");
+    expect(credits("deadline")[0]![1]).toContain("the same one the AI picked");
+    // The visitor never chose these, so they're never credited with them.
+    expect(credits("you")[1]).toEqual(["The app: first ad, test size, pass mark.", "That's the ad with the most views, 25,000 people for each version, and at least 50 more who clicked."]);
+    expect(credits("rating")[2]![1]).toContain("It left the rating blank.");
   });
   it("comes back from the address, and ignores what it can't read", () => {
     expect(fromAddress(new URLSearchParams(toAddress(done)))).toEqual(done);

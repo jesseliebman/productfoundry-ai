@@ -20,10 +20,10 @@ const MEALS = ["Rated 4.8 by 2,000 cooks. Five meals, one shopping list.", "See 
 
 export const ADS: Ad[] = [
   ad("A01", "Knife set", ["Save 20% on a knife set", "Chef, paring and bread knives, sharp out of the box and ready for tonight.", "Shop knives"], "", 90_000, 1_080, 27),
-  ad("A02", "Soup class", ["Learn three soups in an hour", ...SOUP], "", 20_000, 300, 8, "A03"),
-  ad("A03", "Soup class, version 2", ["You saved 3 soups. Learn 3 more", ...SOUP], "you", 20_000, 520, 13),
+  ad("A02", "Soup class", ["Learn 3 soups in an hour", ...SOUP], "", 20_000, 300, 8, "A03"),
+  ad("A03", "Soup class, version 2", ["You'll learn 3 soups in an hour", ...SOUP], "you", 20_000, 520, 13),
   ad("A04", "Meal plan", ["Dinner planned for the week", ...MEALS], "rating", 25_000, 400, 20, "A05"),
-  ad("A05", "Meal plan, version 2", ["Your next five dinners, planned", ...MEALS], "you rating", 25_000, 725, 36),
+  ad("A05", "Meal plan, version 2", ["Dinner planned for your week", ...MEALS], "you rating", 25_000, 725, 36),
   ad("A06", "Holiday pies", ["Bake the pie they'll ask about", "Rated 4.9 by 800 cooks. The last class is Thursday.", "Join the class"], "deadline rating", 20_000, 1_920, 96),
   ad("A07", "Pan sale", ["Pans are 15% off", "The sale ends Sunday night.", "Shop pans"], "deadline", 30_000, 390, 9),
   ad("A08", "Spice box", ["Last day for the spice box", "Twelve small jars, enough for a winter of stews, curries and roasts.", "Get the box"], "deadline", 20_000, 300, 8),
@@ -40,6 +40,9 @@ export const ADS: Ad[] = [
 export const LIMITS = { headline: 32, body: 60, button: 14 } as const;
 /** The ad the visitor watches being read. Also the most seen, so it's the first one to test. */
 export const SAMPLE = "A01";
-/** New words for that ad, written in advance and held to the same standards. The text is fixed in both versions, so a test compares only the headline. */
+/**
+ * New words for that ad, written in advance and held to the same standards. Each one is the old headline with one thing added.
+ * The text is fixed in both versions, so a test compares only the headline. The sheet has no rating for this ad, so that one is a blank.
+ */
 export const FIXED_BODY = "Chef, paring and bread knives, ready for tonight.";
-export const HEADLINES = { you: "You cook a lot. Get sharp knives", deadline: "20% off knives, ends Sunday", rating: "Knives rated 4.8 by 2,000 cooks" } as const;
+export const HEADLINES = { you: "You save 20% on a knife set", deadline: "Save 20% on a knife set today", rating: "Save 20% on a [?]-star knife set" } as const;

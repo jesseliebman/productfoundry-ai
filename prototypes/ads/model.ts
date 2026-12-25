@@ -14,10 +14,12 @@ export interface State {
   trait?: Trait;
   /** The ad that's far ahead of the rest is left out of the comparison. */
   out: boolean;
+  /** It has been left out at least once, so the visitor has seen what that does. */
+  tried: boolean;
   pick?: Trait;
   why?: string;
 }
-export const START: State = { read: false, checked: false, out: false };
+export const START: State = { read: false, checked: false, out: false, tried: false };
 
 const sum = (ads: Ad[], k: "views" | "clicks" | "signups") => ads.reduce((n, a) => n + a[k], 0);
 export const byId = (id: string) => ADS.find((a) => a.id === id)!;
@@ -74,12 +76,13 @@ export function chanceLine(t: Trait): string {
   const p = chance(t), { times } = compare(t, true);
   return `${times < 1.25 ? "" : `Without ${TOP.name}, ${LABEL[t].ads} got ${x(times)} the ${METRIC[t].of === "clicks" ? "clicks" : "signups per click"}. `}Luck alone makes a gap that big about ${p >= 0.05 ? `${Math.round(p * 100)} times in 100` : `1 time in ${Math.round(1 / p)}`}.`;
 }
-/** Whether a difference is still there without the top ad, and whether anything ran both ways. */
-export function verdict(t: Trait): { kind: Kind; said: string; why: string } {
+/** Whether a difference is still there without the top ad, and whether anything ran both ways. `why` holds one number. Everything else is in `sure`. */
+export function verdict(t: Trait): { kind: Kind; said: string; why: string; sure: string[] } {
   const { times } = compare(t, true);
-  if (times < 1.25) return { kind: "bad", said: "It falls apart.", why: `${TOP.name} did it alone. Without it, ${LABEL[t].ads} got ${times < 1 ? "fewer" : "about the same"} ${METRIC[t].of === "clicks" ? "clicks" : "signups"}${times < 1 ? " than the rest" : ""}.` };
-  if (t === "you") return { kind: "good", said: "It holds up.", why: `${TWINS.length === 2 ? "Two" : TWINS.length} ads ran both ways, and saying “you” won each time${TWINS.every((w) => w.low > 1) ? ", by too much to be luck" : ""}.` };
-  return { kind: "so-so", said: "It holds, but it isn't proven.", why: "No ad ran both with a rating and without one. Something else could be doing it." };
+  if (times < 1.25) return { kind: "bad", said: "It falls apart.", why: `${TOP.name} did it alone. Without it, ${LABEL[t].ads} got ${times < 1 ? `${Math.round((1 - times) * 100)}% fewer ${METRIC[t].of} than the rest` : `about the same ${METRIC[t].of}`}.`, sure: [chanceLine(t)] };
+  if (t === "you") return { kind: "good", said: "Worth testing.", why: `Saying “you” got ${x(rate(TWINS.map((w) => w.with), t) / rate(TWINS.map((w) => w.without), t))} the clicks when the same ad ran both ways. But only two ads did.`,
+    sure: [`Saying “you” won each time${TWINS.every((w) => w.low > 1) ? ", by too much to be luck" : ""}.`, ...TWINS.map((w) => `${w.without.name}: ${x(w.times)} the clicks, likely ${w.low.toFixed(1)} to ${w.high.toFixed(1)}.`), chanceLine(t)] };
+  return { kind: "so-so", said: "It isn't proven.", why: `Ads with a rating got ${x(times)} the signups per click. But no ad ran both with one and without.`, sure: ["Something else could be doing it.", chanceLine(t)] };
 }
 export const LABEL: Record<Trait, { ask: string; ads: string; short: string; do: string; work: string; target: (a: Ad) => boolean }> = {
   you: { ask: "Do ads that say “you” do better?", ads: "ads that say “you”", short: "Says “you”", do: "Say “you” in the headline", work: "New headlines.", target: (a) => !a.you && !a.twin && a !== TOP },
@@ -132,8 +135,13 @@ export const FACTS: Record<Trait, Record<string, string>> = {
 export const HUNCH = "It's a hunch. I haven't checked.";
 export const reason = (s: State) => (s.pick && s.why ? (s.why === "hunch" ? HUNCH : FACTS[s.pick][s.why]) : undefined);
 
-/** How far somebody can go. */
-export const allowed = (s: State) => (!s.start ? 0 : !s.checked ? 1 : !s.trait ? 2 : !reason(s) ? 3 : 4);
+/** The top ad is out of the average, but it worked, so somebody should ask why. */
+const TOP_BROUGHT = `${TOP.signups} of ${sum(RAN, "signups")} signups`;
+export const TOP_WHY = `${TOP.name} still brought ${TOP_BROUGHT}. Was it the holiday, the pie or the words?`;
+export const TOP_NEXT = `Next, find out why ${TOP.name} worked. It brought ${TOP_BROUGHT}. Run it again in a week with no holiday.`;
+
+/** How far somebody can go. Nobody picks a trend before seeing what the top ad does to one. */
+export const allowed = (s: State) => (!s.start ? 0 : !s.checked ? 1 : !s.trait || !s.tried ? 2 : !reason(s) ? 3 : 4);
 
 export const pickOf = (s: State, pick: Trait): State => (s.pick === pick ? s : { ...s, pick, why: undefined });
 export const RISK: Record<Trait, string> = {
@@ -159,13 +167,22 @@ export function test(t: Trait) {
     odds: `Luck alone gets past that about 2 times in 100. A headline that really ${catches} passes more than 8 times in 10.`,
     limit: 2 * people > first.views ? `Few people sign up, so this takes ${count(2 * people)} people. The ad has had only ${count(first.views)} views.` : "It's too small to show whether signups go up too." };
 }
-/** Who did each thing. */
-export const credits = (s: State): [string, string][] => [
-  ["The simulated AI", `turned ${ADS.length} screenshots into text`],
-  ["The rules", `checked every ad and found ${BROKEN.length} with a problem`],
-  ["You", `chose the trend to test${s.pick === AI_PICK ? ", the same one as the AI" : ", not the one the AI picked"}`],
-  ["The simulated AI", "drafted the new headline, and the rules checked it"],
-];
+/** What has to be true before the new headline can run. */
+export const NEEDS: Partial<Record<Trait, string>> = {
+  deadline: "Run it only on the sale's last day.",
+  rating: "This can't run until somebody has a real rating and legal has checked it.",
+};
+/** Who decided what: the line on the screen, then what the file adds to it. */
+export function credits(t: Trait): [string, string][] {
+  const { people, more, did } = SIZE[METRIC[t].of];
+  return [
+    ["You: the trend and the reason.", `The trend is ${t === AI_PICK ? "the same one the AI picked" : "not the one the AI picked"}.`],
+    ["The app: first ad, test size, pass mark.", `That's the ad with the most views, ${count(people)} people for each version, and at least ${more} more who ${did}.`],
+    ["The simulated AI: the new headline.", `${t === "rating" ? "It left the rating blank. " : ""}It also turned ${ADS.length} screenshots into text.`],
+  ];
+}
+/** Nobody decided this. A rule did it the same way for every ad. */
+const RULES = `The rules checked every ad and found ${BROKEN.length} with a problem. They checked the new headline too.`;
 
 /** What the plan says. The screen and the saved file both read it from here, so they can't say different things. */
 export function plan(s: State) {
@@ -176,37 +193,37 @@ export function plan(s: State) {
     t, v, run, why, title: `Test this: ${lower(LABEL[t].do)}`,
     doubt: v.kind === "bad" ? "It's yours, but the numbers don't back it." : undefined,
     start: `Start with the ${run.first.name.toLowerCase()} ad. People see it the most.`,
-    notes: { now: "The text was cut off. It's shorter in both.", next: "Drafted by the simulated AI. It fits the rules." },
+    notes: { now: "The text was cut off. It's shorter in both.", next: `Drafted by the simulated AI. It fits the rules.${t === "rating" ? " The sheet has no rating for this ad, so that part is blank." : ""}` },
     hunch: s.why === "hunch" ? "No fact is behind this yet." : undefined,
-    chance: chanceLine(t),
-    twins: t === "you" ? TWINS.map((w) => `${w.without.name}: ${x(w.times)} the clicks, likely ${w.low.toFixed(1)} to ${w.high.toFixed(1)}.`) : [],
+    needs: NEEDS[t], next: TOP_NEXT, who: credits(t),
     works: `Rewrite ${targets(t).length - 1} more. ${expectedLine(t)}`, assumes: assumes(t), risk: RISK[t],
     fix: (["cut", "hidden", "off"] as Problem[]).map((p) => ({ line: `${PROBLEMS[p].name}: ${found(p).map((a) => a.name).join(", ")}.`, why: PROBLEMS[p].why })),
   };
 }
-/** The plan as a file. Null until there is one. It adds what the earlier screens showed: the work, who did what, and every ad. */
+/** The plan as a file. Null until there is one. It adds what the earlier screens showed: the work, more on who decided what, and every ad. */
 export function planFile(s: State): string | null {
   const p = plan(s);
   if (!p) return null;
   const { t, v, run } = p, some = (...lines: (string | undefined)[]) => lines.flatMap((l) => (l ? [l, ""] : []));
   return [
-    `# ${p.title}`, "", `${COMPANY} is made up, and so is every number. The AI is simulated.`, "", ...some(p.doubt, p.start),
-    "## Why", "", ...some(p.why, p.hunch, `${v.said} ${v.why}`, p.chance, ...p.twins),
+    `# ${p.title}`, "", `${COMPANY} is made up, and so is every number. The AI is simulated.`, "", ...some(p.doubt, p.needs, p.start),
+    "## Why", "", ...some(p.why, p.hunch, `${v.said} ${v.why}`, ...v.sure),
     `## The test: ${run.first.name}`, "", "| | Old headline | New headline |", "|---|---|---|", ...(["headline", "body", "button"] as const).map((k) => `| ${k === "body" ? "Text" : k[0]!.toUpperCase() + k.slice(1)} | ${run.now[k]} | ${run.next[k]} |`), "",
     ...some(`Old headline: ${p.notes.now}`, `New headline: ${p.notes.next}`, run.how, run.rule, run.odds, run.limit),
     "## If it works", "", ...some(p.works, p.assumes), "These are next:", "", ...targets(t).slice(1).map((a) => `- ${a.name} (${count(a.views)} views)`), "", `Work: ${LABEL[t].work}`, "",
     "## What could be wrong", "", p.risk, "",
+    "## What to find out next", "", p.next, "",
     "## Fix these now", "", ...p.fix.map((f) => `- ${f.line} ${f.why}`), "",
-    "## Who did what", "", ...credits(s).map(([who, did]) => `- ${who} ${did}.`), "",
+    "## Who decided what", "", ...p.who.map((line) => `- ${line.join(" ")}`), `- ${RULES}`, "",
     "## All the ads", "", "| Ad | Headline | Says “you” | Deadline | Rating | Views | Clicks | Signups |", "|---|---|---|---|---|---|---|---|",
     ...ADS.map((a) => `| ${a.name} | ${a.headline} | ${[a.you, a.deadline, a.rating].map((b) => (b ? "Yes" : "No")).join(" | ")} | ${a.views} | ${a.clicks} | ${a.signups} |`), "",
   ].join("\n");
 }
 
 /** What goes in the address, so a reload comes back to the same place. */
-export const toAddress = (s: State): Record<string, string> => Object.fromEntries(Object.entries({ start: s.start, read: s.read && "1", checked: s.checked && "1", trait: s.trait, out: s.out && "1", pick: s.pick, why: s.why }).filter((e): e is [string, string] => !!e[1]));
+export const toAddress = (s: State): Record<string, string> => Object.fromEntries(Object.entries({ start: s.start, read: s.read && "1", checked: s.checked && "1", trait: s.trait, out: s.out && "1", tried: s.tried && "1", pick: s.pick, why: s.why }).filter((e): e is [string, string] => !!e[1]));
 export function fromAddress(p: URLSearchParams): State {
   const one = <T extends string>(k: string, ok: readonly T[]) => ok.find((v) => v === p.get(k));
-  const s: State = { start: one("start", ["words", "sort"]), read: p.get("read") === "1", checked: p.get("checked") === "1", trait: one("trait", TRAITS), out: p.get("out") === "1", pick: one("pick", TRAITS), why: p.get("why") ?? undefined };
+  const s: State = { start: one("start", ["words", "sort"]), read: p.get("read") === "1", checked: p.get("checked") === "1", trait: one("trait", TRAITS), out: p.get("out") === "1", tried: p.get("tried") === "1" || p.get("out") === "1", pick: one("pick", TRAITS), why: p.get("why") ?? undefined };
   return s.why === "hunch" || (s.pick && Object.hasOwn(FACTS[s.pick], s.why ?? "")) ? s : { ...s, why: undefined };
 }
