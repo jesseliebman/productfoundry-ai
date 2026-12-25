@@ -63,3 +63,8 @@ If round 1 shows mistakes that clearer instructions could fix, I'll change them 
 Made on 2026-12-25, after the ads were drawn and before the model was called. No bar changed.
 - "Words in the picture" includes the brand name, the "Ad" label, stickers and the line of stars. If one of those turns up in the wrong place, it's a wrong answer but not made-up text.
 - Requests go four at a time. The time for an ad is still only that ad's own.
+
+Made on 2026-12-25, still before the model had read any ad. There was no API key to use, so the way the model is reached had to change.
+- **The model is the same, but it's called through Claude Code** instead of straight through the API. Every ad gets a new Claude Opus 5.6 at "medium" effort. It has no tools and can't open files, so it sees the picture and the instructions and nothing else about the test. Claude Code adds some text of its own, about 1,200 tokens (a token is a piece of a word), and may answer in more than one step.
+- **Cost and time are reported but no longer count toward the result.** Both now include what Claude Code adds. Cost is an estimate: the tokens used, at the API's list price. Nothing is billed that way, because the run uses a Claude plan. So "good enough" now means passing the other seven, and the page has to say cost and time weren't properly tested.
+- The other bars, the ads, the instructions and the counting are the same.

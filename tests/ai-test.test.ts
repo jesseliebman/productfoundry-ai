@@ -59,9 +59,9 @@ describe("AI test: the counting", () => {
   });
   it("counts no answer as wrong on everything", () => {
     expect(mistakes(ad, null, also)).toHaveLength(7);
-    const saved = (stop_reason: string, text: string) => ({ response: { stop_reason, content: [{ type: "text", text }] } }) as unknown as Saved;
-    expect(read(saved("refusal", "{}"))).toBeNull();
-    expect(read(saved("end_turn", "{"))).toBeNull();
-    expect(read(saved("end_turn", JSON.stringify(ad)))).toEqual(ad);
+    const saved = (is_error: boolean, structured_output?: Truth) => ({ result: { is_error, structured_output } }) as unknown as Saved;
+    expect(read(saved(true, ad))).toBeNull();
+    expect(read(saved(false))).toBeNull();
+    expect(read(saved(false, ad))).toEqual(ad);
   });
 });

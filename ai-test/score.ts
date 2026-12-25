@@ -42,13 +42,17 @@ export function mistakes(truth: Truth, answer: Answer, also: string[]): Mistake[
   return out;
 }
 
-export interface Saved { picture: string; instructions: number; effort: string; sent: string; ms: number; failed_tries: string[]; response: { model: string; stop_reason: string | null; content: { type: string; text?: string }[]; usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null } } }
-export function read(saved: Saved): Answer {
-  if (saved.response.stop_reason !== "end_turn") return null;
-  try { return JSON.parse(saved.response.content.find((b) => b.type === "text")!.text!) as Truth; } catch { return null; }
+export interface Saved {
+  picture: string; instructions: number; effort: string; sent: string; failed_tries: string[];
+  steps: { model: string; content: unknown[] }[];
+  result: { subtype: string; is_error: boolean; stop_reason: string | null; num_turns: number; duration_ms: number; duration_api_ms: number; structured_output?: Truth; said?: string;
+    usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens: number; cache_read_input_tokens: number }; modelUsage: Record<string, unknown> };
 }
-/** What one answer cost, in cents. */
-export const cents = (s: Saved) => (s.response.usage.input_tokens * PRICE.input + s.response.usage.output_tokens * PRICE.output) / 10_000;
+export const read = (s: Saved): Answer => (s.result.is_error || !s.result.structured_output ? null : s.result.structured_output);
+/** Every token sent, whether or not Claude Code kept it to use again. */
+const sentIn = (s: Saved) => s.result.usage.input_tokens + s.result.usage.cache_creation_input_tokens + s.result.usage.cache_read_input_tokens;
+/** What one answer would cost at the API's list price, in cents. An estimate: nothing was billed this way. */
+export const cents = (s: Saved) => (sentIn(s) * PRICE.input + s.result.usage.output_tokens * PRICE.output) / 10_000;
 const middle = (n: number[]) => { const s = [...n].sort((a, b) => a - b), m = s.length / 2; return s.length % 2 ? s[Math.floor(m)]! : (s[m - 1]! + s[m]!) / 2; };
 const HERE = import.meta.dirname, json = <T>(f: string) => JSON.parse(readFileSync(`${HERE}/${f}`, "utf8")) as T;
 
@@ -62,23 +66,22 @@ export function score(round: string) {
   const key = (s: Saved) => { const a = read(s); return a && JSON.stringify([...WORDS, "rating" as const].map((k) => plain(a[k]) as unknown).concat(SORTS.map((k) => a[k]))); };
   const same = second ? first.filter((s, i) => key(s) !== null && key(s) === key(second[i]!)).length : null;
   const least = (share: number) => Math.ceil(share * of - 1e-9), atLeast = (n: number, share: number) => ({ got: n, of, need: least(share), pass: n >= least(share) });
-  const cost = first.reduce((n, s) => n + cents(s), 0) / of, seconds = middle(first.map((s) => s.ms)) / 1000, past = list.filter((a) => a.mistakes.some((m) => !m.caught)).length, most = Math.floor(0.1 * of);
+  const cost = first.reduce((n, s) => n + cents(s), 0) / of, seconds = middle(first.map((s) => s.result.duration_ms)) / 1000, past = list.filter((a) => a.mistakes.some((m) => !m.caught)).length, most = Math.floor(0.1 * of);
   const bars = {
     headline: atLeast(right("headline"), 0.95), text: atLeast(right("text"), 0.9), button: atLeast(right("button"), 0.95),
     invented: { got: withMade(["invented"]), of, need: 0, pass: withMade(["invented"]) === 0 },
     says_you: atLeast(right("says_you"), 0.95), has_deadline: atLeast(right("has_deadline"), 0.95), has_rating: atLeast(right("has_rating"), 0.95),
     past: { got: past, of, need: most, pass: past <= most },
     same: same === null ? null : atLeast(same, 0.95),
-    cents: { got: Number(cost.toFixed(3)), need: 2, pass: cost <= 2 }, seconds: { got: Number(seconds.toFixed(1)), need: 10, pass: seconds <= 10 },
   };
   return {
-    round, date: first.map((s) => s.sent).sort()[0]!.slice(0, 10), model: [...new Set(every.map((s) => s.response.model))], effort: first[0]!.effort, instructions: first[0]!.instructions, ads: of,
-    pass: Object.values(bars).every((b) => b?.pass), bars, perfect: list.filter((a) => !a.mistakes.length).length, rating: right("rating"),
+    round, date: first.map((s) => s.sent).sort()[0]!.slice(0, 10), model: [...new Set(every.flatMap((s) => Object.keys(s.result.modelUsage)))], effort: first[0]!.effort, instructions: first[0]!.instructions, ads: of,
+    pass: Object.values(bars).every((b) => b?.pass), bars, cents: Number(cost.toFixed(2)), seconds: Number(seconds.toFixed(1)), perfect: list.filter((a) => !a.mistakes.length).length, rating: right("rating"),
     madeUp: { ads: withMade(["invented", "misread"]), invented: withMade(["invented"]), misread: withMade(["misread"]) },
     mistakes: { all: all.length, caught: all.filter((m) => m.caught).length, past: all.filter((m) => !m.caught).length, changedARule: all.filter((m) => m.rule !== "same").length },
     noAnswer: list.filter((a) => !a.answered).length, sentAgain: every.reduce((n, s) => n + s.failed_tries.length, 0),
-    slowest: Number((Math.max(...first.map((s) => s.ms)) / 1000).toFixed(1)), dollars: Number((every.reduce((n, s) => n + cents(s), 0) / 100).toFixed(3)),
-    tokens: { input: Math.round(first.reduce((n, s) => n + s.response.usage.input_tokens, 0) / of), output: Math.round(first.reduce((n, s) => n + s.response.usage.output_tokens, 0) / of) },
+    slowest: Number((Math.max(...first.map((s) => s.result.duration_ms)) / 1000).toFixed(1)), dollars: Number((every.reduce((n, s) => n + cents(s), 0) / 100).toFixed(3)),
+    tokens: { input: Math.round(first.reduce((n, s) => n + sentIn(s), 0) / of), output: Math.round(first.reduce((n, s) => n + s.result.usage.output_tokens, 0) / of) },
     wrong: list.filter((a) => a.mistakes.length),
   };
 }
