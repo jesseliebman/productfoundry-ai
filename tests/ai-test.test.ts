@@ -21,7 +21,7 @@ describe("AI test: the ads", () => {
   it("is labeled by what the words say", () => {
     for (const a of MADE) {
       expect(/\byou(r|'ll)?\b/i.test(a.headline), a.id).toBe(a.says_you);
-      expect(/\b(ends (monday|friday|\d)|closes|until \d|book by|sign up by|by noon)\b/i.test([a.headline, a.text, ...a.also].join(" ")), a.id).toBe(a.has_deadline);
+      expect(/\b(ends (monday|friday|\d+)|closes|until \d|book by|sign up by|by noon)\b/i.test([a.headline, a.text, ...a.also].join(" ")), a.id).toBe(a.has_deadline);
       expect(/\brated \d/i.test(a.text ?? "") || !!a.stars, a.id).toBe(a.has_rating);
     }
   });
