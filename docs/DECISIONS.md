@@ -72,7 +72,7 @@
 - Links shared before the change hold a step name only the second version has, so the front page sends those there.
 
 ## ADR-022: The averages mislead on purpose
-- One holiday ad makes deadlines look best and hides what talking to the reader does. The simulated AI goes by the averages. Taking that ad out is one press, and two ads that ran with two headlines give a fair comparison. Proof also looks good, but nothing ran both ways, so the page says it isn't proven. Every verdict is worked out from the data. Rejected: one right answer. Talking to the reader has the fairer comparison, and proof the bigger estimate.
+- One holiday ad makes deadlines look best and hides what saying "you" does. The simulated AI goes by the averages. Taking that ad out is one press, and two ads that ran with two headlines give a fair comparison. A rating also looks good, but nothing ran both ways, so the page says it isn't proven. Every verdict is worked out from the data. Rejected: one right answer. Saying "you" has the fairer comparison, and a rating the bigger estimate.
 - Limit: a real decision would also ask whether differences this size could be chance. The page doesn't, and says its estimates aren't promises.
 
 ## ADR-023: Follow the order the work really happened in

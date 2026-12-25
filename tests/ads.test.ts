@@ -9,13 +9,20 @@ const src = (f: string) => readFileSync(`prototypes/ads/${f}`, "utf8");
 describe("ads demo: the data", () => {
   it("has numbers that can be true", () => {
     expect(new Set(ADS.map((a) => a.id)).size).toBe(ADS.length);
-    for (const a of RAN) { expect(a.taps).toBeLessThan(a.views); expect(a.signups).toBeLessThan(a.taps); }
+    for (const a of RAN) { expect(a.clicks).toBeLessThan(a.views); expect(a.signups).toBeLessThan(a.clicks); }
   });
   it("changes only the headline between two runs of the same ad", () => {
     expect(TWINS).toHaveLength(2);
     for (const { without: a, with: b } of TWINS) {
       expect([a.you, b.you]).toEqual([false, true]);
-      expect([a.body, a.button, a.deadline, a.proof, a.views]).toEqual([b.body, b.button, b.deadline, b.proof, b.views]);
+      expect([a.body, a.button, a.deadline, a.rating, a.views]).toEqual([b.body, b.button, b.deadline, b.rating, b.views]);
+    }
+  });
+  it("sorts the ads by what their words really say", () => {
+    for (const a of ADS) {
+      expect(/\byou/i.test(a.headline), a.name).toBe(a.you);
+      expect(/\brated \d/i.test(a.body), a.name).toBe(a.rating);
+      expect(/\b(last|ends)\b/i.test(`${a.headline} ${a.body}`), a.name).toBe(a.deadline);
     }
   });
   it("finds the cut off, the hidden and the never run in the first pass", () => {
@@ -43,10 +50,10 @@ describe("ads demo: the data", () => {
 
 describe("ads demo: what the comparison says", () => {
   it("agrees with sums done by hand", () => {
-    // With a deadline: 1,920 + 390 + 300 taps over 70,000 views.
+    // With a deadline: 1,920 + 390 + 300 clicks over 70,000 views.
     const others = RAN.filter((a) => !a.deadline);
     expect(compare("deadline", false).yes).toBeCloseTo((2610 / 70_000) * 1000);
-    expect(compare("deadline", false).no).toBeCloseTo((others.reduce((n, a) => n + a.taps, 0) / others.reduce((n, a) => n + a.views, 0)) * 1000);
+    expect(compare("deadline", false).no).toBeCloseTo((others.reduce((n, a) => n + a.clicks, 0) / others.reduce((n, a) => n + a.views, 0)) * 1000);
     expect(compare("deadline", true).yes).toBeCloseTo(13.8);
   });
   it("lets one ad mislead the averages, and the AI falls for it", () => {
@@ -59,9 +66,9 @@ describe("ads demo: what the comparison says", () => {
   it("gives each change a different verdict", () => expect(TRAITS.map((t) => verdict(t).kind)).toEqual(["good", "bad", "so-so"]));
   it("never promises a gain for the one that falls apart", () => {
     expect(expected("deadline")).toBe(0);
-    // Talking to you: 74 sign-ups on five ads, times the smaller of the two measured lifts.
+    // Saying "you": 74 signups on five ads, times the smaller of the two measured lifts.
     expect(expected("you")).toBe(Math.round((74 * (520 / 300 - 1)) / 10) * 10);
-    expect(expected("proof")).toBeGreaterThan(expected("you"));
+    expect(expected("rating")).toBeGreaterThan(expected("you"));
   });
   it("only suggests a change for ads that don't have it, most seen first", () => {
     for (const t of TRAITS) { const l = targets(t); expect(l.every((a) => !a[t])).toBe(true); expect(l.map((a) => a.views)).toEqual([...l.map((a) => a.views)].sort((a, b) => b - a)); }
@@ -73,7 +80,7 @@ describe("ads demo: the visitor decides", () => {
     expect([START, { ...START, start: "words" as const }, { ...done, trait: undefined }, { ...done, why: undefined }, done].map(allowed)).toEqual([0, 1, 2, 3, 4]);
   });
   it("asks for a new reason after a new pick, and keeps it for the same one", () => {
-    expect(pickOf(done, "proof").why).toBeUndefined();
+    expect(pickOf(done, "rating").why).toBeUndefined();
     expect(pickOf(done, "you").why).toBe("twins");
   });
   it("has no plan until there is a reason", () => { expect(planFile({ ...done, why: undefined })).toBeNull(); expect(planFile({ ...done, checked: false })).toBeNull(); });

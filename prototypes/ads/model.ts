@@ -1,11 +1,11 @@
 /** The rules. No page code in here. Every number on the page is worked out from ./data, so the words can't drift from it. */
 import { ADS, COMPANY, FIXED_BODY, HEADLINES, LIMITS, type Ad } from "./data";
 
-export type Trait = "you" | "deadline" | "proof";
+export type Trait = "you" | "deadline" | "rating";
 type Words = Pick<Ad, "headline" | "body" | "button">;
 export type Kind = "good" | "so-so" | "bad";
 export interface State {
-  /** What to do first: turn the screenshots into text, or sort the sheet by taps. */
+  /** What to do first: turn the screenshots into text, or sort the sheet by clicks. */
   start?: "words" | "sort";
   /** The first screenshot is text now. */
   read: boolean;
@@ -19,21 +19,21 @@ export interface State {
 }
 export const START: State = { read: false, checked: false, out: false };
 
-const sum = (ads: Ad[], k: "views" | "taps" | "signups") => ads.reduce((n, a) => n + a[k], 0);
+const sum = (ads: Ad[], k: "views" | "clicks" | "signups") => ads.reduce((n, a) => n + a[k], 0);
 export const byId = (id: string) => ADS.find((a) => a.id === id)!;
 
-/** Proof is there to settle doubts after the tap, so it's judged on sign-ups. */
+/** A rating is there to settle doubts after the click, so it's judged on signups. */
 export const METRIC = {
-  you: { of: "taps", per: "views", by: 1000, says: "taps for every 1,000 views" },
-  deadline: { of: "taps", per: "views", by: 1000, says: "taps for every 1,000 views" },
-  proof: { of: "signups", per: "taps", by: 100, says: "sign-ups for every 100 taps" },
+  you: { of: "clicks", per: "views", by: 1000, says: "clicks for every 1,000 views" },
+  deadline: { of: "clicks", per: "views", by: 1000, says: "clicks for every 1,000 views" },
+  rating: { of: "signups", per: "clicks", by: 1000, says: "signups for every 1,000 clicks" },
 } as const;
 export const rate = (ads: Ad[], t: Trait) => { const m = METRIC[t]; return (sum(ads, m.of) / sum(ads, m.per)) * m.by; };
 
-/** The one ad with the most taps for its views. */
+/** The one ad with the most clicks for its views. */
 /** Ads somebody has seen. The other two can't be compared with anything. */
 export const RAN = ADS.filter((a) => a.views > 0);
-export const TOP = RAN.reduce((a, b) => (b.taps / b.views > a.taps / a.views ? b : a));
+export const TOP = RAN.reduce((a, b) => (b.clicks / b.views > a.clicks / a.views ? b : a));
 export const running = (out: boolean) => RAN.filter((a) => !out || a !== TOP);
 export function compare(t: Trait, out: boolean) {
   const ads = running(out), yes = rate(ads.filter((a) => a[t]), t), no = rate(ads.filter((a) => !a[t]), t);
@@ -42,18 +42,19 @@ export function compare(t: Trait, out: boolean) {
 /** Ads that ran twice with only the headline changed. The fairest comparison there is here. */
 export const TWINS = ADS.filter((a) => a.twin).map((a) => { const b = byId(a.twin!); return { without: a, with: b, times: rate([b], "you") / rate([a], "you") }; });
 
+export const lower = (t: string) => t[0]!.toLowerCase() + t.slice(1);
 export const x = (n: number) => `${n.toFixed(1)} times`;
 /** Whether a difference is still there without the top ad, and whether anything ran both ways. */
 export function verdict(t: Trait): { kind: Kind; said: string; why: string } {
   const { times } = compare(t, true);
-  if (times < 1.25) return { kind: "bad", said: "It falls apart.", why: `${TOP.name} did it alone. Without it, ${LABEL[t].ads} got ${times < 1 ? "fewer" : "about the same"} ${METRIC[t].of === "taps" ? "taps" : "sign-ups"}${times < 1 ? " than the rest" : ""}.` };
-  if (t === "you") return { kind: "good", said: "It holds up.", why: `${TWINS.length === 2 ? "Two" : TWINS.length} ads ran both ways, and talking to you won each time.` };
-  return { kind: "so-so", said: "It holds, but it isn't proven.", why: "No ad ran both with proof and without it. Something else could be doing it." };
+  if (times < 1.25) return { kind: "bad", said: "It falls apart.", why: `${TOP.name} did it alone. Without it, ${LABEL[t].ads} got ${times < 1 ? "fewer" : "about the same"} ${METRIC[t].of === "clicks" ? "clicks" : "signups"}${times < 1 ? " than the rest" : ""}.` };
+  if (t === "you") return { kind: "good", said: "It holds up.", why: `${TWINS.length === 2 ? "Two" : TWINS.length} ads ran both ways, and saying “you” won each time.` };
+  return { kind: "so-so", said: "It holds, but it isn't proven.", why: "No ad ran both with a rating and without one. Something else could be doing it." };
 }
-export const LABEL: Record<Trait, { ask: string; has: string; ads: string; do: string; work: string; target: (a: Ad) => boolean }> = {
-  you: { ask: "Does talking to you help?", has: "Talks to you", ads: "ads that talk to you", do: "Talk to the reader", work: "New headlines.", target: (a) => !a.you && !a.twin && a !== TOP },
-  deadline: { ask: "Do deadlines help?", has: "Has a deadline", ads: "ads with a deadline", do: "Add a deadline", work: "New headlines, and somebody has to end the sale on time.", target: (a) => !a.deadline && !TWINS.some((w) => w.with === a) },
-  proof: { ask: "Does proof help?", has: "Has proof", ads: "ads with proof", do: "Add proof", work: "New headlines, and legal has to check every claim.", target: (a) => !a.proof && !a.twin },
+export const LABEL: Record<Trait, { ask: string; ads: string; short: string; do: string; work: string; target: (a: Ad) => boolean }> = {
+  you: { ask: "Do ads that say “you” do better?", ads: "ads that say “you”", short: "Says “you”", do: "Say “you” in the headline", work: "New headlines.", target: (a) => !a.you && !a.twin && a !== TOP },
+  deadline: { ask: "Do ads with a deadline do better?", ads: "ads with a deadline", short: "Deadline", do: "Add a deadline", work: "New headlines, and somebody has to end the sale on time.", target: (a) => !a.deadline && !TWINS.some((w) => w.with === a) },
+  rating: { ask: "Do ads with a rating do better?", ads: "ads with a rating", short: "Rating", do: "Add a rating", work: "New headlines, and legal has to check every rating.", target: (a) => !a.rating && !a.twin },
 };
 export const TRAITS = Object.keys(LABEL) as Trait[];
 /** A fixed rule standing in for a model: the biggest difference in the averages. It never looks at what's behind them. */
@@ -61,12 +62,12 @@ export const AI_PICK = TRAITS.reduce((a, b) => (compare(b, false).times > compar
 
 /** The ads a change is for, most seen first. */
 export const targets = (t: Trait) => RAN.filter(LABEL[t].target).sort((a, b) => b.views - a.views);
-/** Extra sign-ups if those ads run as much again, from the smallest difference we can defend. Rounded, because it's a guess. */
+/** Extra signups if those ads run as much again, from the smallest difference we can defend. Rounded, because it's a guess. */
 export function expected(t: Trait): number {
   const times = t === "you" ? Math.min(...TWINS.map((w) => w.times)) : compare(t, true).times;
   return Math.max(0, Math.round((sum(targets(t), "signups") * (times - 1)) / 10) * 10);
 }
-export const expectedLine = (t: Trait) => (expected(t) ? `About ${expected(t)} more sign-ups.` : "No gain we can show.");
+export const expectedLine = (t: Trait) => (expected(t) ? `About ${expected(t)} more signups.` : "No gain we can show.");
 
 /** The first pass. A rule holds every ad to the same standards. Counted, not judged. */
 export const tooLong = (a: Words) => (Object.keys(LIMITS) as (keyof typeof LIMITS)[]).filter((k) => a[k].length > LIMITS[k]);
@@ -85,9 +86,9 @@ export const BROKEN = ADS.filter((a) => problem(a));
 
 /** What somebody could point to for a trend. The averages are the ones with every ad in, which is what the visitor saw first. */
 export const FACTS: Record<Trait, Record<string, string>> = {
-  you: { twins: "Two ads ran both ways. Talking to you won twice.", average: `Ads that talk to you got ${x(compare("you", false).times)} the taps.` },
-  deadline: { average: `Ads with a deadline got ${x(compare("deadline", false).times)} the taps.` },
-  proof: { average: `Ads with proof got ${x(compare("proof", false).times)} the sign-ups per tap.` },
+  you: { twins: "Two ads ran both ways. Saying “you” won twice.", average: `Ads that say “you” got ${x(compare("you", false).times)} the clicks.` },
+  deadline: { average: `Ads with a deadline got ${x(compare("deadline", false).times)} the clicks.` },
+  rating: { average: `Ads with a rating got ${x(compare("rating", false).times)} the signups per click.` },
 };
 export const HUNCH = "It's a hunch. I haven't checked.";
 export const reason = (s: State) => (s.pick && s.why ? (s.why === "hunch" ? HUNCH : FACTS[s.pick][s.why]) : undefined);
@@ -99,11 +100,11 @@ export const pickOf = (s: State, pick: Trait): State => (s.pick === pick ? s : {
 export const RISK: Record<Trait, string> = {
   you: "Only two ads ran both ways. The rest could be different.",
   deadline: `${TOP.name} ran the week of the holiday. That may be the whole story.`,
-  proof: "Better ads may have had more to brag about in the first place.",
+  rating: "Better products get better ratings. It may be the product, not the words.",
 };
 /** The test, for the most seen ad. Every trend starts with the same one. */
 export function test(t: Trait) {
-  const first = targets(t)[0]!, counts = METRIC[t].of === "taps" ? "taps" : "sign-ups";
+  const first = targets(t)[0]!, counts = METRIC[t].of === "clicks" ? "clicks" : "signups";
   return { first, now: { headline: first.headline, body: FIXED_BODY, button: first.button }, next: { headline: HEADLINES[t], body: FIXED_BODY, button: first.button },
     how: `Show each version to half the people, on the same days. Count ${counts}.`,
     rule: `If the new headline gets more ${counts}, rewrite the next ad. If it doesn't, keep the old one and test another trend.` };
@@ -122,15 +123,15 @@ export function planFile(s: State): string | null {
   if (!t || !why || allowed(s) < 4) return null;
   const v = verdict(t), plan = test(t);
   return [
-    `# Test this: ${LABEL[t].do.toLowerCase()}`, "", `${COMPANY} is made up, and so is every number. The AI is simulated.`, "",
+    `# Test this: ${lower(LABEL[t].do)}`, "", `${COMPANY} is made up, and so is every number. The AI is simulated.`, "",
     "## Why", "", why, "", `${v.said} ${v.why}`, "",
     `## The test: ${plan.first.name}`, "", "| | Old headline | New headline |", "|---|---|---|", ...(["headline", "body", "button"] as const).map((k) => `| ${k === "body" ? "Text" : k[0]!.toUpperCase() + k.slice(1)} | ${plan.now[k]} | ${plan.next[k]} |`), "", "The text is shortened in both, so only the headline is different.", "", plan.how, "", plan.rule, "",
     "## If it works, these are next", "", ...targets(t).slice(1).map((a) => `- ${a.name} (${a.views.toLocaleString("en-US")} views)`), "", `${expectedLine(t)} This is an estimate, not a promise.`, "", `Work: ${LABEL[t].work}`, "",
     "## What could be wrong", "", RISK[t], "",
     "## Fix these now", "", ...BROKEN.map((a) => `- ${a.name}: ${PROBLEMS[problem(a)!].name.toLowerCase()}. ${PROBLEMS[problem(a)!].why}`), "",
     "## Who did what", "", ...credits(s).map(([who, did]) => `- ${who} ${did}.`), "",
-    "## All the ads", "", "| Ad | Headline | Talks to you | Deadline | Proof | Views | Taps | Sign-ups |", "|---|---|---|---|---|---|---|---|",
-    ...ADS.map((a) => `| ${a.name} | ${a.headline} | ${[a.you, a.deadline, a.proof].map((b) => (b ? "Yes" : "No")).join(" | ")} | ${a.views} | ${a.taps} | ${a.signups} |`), "",
+    "## All the ads", "", "| Ad | Headline | Says “you” | Deadline | Rating | Views | Clicks | Signups |", "|---|---|---|---|---|---|---|---|",
+    ...ADS.map((a) => `| ${a.name} | ${a.headline} | ${[a.you, a.deadline, a.rating].map((b) => (b ? "Yes" : "No")).join(" | ")} | ${a.views} | ${a.clicks} | ${a.signups} |`), "",
   ].join("\n");
 }
 

@@ -13,10 +13,10 @@ async function walk(page: Page, path = PATH, each?: () => Promise<void>) {
 test("a first-time visitor gets from the sheet to a proposal they can save", async ({ page }) => {
   await expect(page.locator("#next")).toBeHidden();
   await walk(page);
-  await expect(page.locator("#plan")).toContainText("Test this: talk to the reader.");
+  await expect(page.locator("#plan")).toContainText("Test this: say “you” in the headline.");
   await expect(page.locator(".mine")).toContainText("You chose the trend to test, not the one the AI picked.");
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
-  expect(readFileSync(await file.path(), "utf8")).toContain("# Test this: talk to the reader");
+  expect(readFileSync(await file.path(), "utf8")).toContain("# Test this: say “you” in the headline");
   await expect(page.locator("#built")).toHaveAttribute("href", /stories\/best-ad\/$/);
 });
 
@@ -35,10 +35,10 @@ test("the first pass finds what the sheet didn't say", async ({ page }) => {
 test("taking out the best ad turns the deadline result around", async ({ page }) => {
   await walk(page, PATH.slice(0, 2));
   await page.locator("#t-deadline").click();
-  await expect(page.locator(".halves")).toContainText("37.3");
+  await expect(page.locator(".halves")).toContainText("37");
   await expect(page.locator(".bars li")).toHaveCount(12);
   await page.locator("#out").click();
-  await expect(page.locator(".halves")).toContainText("13.8");
+  await expect(page.locator(".halves")).toContainText("14");
   await expect(page.locator(".told")).toContainText("It falls apart.");
   await expect(page.locator(".bars li")).toHaveCount(11);
 });
@@ -91,10 +91,10 @@ for (const [width, height] of [[1280, 720], [375, 667]] as const)
     await page.locator("#turn").click(); await expect(page.locator("#check")).toBeInViewport({ ratio: 1 });
     await page.locator("#check").click(); await expect(h1(page)).toBeInViewport({ ratio: 1 }); await expect(h1(page)).toBeFocused(); await expect(page.locator(".found section").first()).toBeInViewport({ ratio: 1 });
     await page.locator("#next").click();
-    for (const t of ["you", "deadline", "proof"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".halves")).toBeInViewport({ ratio: 1 }); await expect(page.locator("#out")).toBeInViewport({ ratio: 1 }); }
+    for (const t of ["you", "deadline", "rating"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".halves")).toBeInViewport({ ratio: 1 }); await expect(page.locator("#out")).toBeInViewport({ ratio: 1 }); }
     await page.locator("#out").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
     await page.locator("#next").click();
-    for (const t of ["proof", "deadline", "you"]) { await page.locator(`#p-${t}`).click(); await expect(page.locator(".why")).toBeInViewport({ ratio: 1 }); }
+    for (const t of ["rating", "deadline", "you"]) { await page.locator(`#p-${t}`).click(); await expect(page.locator(".why")).toBeInViewport({ ratio: 1 }); }
   });
 
 test("nothing leaves the page", async ({ page }) => {
