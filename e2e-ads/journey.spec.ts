@@ -52,6 +52,30 @@ test("agreeing with the AI is allowed, and the proposal says the numbers don't b
   await expect(page.locator("#plan")).toContainText("No gain we can show.");
 });
 
+for (const [trait, why] of [["you", "twins"], ["you", "average"], ["deadline", "hunch"], ["rating", "average"]] as const)
+  test(`the saved plan says everything the screen does: ${trait}, ${why}`, async ({ page }) => {
+    await walk(page, [...PATH.slice(0, 3), [`#p-${trait}`, `#w-${why}`]]);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
+    const saved = readFileSync(await file.path(), "utf8");
+    const screen = await page.locator(".in > .sub, #plan p, #plan li").allTextContents();
+    expect(screen.length).toBeGreaterThan(15);
+    for (const line of screen) expect(saved).toContain(line);
+  });
+
+test("the page says how often luck would do it, and sets the rule before the test", async ({ page }) => {
+  await walk(page, PATH.slice(0, 2));
+  for (const [t, odds] of [["you", "1 time in 330"], ["deadline", "40 times in 100"], ["rating", "1 time in 165"]] as const) {
+    await page.locator(`#t-${t}`).click();
+    if (t === "you") await page.locator("#out").click();
+    await expect(page.locator(".told")).toContainText(odds);
+  }
+  await page.locator("#next").click();
+  await page.locator("#p-you").click(); await page.locator("#w-twins").click(); await page.locator("#next").click();
+  await expect(page.locator("#plan")).toContainText("Show each version to 25,000 people");
+  await expect(page.locator("#plan")).toContainText("at least 50 more people");
+  await expect(page.locator("#plan")).toContainText("Maybe 5 to 135 more signups.");
+});
+
 test("a reload keeps your place, and a shared link starts at the beginning", async ({ page, context }) => {
   await walk(page);
   await page.reload();
@@ -74,19 +98,25 @@ test("the whole journey works from the keyboard", async ({ page }) => {
   await expect(h1(page)).toHaveText("Here's what you'd propose.");
 });
 
-for (const width of [320, 375, 768, 1280])
+for (const width of [320, 375, 390, 768, 1280])
   test(`every state passes axe and fits, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
     await walk(page, PATH, async () => {
       expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
+    // The other two proposals say different things, so they're checked too.
+    for (const [t, why] of [["deadline", "hunch"], ["rating", "average"]]) {
+      await page.locator("#again").click(); await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
     await page.locator(".progress button").nth(2).click();
     await page.locator("#all-s").click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
-for (const [width, height] of [[1280, 720], [375, 667]] as const)
+for (const [width, height] of [[1280, 720], [390, 844], [375, 667]] as const)
   test(`what a press did is on the screen, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.locator("#s-sort").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
@@ -96,6 +126,7 @@ for (const [width, height] of [[1280, 720], [375, 667]] as const)
     await page.locator("#next").click();
     for (const t of ["you", "deadline", "rating"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".halves")).toBeInViewport({ ratio: 1 }); await expect(page.locator("#out")).toBeInViewport({ ratio: 1 }); }
     await page.locator("#out").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
+    for (const t of ["you", "deadline", "rating"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 }); }
     await page.locator("#next").click();
     for (const t of ["rating", "deadline", "you"]) { await page.locator(`#p-${t}`).click(); await expect(page.locator(".why")).toBeInViewport({ ratio: 1 }); }
   });

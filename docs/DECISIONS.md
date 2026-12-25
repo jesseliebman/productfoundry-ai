@@ -72,12 +72,20 @@
 - Links shared before the change hold a step name only the second version has, so the front page sends those there.
 
 ## ADR-022: The averages mislead on purpose
-- One holiday ad makes deadlines look best and hides what saying "you" does. The simulated AI goes by the averages. Taking that ad out is one press, and two ads that ran with two headlines give a fair comparison. A rating also looks good, but nothing ran both ways, so the page says it isn't proven. Every verdict is worked out from the data. Rejected: one right answer. Saying "you" has the fairer comparison, and a rating the bigger estimate.
-- Limit: a real decision would also ask whether differences this size could be chance. The page doesn't, and says its estimates aren't promises.
+- One holiday ad makes deadlines look best and hides what saying "you" does. The simulated AI goes by the averages. Taking that ad out is one press, and two ads that ran with two headlines give a fair comparison. A rating also looks good, but nothing ran both ways, so the page says it isn't proven. Every verdict is worked out from the data. Rejected: one right answer. Saying "you" has the fairer comparison, and a rating the bigger gap.
+- It used to say nothing about chance. ADR-024 adds that.
 
 ## ADR-023: Follow the order the work really happened in
 - The first draft asked the visitor to catch a number the AI misread. The author said that isn't what happened. It was a sheet with everything in it but the words, then screenshots into text, a first pass against the standards, the numbers connected, questions, and a proposal to test new copy. The screens now go in that order. The misread is gone, and the trends are about the words, because the words are what the test changes.
 - The test changes only the headline. The text that was cut off is fixed in both versions, or the result couldn't say which change did it.
+
+## ADR-024: Say how often luck would do it, and set the test's rule first
+- **The trends** are checked by shuffling: deal the same label out to the same 11 ads every possible way, and count how often the gap is at least as big in either direction. Rejected: treating every view as its own coin flip. That calls all three gaps real, even the deadline one, because it ignores that ads differ for reasons nobody wrote down. Limits: Holiday pies was taken out after looking, and with it in, luck makes the "you" gap about 66 times in 100. The two ads that ran both ways don't depend on that choice, so they come first. They also sit in the shuffle as four separate ads.
+- **The two ads that ran twice** use a 95% range on the ratio: 1.5 to 2.0 times for the soup class, 1.6 to 2.0 for the meal plan. The sheet counts views, not people, so somebody who saw an ad often counts more than once. Both gaps still clear luck if everybody saw the ad five times. What luck can't answer is whether both versions ran on the same days, so the page says that under what could be wrong.
+- **The test** used to call any gap a win. For clicks it is now 25,000 people for each version, and 50 more who click. From 12 clicks in 1,000, luck passes that about 2 times in 100 and a real 25% gain passes more than 8 times in 10. A smaller gain will often be missed. 25% is the same gap the page already asked of a trend. If the old headline gets far more than 12 in 1,000, 50 is too small a gap and the rule needs working out again.
+- **A rating** is judged on signups, which are 3 in 10,000. That takes 80,000 people for each version and 15 more signups, and it can only catch a doubling. It counts signups from everybody shown the ad, not from those who clicked, because the headline changes who clicks. The page says this is more people than the ad's views so far.
+- **The estimate** used to turn extra clicks into extra signups and give one number, about 50. It is now 5 to 135, from the signups of the two ads that ran both ways (28 without "you", 49 with it). It assumes the other ads gain as much, and the page says so. The estimate for a rating, about 100, is gone: no ad ran both ways, so it treated a trend as a cause.
+- The screen and the saved plan read the same lines from `plan` in `model.ts`.
 
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

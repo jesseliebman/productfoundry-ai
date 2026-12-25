@@ -3,7 +3,7 @@ import "./style.css";
 import { el } from "../../src/ui/dom";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "../experience/flow";
 import { ADS, COLUMNS, COMPANY, SAMPLE, type Ad } from "./data";
-import { AI_PICK, allowed, BROKEN, byId, compare, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, lower, METRIC, pickOf, planFile, PROBLEMS, rate, reason, RISK, running, START, targets, test, toAddress, TOP, TRAITS, TWINS, verdict, x, type Kind, type Problem, type State, type Trait } from "./model";
+import { AI_PICK, allowed, BROKEN, byId, chanceLine, compare, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, METRIC, pickOf, plan, planFile, PROBLEMS, rate, reason, running, START, targets, toAddress, TOP, TRAITS, verdict, type Kind, type Problem, type State, type Trait } from "./model";
 
 let s: State = { ...START };
 const sample = byId(SAMPLE);
@@ -62,8 +62,8 @@ function drawChart(t: Trait): HTMLElement {
   return el("section", { class: "chart", "aria-labelledby": "chart-h" },
     el("h2", { id: "chart-h" }, cap(m.says)),
     el("div", { class: "halves" }, half("yes", cap(LABEL[t].ads), c.yes), half("no", "All the others", c.no)),
-    s.out ? told(v.kind, v.said, v.why) : el("p", { class: "after" }, `Your best ad is ${TOP.name}: “${TOP.headline}.” One ad that far ahead can throw off the average. Take it out and see.`),
-    press("out", s.out ? `Put ${TOP.name} back` : `Take out ${TOP.name}`, s.out, () => { const out = !s.out; change({ ...s, out }, out ? `${v.said} ${v.why}` : `${TOP.name} is back in.`, "#out"); }, "small"),
+    s.out ? told(v.kind, v.said, v.why, chanceLine(t)) : el("p", { class: "after" }, `Your best ad is ${TOP.name}: “${TOP.headline}.” One ad that far ahead can throw off the average. Take it out and see.`),
+    press("out", s.out ? `Put ${TOP.name} back` : `Take out ${TOP.name}`, s.out, () => { const out = !s.out; change({ ...s, out }, out ? `${v.said} ${v.why} ${chanceLine(t)}` : `${TOP.name} is back in.`, "#out"); }, "small"),
     el("ol", { class: "bars" }, ...each.map(({ a, r }) => el("li", { class: a[t] ? "yes" : "no", title: `${a.name}: ${count(a.views)} views, ${count(a.clicks)} clicks, ${count(a.signups)} signups` },
       el("span", { class: "who" }, a.name, el("span", { class: "sr" }, a[t] ? `, one of the ${LABEL[t].ads}` : "")), el("span", { class: "track" }, el("i", { style: `width:${((r / most) * 100).toFixed(1)}%` })), el("span", { class: "val" }, String(Math.round(r)))))),
     everyAd());
@@ -80,7 +80,7 @@ const drawPick = (): Kid[] => [
     const on = s.pick === t, v = verdict(t);
     return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, LABEL[t].do), t === AI_PICK && el("span", { class: "tag" }, "The AI would pick this"),
       el("p", {}, `For ${targets(t).length} ads.`), el("p", {}, LABEL[t].work),
-      on && el("div", { class: "why" }, told(v.kind, v.said, v.why, expectedLine(t)), el("h3", { id: "why-h" }, t === AI_PICK ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
+      on && el("div", { class: "why" }, told(v.kind, v.said, v.why, chanceLine(t), expectedLine(t)), el("h3", { id: "why-h" }, t === AI_PICK ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
         el("div", { class: "reasons", role: "group", "aria-labelledby": "why-h" }, ...[...Object.entries(FACTS[t]), ["hunch", HUNCH] as const].map(([id, text]) => press(`w-${id}`, text, s.why === id, () => change({ ...s, why: id }, `Your reason: ${text}`, ".why"), "reason")))),
       press(`p-${t}`, on ? "You picked this" : "Test this first", on, () => { if (!on) change(pickOf(s, t), `You picked: ${LABEL[t].do}. Now say why.`, ".why"); }, "choice", `${on ? "You picked this" : "Test this first"}: ${LABEL[t].do}`));
   })),
@@ -96,18 +96,18 @@ function save() {
   flow.say("Your proposal is saved.");
 }
 const drawPlan = (): Kid[] => {
-  const t = s.pick!, v = verdict(t), plan = test(t);
-  const version = (name: string, w: { headline: string; body: string; button: string }, note: string) => el("div", {}, el("h3", {}, name), el("div", { class: "ad" }, el("p", { class: "ad-h" }, w.headline), el("p", {}, w.body), el("p", { class: "ad-b" }, w.button)), el("p", { class: "aside" }, note));
+  const p = plan(s)!, { v, run } = p, aside = (text?: string) => text && el("p", { class: "aside" }, text);
+  const version = (name: string, w: { headline: string; body: string; button: string }, note: string) => el("div", {}, el("h3", {}, name), el("div", { class: "ad" }, el("p", { class: "ad-h" }, w.headline), el("p", {}, w.body), el("p", { class: "ad-b" }, w.button)), aside(note));
   return [
-    ...title("Here's what you'd propose.", v.kind === "bad" ? "It's yours, but the numbers don't back it." : undefined),
+    ...title("Here's what you'd propose.", p.doubt),
     el("article", { class: "proposal", id: "plan" },
-      el("header", {}, el("h2", {}, `Test this: ${lower(LABEL[t].do)}.`), el("p", {}, `Start with the ${plan.first.name.toLowerCase()} ad. People see it the most.`)),
-      el("div", { class: "versions" }, version("Old headline", plan.now, "The text was cut off. It's shorter in both."), version("New headline", plan.next, "Drafted by the simulated AI. It fits the rules.")),
+      el("header", {}, el("h2", {}, `${p.title}.`), el("p", {}, p.start)),
+      el("div", { class: "versions" }, version("Old headline", run.now, p.notes.now), version("New headline", run.next, p.notes.next)),
       el("div", { class: "cols" },
-        el("div", {}, el("h3", {}, "Why"), el("p", {}, reason(s)!), s.why === "hunch" && el("p", { class: "aside" }, "No fact is behind this yet."), told(v.kind, v.said, v.why), t === "you" && el("p", { class: "aside" }, TWINS.map((w) => `${w.without.name}: ${x(w.times)} the clicks.`).join(" "))),
-        el("div", {}, el("h3", {}, "The test"), el("p", {}, plan.how), el("p", { class: "after" }, plan.rule)),
-        el("div", {}, el("h3", {}, "If it works"), el("p", {}, `Rewrite ${targets(t).length - 1} more. ${expectedLine(t)}`), el("p", { class: "aside" }, "An estimate, not a promise."), el("h3", {}, "What could be wrong"), el("p", {}, RISK[t]))),
-      el("div", { class: "still" }, el("h3", {}, "Fix these now"), el("ul", {}, ...(["cut", "hidden", "off"] as Problem[]).map((p) => el("li", {}, `${PROBLEMS[p].name}: ${found(p).map((a) => a.name).join(", ")}.`))))),
+        el("div", {}, el("h3", {}, "Why"), el("p", {}, p.why), aside(p.hunch), told(v.kind, v.said, v.why, p.chance), ...p.twins.map(aside)),
+        el("div", {}, el("h3", {}, "The test"), el("p", {}, run.how), el("p", { class: "after" }, run.rule), aside(run.odds), aside(run.limit)),
+        el("div", {}, el("h3", {}, "If it works"), el("p", {}, p.works), aside(p.assumes), el("h3", {}, "What could be wrong"), el("p", {}, p.risk))),
+      el("div", { class: "still" }, el("h3", {}, "Fix these now"), el("ul", {}, ...p.fix.map((f) => el("li", {}, f.line))))),
     el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(3) }, "Pick another trend")),
     onward(),
   ];

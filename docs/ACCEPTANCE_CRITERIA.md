@@ -1,6 +1,6 @@
 # ProductFoundry MVP: Acceptance Criteria
 
-Sections A to H are the first version's criteria. Section I holds the new design's rules about decisions. The new design is described in [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
+Sections A to H are the first version's criteria. Section I holds the new design's rules about decisions. Section J holds the ads demo's rules about its numbers. The new design is described in [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
 
 ## Purpose
 ProductFoundry is **not a PRD generator**. It shows how a product leader moves from an ambiguous problem to an evidence-based decision, traceable requirements, and a validated prototype, using AI-assisted drafting while keeping human judgment visible and recorded.
@@ -114,6 +114,16 @@ Test column adds `B`, a browser test.
 | ND-05 | The two-week test states its baseline, target and what each result means before it can be picked, and again in the proposal and record. It says 20 sellers can't prove a small gain, and that helping by hand may push the count up. With the count left out, it says the rule can't be used | U/B |
 | ND-06 | The first screen, and only that one, says whose demo this is, what it shows and where to read how it was made. At 345px it takes two lines at most, and the first choice stays on the screen | B |
 | ND-07 | The link to QueryForge asks its question the way the homepage does | U |
+
+## J. The ads demo: numbers that hold up
+| ID | Criterion | Test |
+|---|---|---|
+| AD-01 | Once Holiday pies is out, each trend says how often luck alone makes a gap that big: "you" about 1 time in 330, a deadline 40 times in 100, a rating 1 time in 165. The pick and the proposal say it too. No trend is said to hold when luck would do it 5 times in 100 or more | U/B |
+| AD-02 | Both ads that ran twice show their gap with a likely range, and "too much to be luck" shows only when both ranges stay above no difference | U/B |
+| AD-03 | The test says, before it starts, how many people see each version, the smallest gap that counts, and what to do either way. Luck alone passes about 2 times in 100, and a gain of the size it's built for passes more than 8 times in 10 | U/B |
+| AD-04 | The estimate is a range counted from signups, with what it assumes in the proposal. A trend that no ad ran both ways gets no number, and one that falls apart gets no gain | U/B |
+| AD-05 | Every line of the proposal on the screen is in the saved plan, for every trend, with a fact or a hunch behind it | U/B |
+| AD-06 | With every ad in, a deadline has the biggest gap and the simulated AI picks it. Without Holiday pies it falls apart | U/B |
 
 ## Sign-off rule
 A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.
