@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("the front page is the ads demo", async ({ page }) => {
   await page.goto("./");
   await expect(page).toHaveTitle(/ · ProductFoundry$/);
-  await expect(page.locator(".count")).toHaveText("Step 1 of 5: The ask");
+  await expect(page.locator(".count")).toHaveText("Step 1 of 5: The sheet");
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 

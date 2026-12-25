@@ -4,29 +4,32 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => { await page.goto("./"); });
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
-const PATH = [["#s-words"], ["#f-headline"], ["#t-deadline", "#out"], ["#p-picture", "#w-twins"]];
+const PATH = [["#s-words"], ["#turn", "#check"], ["#t-deadline", "#out"], ["#p-you", "#w-twins"]];
 async function walk(page: Page, path = PATH, each?: () => Promise<void>) {
   for (const step of path) { await each?.(); for (const c of step) { await page.locator(c).click(); await each?.(); } await page.locator("#next").click(); }
   await each?.();
 }
 
-test("a first-time visitor gets from the ask to a plan they can save", async ({ page }) => {
+test("a first-time visitor gets from the sheet to a proposal they can save", async ({ page }) => {
   await expect(page.locator("#next")).toBeHidden();
   await walk(page);
-  await expect(page.locator("#plan")).toContainText("Add a picture.");
-  await expect(page.locator(".mine")).toContainText("You chose what goes first, not what the AI picked.");
+  await expect(page.locator("#plan")).toContainText("Test this: talk to the reader.");
+  await expect(page.locator(".mine")).toContainText("You chose the trend to test, not the one the AI picked.");
   const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
-  expect(readFileSync(await file.path(), "utf8")).toContain("# Add a picture");
+  expect(readFileSync(await file.path(), "utf8")).toContain("# Test this: talk to the reader");
   await expect(page.locator("#built")).toHaveAttribute("href", /stories\/best-ad\/$/);
 });
 
-test("pressing a line the AI got right sends you back to look", async ({ page }) => {
+test("the first pass finds what the sheet didn't say", async ({ page }) => {
   await page.locator("#s-words").click(); await page.locator("#next").click();
-  await page.locator("#f-button").click();
-  await expect(page.locator(".told")).toContainText("That one matches.");
+  await expect(page.locator(".fields")).toHaveCount(0);
+  await page.locator("#turn").click();
+  await expect(page.locator(".fields")).toContainText("74 characters");
   await expect(page.locator("#next")).toBeHidden();
-  await page.locator("#f-headline").click();
-  await expect(page.locator(".right")).toContainText("Save 20%");
+  await page.locator("#check").click();
+  await expect(h1(page)).toHaveText("The sheet said all 14 were live.");
+  await expect(page.locator(".found section")).toHaveCount(3);
+  await expect(page.locator(".found")).toContainText("Tea class");
 });
 
 test("taking out the best ad turns the deadline result around", async ({ page }) => {
@@ -40,7 +43,7 @@ test("taking out the best ad turns the deadline result around", async ({ page })
   await expect(page.locator(".bars li")).toHaveCount(11);
 });
 
-test("agreeing with the AI is allowed, and the plan says the numbers don't back it", async ({ page }) => {
+test("agreeing with the AI is allowed, and the proposal says the numbers don't back it", async ({ page }) => {
   await walk(page, [...PATH.slice(0, 3), ["#p-deadline", "#w-hunch"]]);
   await expect(page.locator(".in")).toContainText("the numbers don't back it");
   await expect(page.locator("#plan")).toContainText("No fact is behind this yet.");
@@ -50,9 +53,9 @@ test("agreeing with the AI is allowed, and the plan says the numbers don't back 
 test("a reload keeps your place, and a shared link starts at the beginning", async ({ page, context }) => {
   await walk(page);
   await page.reload();
-  await expect(h1(page)).toHaveText("Here's your plan.");
+  await expect(h1(page)).toHaveText("Here's what you'd propose.");
   await page.goBack();
-  await expect(h1(page)).toHaveText("What would you change first?");
+  await expect(h1(page)).toHaveText("Which trend would you test first?");
   const other = await context.newPage();
   await other.goto(page.url());
   await expect(h1(other)).toHaveText("What does our best ad say?");
@@ -66,7 +69,7 @@ test("the whole journey works from the keyboard", async ({ page }) => {
     await page.keyboard.press("Enter");
   }
   await expect(h1(page)).toBeFocused();
-  await expect(h1(page)).toHaveText("Here's your plan.");
+  await expect(h1(page)).toHaveText("Here's what you'd propose.");
 });
 
 for (const width of [320, 375, 768, 1280])
@@ -83,15 +86,15 @@ for (const width of [320, 375, 768, 1280])
 for (const [width, height] of [[1280, 720], [375, 667]] as const)
   test(`what a press did is on the screen, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.locator("#s-answer").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
+    await page.locator("#s-sort").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
     await page.locator("#next").click();
-    await page.locator("#f-page").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
-    await page.locator("#f-headline").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
+    await page.locator("#turn").click(); await expect(page.locator("#check")).toBeInViewport({ ratio: 1 });
+    await page.locator("#check").click(); await expect(h1(page)).toBeInViewport({ ratio: 1 }); await expect(h1(page)).toBeFocused(); await expect(page.locator(".found section").first()).toBeInViewport({ ratio: 1 });
     await page.locator("#next").click();
-    for (const t of ["picture", "deadline", "page"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".halves")).toBeInViewport({ ratio: 1 }); await expect(page.locator("#out")).toBeInViewport({ ratio: 1 }); }
+    for (const t of ["you", "deadline", "proof"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".halves")).toBeInViewport({ ratio: 1 }); await expect(page.locator("#out")).toBeInViewport({ ratio: 1 }); }
     await page.locator("#out").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
     await page.locator("#next").click();
-    for (const t of ["page", "deadline", "picture"]) { await page.locator(`#p-${t}`).click(); await expect(page.locator(".why")).toBeInViewport({ ratio: 1 }); }
+    for (const t of ["proof", "deadline", "you"]) { await page.locator(`#p-${t}`).click(); await expect(page.locator(".why")).toBeInViewport({ ratio: 1 }); }
   });
 
 test("nothing leaves the page", async ({ page }) => {

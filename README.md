@@ -1,6 +1,6 @@
 # ProductFoundry
 
-**What does our best ad say? The numbers are in a dashboard and the words are in screenshots. Put them together, find what really works, and pick what to change.**
+**What does our best ad say? The numbers are in a dashboard and the words are in screenshots. Turn them into text, connect the two, and test what you learn.**
 
 > Portfolio project. **Fictional companies, synthetic data, built from scratch.** No employer code, data, or branding. **All AI output is simulated**: it was written in advance and labeled. No model is called, and no account, API key, or paid service is needed.
 
@@ -11,13 +11,13 @@
 ## The front page
 Five screens, on a made-up recipe app called Larder:
 
-1. **The ask.** Nobody can say what the best ad says. Decide what to do first.
-2. **Read it.** The simulated AI turned a screenshot into fields and got one wrong. Find it. A rule counts the letters and finds text that gets cut off.
-3. **Compare.** The words and the numbers are in one place. See what the good ads share, then take out the biggest one and see whether it still holds.
+1. **The sheet.** It has a column for everything except what an ad says. That's in a screenshot. Decide what to do first.
+2. **First pass.** The simulated AI turns a screenshot into text, and rules check every ad. Some are cut off, one isn't showing and one never ran.
+3. **Ask it.** The numbers are connected. Ask what the good ads share, then take out the biggest one and see whether the trend still holds.
 4. **Pick one.** The AI goes by the biggest average, which is the one that falls apart. Agree or not, say why.
-5. **The plan.** What to change, on which ads, what could be wrong, and who did what. Save it as a file.
+5. **The test.** An old headline against a new one, what each result means, what to fix now, and who did what. Save it as a file.
 
-Every number shown is worked out from the 12 ads in `prototypes/ads/data.ts`. The rules are in `prototypes/ads/model.ts`.
+Every number shown is worked out from the 14 ads in `prototypes/ads/data.ts`. The rules are in `prototypes/ads/model.ts`.
 
 ## The two earlier versions
 Both run on the same rules in `src/core`. The second version asks for three decisions and a reason, and its saved record says which lines are yours, which the demo filled in, which the simulated AI suggested, and what nobody checked. The first version also lets you classify every statement, reword requirements and respond to each risk.

@@ -72,8 +72,12 @@
 - Links shared before the change hold a step name only the second version has, so the front page sends those there.
 
 ## ADR-022: The averages mislead on purpose
-- One holiday ad makes deadlines look best and hides what pictures do. The simulated AI goes by the averages. Taking that ad out is one press, and two ads that ran with and without a picture give a fair comparison. A page of its own also looks good, but nothing ran both ways, so the page says it isn't proven. Every verdict is worked out from the data. Rejected: one right answer. Pictures have the better proof and pages the bigger estimate.
+- One holiday ad makes deadlines look best and hides what talking to the reader does. The simulated AI goes by the averages. Taking that ad out is one press, and two ads that ran with two headlines give a fair comparison. Proof also looks good, but nothing ran both ways, so the page says it isn't proven. Every verdict is worked out from the data. Rejected: one right answer. Talking to the reader has the fairer comparison, and proof the bigger estimate.
 - Limit: a real decision would also ask whether differences this size could be chance. The page doesn't, and says its estimates aren't promises.
+
+## ADR-023: Follow the order the work really happened in
+- The first draft asked the visitor to catch a number the AI misread. The author said that isn't what happened. It was a sheet with everything in it but the words, then screenshots into text, a first pass against the standards, the numbers connected, questions, and a proposal to test new copy. The screens now go in that order. The misread is gone, and the trends are about the words, because the words are what the test changes.
+- The test changes only the headline. The text that was cut off is fixed in both versions, or the result couldn't say which change did it.
 
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

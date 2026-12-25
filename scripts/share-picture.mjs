@@ -15,7 +15,7 @@ body { width: 1200px; height: 630px; padding: 64px 72px; background: #12382b; co
 h1 { font-size: 92px; line-height: 1.04; text-wrap: balance; font-weight: 700; letter-spacing: -0.02em; }
 h1 b { display: block; font-weight: inherit; color: #ffcf1a; }
 p { font-size: 34px; font-weight: 600; } small { display: block; margin-top: 10px; font-size: 26px; font-weight: 500; }
-</style><div class="brand"><i></i>ProductFoundry</div><h1>What does our best ad say?<b>Nobody could tell you.</b></h1><p>Check what the AI read, then find what works.<small>Made-up company, simulated AI.</small></p>`;
+</style><div class="brand"><i></i>ProductFoundry</div><h1>What does our best ad say?<b>Nobody could tell you.</b></h1><p>Turn screenshots into text. Find the trend. Test it.<small>Made-up company, simulated AI.</small></p>`;
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL ?? "chrome" });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
