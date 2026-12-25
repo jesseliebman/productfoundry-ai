@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { addWords, BASELINE, decided, FACT, factsFor, HUNCH, judge, leaveOut, markTried, MEETING_CLAIMS, pointTo, putBack, rating, reasonGap, oldReason, sayItWorks, SHORT, specified, statement, verdict, withFraming, withOption, withProblem } from "../prototypes/experience/story";
 import { exportMarkdown } from "../src/core/export";
-import { activeCriteria, activeRequirements, aiRecommendation, banner, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
+import { activeCriteria, activeRequirements, againstNow, aiRecommendation, banner, claim, contributions, fromLink, KEY, requirements, review, setDecisionRationale, standing } from "../src/core/flow";
 import { decisions, NO_COUNT, SOURCE_LABEL, testRule } from "../src/core/record";
 import type { State } from "../src/core/types";
 import { canExport, validate } from "../src/core/validate";
@@ -277,11 +277,24 @@ describe("experience prototype: leaving things out", () => {
 describe("experience prototype: the evidence against, and how a test decides", () => {
   const picked = (f: string, o: string) => pointTo(withOption(withProblem(judge(withFraming("F1"), "assumption"), f), o), factsFor(scenario.options.find((x) => x.id === o)!, f)[0]!);
   /** ND-04 */
+  it("the fact against the problem never says a part of the fix isn't there, for every problem, fix and set of parts", () => {
+    const named = new Set<string>();
+    for (const f of scenario.framings) for (const o of scenario.options) for (let mask = 0; mask < 2 ** o.requirements.length; mask++) {
+      const kept = o.requirements.filter((_, i) => !(mask & (1 << i)));
+      const s = o.requirements.reduce((x, r, i) => (mask & (1 << i) ? leaveOut(x, r.id) : x), picked(f.id, o.id));
+      const part = o.test ? undefined : kept.find((r) => r.evidence.includes(f.against!.id));
+      expect(againstNow(s)).toBe(part ? `"${part.title}" is for that.` : f.against!.still);
+      if (part) named.add(part.id);
+    }
+    expect([...named]).toContain("O1-R2");
+  });
+  /** ND-04 */
   it.each(scenario.framings.map((f) => [f.id, f] as const))("%s has an observed fact against it, and the record repeats it", (id, f) => {
     expect(statement(f.against!.id)).toMatchObject({ id: "S03", sourceType: "observation" });
     expect(FACT.S03).toMatch(/^58% /);
     const md = exportMarkdown(picked(id, "O1"))!;
-    expect(md).toContain(`- The strongest fact against it: S03: ${statement("S03").text} ${f.against!.still}`);
+    expect(md).toContain(`- The strongest fact against it: S03: ${statement("S03").text} "Hand a step to somebody" is for that.`);
+    expect(exportMarkdown(leaveOut(picked(id, "O1"), "O1-R2"))!).toContain(`- The strongest fact against it: S03: ${statement("S03").text} ${f.against!.still}`);
     // The same fact can't sit on both sides without a word about why.
     expect(md.includes("It is listed above too")).toBe(f.supports.includes("S03"));
   });
@@ -317,8 +330,8 @@ describe("experience prototype: the evidence against, and how a test decides", (
   /** ND-07 */
   it("asks the QueryForge question the way the homepage does", () => {
     const src = readFileSync("prototypes/experience/flow.ts", "utf8");
-    expect(src).toContain('"Which channels bring customers who stick around?", "QueryForge"');
-    expect(src).not.toContain("Which customers stick around?");
+    expect(src).toContain('"Which stores are people heading to?", "QueryForge"');
+    expect(src).not.toMatch(/stick around/);
   });
 });
 

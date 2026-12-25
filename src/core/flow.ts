@@ -265,6 +265,13 @@ export function banner(s: State, sc: Scenario = defaultScenario): Banner | null 
   return gone === "part" ? { kind: "so-so", said: "Your fix helps, but part of it is gone." } : { kind: "good", said: "Your fix goes right at the problem." };
 }
 
+/** What to say beside the strongest fact against the problem. A part still in the fix because of that fact is named; otherwise the fact still stands. A test fixes nothing yet. */
+export function againstNow(s: State, sc: Scenario = defaultScenario): string {
+  const a = sc.framings.find((x) => x.id === s.problem.framingId)?.against, o = optionOf(s, sc);
+  const part = o && !o.test && a && activeRequirements(s, sc).find((r) => o.requirements.find((x) => x.id === r.id)!.evidence.includes(a.id));
+  return part ? `"${part.title}" is for that.` : a?.still ?? "";
+}
+
 export interface StepStatus {
   complete: boolean;
   unlocked: boolean;

@@ -86,3 +86,6 @@ Type check clean. 196 unit tests pass. 98 browser tests pass in Chromium against
 - **The earlier versions:** their own browser tests, unchanged, at their new addresses. Links shared from the old front page still open the second version.
 
 Not done: Firefox and WebKit (the other-browsers workflow runs on a pull request), a real phone, a real screen reader, or somebody seeing it for the first time.
+
+## A link and a contradiction (2026-12-25)
+Type check clean. 197 unit tests and 98 browser tests pass in Chrome against the production build. The link to QueryForge asks the homepage's question. In the second version, the line under the fact against the problem follows from the parts still in the fix, checked for every problem, fix and set of parts.
