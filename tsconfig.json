@@ -13,5 +13,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "e2e", "e2e-ads", "e2e-prototype", "prototypes", "ai-test", "vite.config.ts", "playwright.config.ts"]
+  "include": ["tests", "e2e", "prototypes", "ai-test", "vitest.config.ts", "playwright.config.ts"]
 }

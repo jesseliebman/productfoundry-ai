@@ -1,7 +1,7 @@
-import "../experience/style.css";
+import "./frame.css";
 import "./style.css";
-import { el } from "../../src/ui/dom";
-import { createFlow, onward, PORTFOLIO, title, type Kid } from "../experience/flow";
+import { el } from "./dom";
+import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
 import { ADS, COLUMNS, COMPANY, SAMPLE, type Ad } from "./data";
 import { AI_PICK, allowed, BROKEN, byId, compare, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, METRIC, pickOf, plan, planFile, PROBLEMS, rate, reason, running, START, targets, toAddress, TOP, TOP_WHY, TRAITS, verdict, type Kind, type Problem, type State, type Trait } from "./model";
 

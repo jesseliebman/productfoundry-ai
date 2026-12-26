@@ -1,4 +1,4 @@
-/* Only what the shared look in ../experience/style.css doesn't have. */
+/* Only what the frame and look in frame.css doesn't have. */
 .claim:has(.sheet) { max-width: 860px; } .sheet { width: 100%; border-collapse: collapse; background: #fff; font-size: 16px; line-height: 1.3; } .sheet caption { text-align: left; margin-bottom: 8px; font-size: 17px; } .sheet th, .sheet td { text-align: left; border: 1px solid var(--line); padding: 7px 12px; font-weight: 400; } .sheet thead th { font-weight: 600; background: var(--bone); } .thumb { display: inline-block; background: repeating-linear-gradient(135deg, #f4f3ee 0 6px, #e6e3d9 6px 12px); border: 1px solid var(--edge); border-radius: 4px; padding: 2px 8px; }
 .after { margin-top: 16px; }
 .real { margin-top: 16px; } .real a { display: inline-block; padding: 8px 0; text-underline-offset: 4px; }

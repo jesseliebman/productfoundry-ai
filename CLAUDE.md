@@ -1,6 +1,6 @@
 # ProductFoundry
 
-It turns screenshots of ads into text, connects them to the numbers, and proposes a test. The company, data and AI output are made up. The front page is in `prototypes/ads/`, the second version in `prototypes/experience/`, and the first version in `src/`.
+It turns screenshots of ads into text, connects them to the numbers, and proposes a test. The company, data and AI output are made up. There is one version, in `prototypes/ads/`. The test of a real AI is a page in it, at `ai-test/`.
 
 ## The job
 - This is a round of small, specific changes. Don't rebuild a screen, rename a product or add a concept unless the task says to.
@@ -23,15 +23,13 @@ Node 22 or later.
 npm ci              # install
 npm run typecheck
 npm test            # unit tests
-npm run build       # all three versions into dist/, then checks them
-npm run e2e         # builds again, then tests in installed Chrome, all three versions
+npm run build       # writes dist/, then checks it
+npm run e2e         # builds again, then tests in installed Chrome
 npm run preview     # serves dist/ at http://localhost:4173
-npm run dev                  # the front page, at http://localhost:5173
-npm run dev:second-version
-npm run dev:first-version
+npm run dev         # http://localhost:5173
 ```
 
-To test the `dist/` you already built: `E2E_BUILT=1 npm run e2e`. For one version: `npm run e2e -- --project="front page"` (or `"second version"`, `"first version"`). Run all three before you finish.
+To test the `dist/` you already built: `E2E_BUILT=1 npm run e2e`.
 
 ## Before you finish
 1. Run the type check, unit tests, build and browser tests, in that order. All four have to pass.
@@ -40,6 +38,7 @@ To test the `dist/` you already built: `E2E_BUILT=1 npm run e2e`. For one versio
 
 ## Keep these
 A change that weakens one of these needs Jesse's say.
+- One version. A new idea is a path in this app, never a second app beside it.
 - "It falls apart."
 - "5 had a problem, and nobody knew."
 - Choosing before being graded.

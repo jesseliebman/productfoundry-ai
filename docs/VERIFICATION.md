@@ -121,3 +121,11 @@ Type check clean. 220 unit tests pass, and 1 is skipped because its private word
 - **Looked at:** the new page, the first pass and the last step, at 345x740 and 1440x900.
 
 Not done: real screenshots, a model from another company, a proper test of cost and time, Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## One version (2026-12-26)
+Type check clean. 44 unit tests pass, and 1 is skipped because its private word list isn't in the repo. 36 browser tests pass in Chrome against the production build. The counts are lower because the two older apps and their tests are gone.
+
+- **Nothing on the page changed:** 40 pictures of the demo and the AI test page, at 345x740 and 1440x900, match pixel for pixel before and after the unused styles were taken out.
+- **Old addresses:** both older addresses, and links shared when the second version was the front page, open the demo.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.

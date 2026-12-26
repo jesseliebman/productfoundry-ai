@@ -212,5 +212,20 @@ describe("ads demo: the visitor decides", () => {
     expect(allowed(fromAddress(new URLSearchParams("start=x&trait=y&pick=toString&why=z")))).toBe(0);
     expect(fromAddress(new URLSearchParams("pick=you&why=toString")).why).toBeUndefined();
   });
-  it("makes no network call and never injects markup", () => expect(["data.ts", "model.ts", "main.ts"].map(src).join("\n")).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/));
+  it("makes no network call and never injects markup", () => expect(["data.ts", "model.ts", "main.ts", "flow.ts", "dom.ts"].map(src).join("\n")).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/));
 });
+
+describe("what a shared link shows", () => {
+  const html = src("index.html"), site = "https://jesseliebman.github.io/productfoundry-ai/";
+  it("has every tag, with absolute addresses", () => {
+    const tag = (name: string) => new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`).exec(html)?.[1];
+    for (const t of ["og:title", "og:description", "og:image:alt", "description"]) expect(tag(t), t).toBeTruthy();
+    expect(tag("og:type")).toBe("website"); expect(tag("og:url")).toBe(site); expect(tag("og:image")).toBe(`${site}share.png`); expect(tag("twitter:card")).toBe("summary_large_image");
+    expect(html).toContain(`<link rel="canonical" href="${site}" />`); expect(html).toMatch(/<link rel="icon" href="\.\/icon\.svg"/);
+    expect(html).not.toContain("ProductFoundry AI");
+  });
+  it("has a picture that is 1200x630 and under 300KB", () => { const png = readFileSync("prototypes/ads/public/share.png"); expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]); expect(png.length).toBeLessThan(300_000); });
+});
+
+it("asks the QueryForge question the way the homepage does", () => { expect(src("flow.ts")).toContain('"Which stores are people heading to?", "QueryForge"'); expect(src("flow.ts")).not.toMatch(/stick around/); });
+it("never sends anybody to another version, or names one", () => { for (const f of ["main.ts", "data.ts", "model.ts", "flow.ts", "index.html", "ai-test/main.ts"]) expect(src(f), f).not.toMatch(/(first|second|earlier|older)[ -]version/i); });

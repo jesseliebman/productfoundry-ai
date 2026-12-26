@@ -149,5 +149,10 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Rejected:** raising the limit.
 **Cost:** the end of the demo doesn't repeat that its own AI is simulated. The header still says so on every step.
 
+## ADR-035: One version
+**Chosen:** the ads demo is the whole app. This replaces ADR-013, and the part of ADR-021 that kept the older apps. The author found them hard to follow, and nothing in the demo led to them. The case study's one link to them is gone too. Old addresses lead to the demo, and the code stays in git at `8c57a0e`. ADR-001 to ADR-020 are about the older apps.
+**Rejected:** bringing the setup story in as a side path. It's a different company and a different question, and the demo already shows choosing, giving a reason and setting a rule before the test.
+**Cost:** the six-step decision record, with its who-decided-what labels on every line, is no longer online. Its tests went with it. The proposal still says who decided what.
+
 ## Later
-LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.
+Try a real AI on real screenshots.

@@ -1,231 +1,201 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { scenario as sc } from "../src/data/scenario";
-import { aiRecommendation, STEPS } from "../src/core/flow";
 
-/**
- * Real-browser tests of the production build: the keyboard journey, the downloaded record,
- * axe with colour contrast, reflow, and that nothing leaves the page.
- */
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
-const framing = sc.framings[0]!;
-const rec = aiRecommendation(framing.id, sc)!;
-const other = sc.options.find((o) => o.id !== rec.optionId)!;
-const evidenceFor = (f: typeof framing) => f.supports.filter((id) => sc.statements.find((s) => s.id === id)!.kind === "evidence");
-
-/** Presses a key on a focused control: proof it works without a mouse. */
-async function press(page: Page, selector: string, key = "Space") {
-  const c = page.locator(selector);
-  await c.focus();
-  await expect(c).toBeFocused();
-  await page.keyboard.press(key);
-}
-const gate = (page: Page) => page.locator(".gate");
-const heading = (page: Page) => page.locator("#step-heading");
-
-async function classifyAll(page: Page) {
-  for (const st of sc.statements) await press(page, `#cls-${st.id}-${st.kind}`);
-}
-async function goNext(page: Page, n: number) {
-  await press(page, "#next", "Enter");
-  await expect(heading(page)).toHaveText(`Step ${n}: ${STEPS[n - 1]}`);
-  await expect(heading(page)).toBeFocused();
-}
-async function defineProblem(page: Page) {
-  await press(page, `#adopt-${framing.id}`, "Enter");
-  for (const id of evidenceFor(framing).slice(0, 3)) await press(page, `#cite-${id}`);
-  await page.locator("#problem-why").fill("These cited observations are the strongest evidence we have.");
+test.beforeEach(async ({ page }) => { await page.goto("./"); });
+const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
+const PATH = [["#s-words"], ["#turn", "#check"], ["#t-deadline", "#out"], ["#p-you", "#w-twins"]];
+async function walk(page: Page, path = PATH, each?: () => Promise<void>) {
+  for (const step of path) { await each?.(); for (const c of step) { await page.locator(c).click(); await each?.(); } await page.locator("#next").click(); }
+  await each?.();
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+test("a first-time visitor gets from the sheet to a proposal they can save", async ({ page }) => {
+  await expect(page.locator("#next")).toBeHidden();
+  await walk(page);
+  await expect(page.locator("#plan")).toContainText("Test this: say “you” in the headline.");
+  await expect(page.locator("#older, .mine, #all")).toHaveCount(0);
+  const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
+  const saved = readFileSync(await file.path(), "utf8");
+  expect(saved).toContain("# Test this: say “you” in the headline");
+  expect(saved).toContain("You: the trend and the reason. The trend is not the one the AI picked.");
+  expect(saved).toContain("The app: first ad, test size, pass mark.");
+  await expect(page.locator(".who-chose li")).toHaveCount(3);
+  await expect(page.locator("#built")).toHaveAttribute("href", /stories\/best-ad\/$/);
 });
 
-test.describe("the whole journey, by keyboard", () => {
-  test("six steps, a modified and a rejected requirement, an exported record that traces back", async ({ page }) => {
-    // 1 Frame
-    await expect(heading(page)).toHaveText(`Step 1: ${STEPS[0]}`);
-    await expect(page.locator("#next")).toBeDisabled();
-    await expect(gate(page)).toContainText("To continue:");
-    await classifyAll(page);
-    await goNext(page, 2);
-
-    // 2 Define
-    await defineProblem(page);
-    await goNext(page, 3);
-
-    // 3 Decide: the AI's recommendation is shown and followed
-    await expect(page.locator("body")).toContainText("Rule: highest fit, then lower effort.");
-    await press(page, `#choose-${rec.optionId}`, "Enter");
-    await page.locator("#decision-why").fill("The recommendation fits our problem and the effort is reasonable.");
-    for (const id of await page.locator('input[id^="disp-"][id$="-validate"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-    await goNext(page, 4);
-
-    // 4 Specify: accept one, modify one, reject one, each with its required reason
-    const reqs = sc.options.find((o) => o.id === rec.optionId)!.requirements;
-    await press(page, `#rv-${reqs[0]!.id}-accepted`);
-    await press(page, `#rv-${reqs[1]!.id}-modified`);
-    await expect(page.locator("#next")).toBeDisabled();
-    await page.locator(`#rt-${reqs[1]!.id}`).fill("Show the group plan to everyone, with the owner named.");
-    await page.locator(`#rr-${reqs[1]!.id}`).fill("Owner needs to be visible.");
-    await press(page, `#rv-${reqs[2]!.id}-rejected`);
-    await page.locator(`#rr-${reqs[2]!.id}`).fill("Out of scope for this release.");
-    await goNext(page, 5);
-
-    // 5 Prototype: it exists, and the visitor verifies every criterion
-    await expect(page.getByRole("group", { name: "Interactive prototype" })).toBeVisible();
-    for (const id of await page.locator('input[id^="ver-"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-    await goNext(page, 6);
-
-    // 6 Validate: risks, then the export
-    for (const id of await page.locator('input[id^="risk-"][id$="-mitigate"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-    await press(page, "#export", "Enter");
-    const md = page.locator("pre.md");
-    await expect(md).toContainText("Traceability");
-    await expect(md).toContainText("Owner needs to be visible.");
-    await expect(md).toContainText("Out of scope for this release.");
-
-    // The downloaded file is the same record
-    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Download \.md/ }).click()]);
-    expect(file.suggestedFilename()).toMatch(/\.md$/);
-    const text = readFileSync((await file.path())!, "utf8");
-    expect(text).toContain("Traceability");
-    expect(text).toContain("Show the group plan to everyone, with the owner named.");
-  });
-
-  test("overriding the AI needs a real rationale, and the record says it was an override", async ({ page }) => {
-    await classifyAll(page);
-    await goNext(page, 2);
-    await defineProblem(page);
-    await goNext(page, 3);
-    await press(page, `#choose-${other.id}`, "Enter");
-    await expect(page.locator("body")).toContainText("Overrode the AI recommendation");
-    await page.locator("#decision-why").fill("too short");
-    await expect(page.locator("#next")).toBeDisabled();
-    await page.locator("#decision-why").fill("I am overriding because reach matters more to us than effort right now.");
-    for (const id of await page.locator('input[id^="disp-"][id$="-validate"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-    await expect(page.locator("#next")).toBeEnabled();
-  });
-
-  test("a locked step cannot be reached by clicking the step list; Reset starts over", async ({ page }) => {
-    const locked = page.locator("button.stepbtn[disabled]");
-    expect(await locked.count()).toBeGreaterThan(0);
-    await classifyAll(page);
-    await page.getByRole("button", { name: "Reset" }).click();
-    await expect(heading(page)).toHaveText(`Step 1: ${STEPS[0]}`);
-    await expect(page.locator("input:checked")).toHaveCount(0);
-  });
-
-  test("typing in a text field keeps focus through the re-render", async ({ page }) => {
-    await classifyAll(page);
-    await goNext(page, 2);
-    await page.locator(`#adopt-${framing.id}`).click();
-    const box = page.locator("#problem-why");
-    await box.click();
-    await page.keyboard.type("keeps my place while I type");
-    await expect(box).toBeFocused();
-    await expect(box).toHaveValue("keeps my place while I type");
-  });
+test("the first pass finds what the sheet didn't say", async ({ page }) => {
+  await page.locator("#s-words").click(); await page.locator("#next").click();
+  await expect(page.locator(".fields")).toHaveCount(0);
+  await page.locator("#turn").click();
+  await expect(page.locator(".fields")).toContainText("74 characters");
+  await expect(page.locator("#next")).toBeHidden();
+  await page.locator("#check").click();
+  await expect(h1(page)).toHaveText("The sheet said all 14 were live.");
+  await expect(page.locator(".found section")).toHaveCount(3);
+  await expect(page.locator(".found")).toContainText("Tea class");
 });
 
-test.describe("accessibility in a real browser, including colour contrast", () => {
-  async function audit(page: Page) {
-    const r = await new AxeBuilder({ page }).withTags(WCAG).analyze();
-    expect(r.violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
-  }
-  test("axe on every step, with the AI differing from the visitor and an override", async ({ page }) => {
-    await audit(page); // step 1, empty
-    await classifyAll(page);
-    await press(page, `#cls-S05-evidence`); // S05 is the deliberately mis-suggested statement
-    await audit(page);
-    await goNext(page, 2);
-    await audit(page);
-    await defineProblem(page);
-    await audit(page);
-    await goNext(page, 3);
-    await audit(page);
-    await press(page, `#choose-${other.id}`, "Enter");
-    await page.locator("#decision-why").fill("short");
-    await audit(page); // override banner, rationale too short
-    await press(page, `#choose-${rec.optionId}`, "Enter");
-    await page.locator("#decision-why").fill("The recommendation fits our problem and the effort is reasonable.");
-    for (const id of await page.locator('input[id^="disp-"][id$="-validate"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-    await goNext(page, 4);
-    const reqs = sc.options.find((o) => o.id === rec.optionId)!.requirements;
-    await press(page, `#rv-${reqs[1]!.id}-modified`);
-    await audit(page);
-    await press(page, `#rv-${reqs[0]!.id}-accepted`);
-    await page.locator(`#rt-${reqs[1]!.id}`).fill("Show the group plan to everyone, with the owner named.");
-    await page.locator(`#rr-${reqs[1]!.id}`).fill("Owner needs to be visible.");
-    await press(page, `#rv-${reqs[2]!.id}-rejected`);
-    await page.locator(`#rr-${reqs[2]!.id}`).fill("Out of scope for this release.");
-    await goNext(page, 5);
-    await audit(page);
-    for (const id of await page.locator('input[id^="ver-"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-    await goNext(page, 6);
-    await audit(page);
-    for (const id of await page.locator('input[id^="risk-"][id$="-mitigate"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-    await press(page, "#export", "Enter");
-    await expect(page.locator("pre.md")).toBeVisible();
-    await audit(page);
-  });
+test("taking out the best ad turns the deadline result around", async ({ page }) => {
+  await walk(page, PATH.slice(0, 2));
+  await page.locator("#t-deadline").click();
+  await expect(page.locator(".halves")).toContainText("37");
+  await expect(page.locator(".bars li")).toHaveCount(12);
+  await page.locator("#out").click();
+  await expect(page.locator(".halves")).toContainText("14");
+  await expect(page.locator(".told")).toContainText("It falls apart.");
+  await expect(page.locator(".bars li")).toHaveCount(11);
 });
 
-test.describe("reflow", () => {
-  for (const width of [320, 375]) {
-    test(`no horizontal page scroll at ${width}px on any step`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 700 });
-      await page.goto("./");
-      const check = async (label: string) => {
-        const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-        const wide = sw <= cw ? [] : await page.evaluate((limit) => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > limit + 0.5).slice(0, 6).map((e) => `${e.tagName.toLowerCase()}.${e.className} right=${Math.round(e.getBoundingClientRect().right)}`), cw);
-        expect(sw, `${label} at ${width}px; wider than the screen: ${wide.join(" | ")}`).toBeLessThanOrEqual(cw);
-      };
-      await check("step 1");
-      await classifyAll(page);
-      await goNext(page, 2);
-      await check("step 2");
-      await defineProblem(page);
-      await goNext(page, 3);
-      await check("step 3");
-      await press(page, `#choose-${rec.optionId}`, "Enter");
-      await page.locator("#decision-why").fill("The recommendation fits our problem and the effort is reasonable.");
-      for (const id of await page.locator('input[id^="disp-"][id$="-validate"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-      await goNext(page, 4);
-      await check("step 4");
-      const reqs = sc.options.find((o) => o.id === rec.optionId)!.requirements;
-      for (const r of reqs) await press(page, `#rv-${r.id}-accepted`);
-      await goNext(page, 5);
-      await check("step 5");
-      for (const id of await page.locator('input[id^="ver-"]').evaluateAll((l) => l.map((e) => e.id))) await press(page, `#${id}`);
-      await goNext(page, 6);
-      await check("step 6");
-    });
+test("nobody gets past Ask it without taking out Holiday pies", async ({ page }) => {
+  await walk(page, PATH.slice(0, 2));
+  const fill = (c: string) => page.locator(c).evaluate((e) => getComputedStyle(e).backgroundColor);
+  await page.locator("#t-you").click();
+  await expect(page.locator("#next")).toBeHidden();
+  await expect(page.locator("#hint")).toHaveText("Take out Holiday pies first.");
+  await expect(page.locator(".progress button").nth(3)).toBeDisabled();
+  expect(await fill("#out")).toBe("rgb(18, 56, 43)");
+  expect(await fill("#t-you")).not.toBe("rgb(18, 56, 43)");
+  await page.reload();
+  await expect(page.locator("#next")).toBeHidden();
+  await page.locator("#out").click();
+  await expect(page.locator("#next")).toBeVisible();
+  await expect(page.locator(".chart")).toContainText("96 of 276 signups");
+  // Somebody who only asks about "you" is told where to see one fall apart.
+  await expect(page.locator(".chart")).toContainText("Now ask about ads with a deadline. That one falls apart.");
+  // Once is enough, even after a reload with it back in.
+  await page.locator("#out").click(); await expect(page.locator("#next")).toBeVisible();
+  await page.reload(); await expect(page.locator("#next")).toBeVisible();
+});
+
+test("agreeing with the AI takes one press for the reason, and every reason is in view", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  await walk(page, PATH.slice(0, 3));
+  await page.locator("#p-deadline").click();
+  await expect(page.locator("#why-h")).toHaveText("You agreed with the AI. Why?");
+  for (const r of await page.locator(".reason").all()) await expect(r).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#next")).toBeHidden();
+  await page.locator("#w-average").click();
+  await expect(page.locator("#next")).toBeVisible();
+});
+
+test("each verdict folds the rest away, and it stays open once opened", async ({ page }) => {
+  await walk(page, PATH.slice(0, 3));
+  await page.locator("#p-you").click();
+  const more = page.getByText("1 time in 330");
+  await expect(more).toBeHidden();
+  await page.getByText("How sure is this?").click();
+  await expect(more).toBeVisible();
+  await page.locator("#w-twins").click();
+  await expect(more).toBeVisible();
+});
+
+test("the proposal is short on a phone, and a rating says it can't run yet", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  await walk(page, PATH.slice(0, 3));
+  for (const [t, why] of ["you", "deadline", "rating"].flatMap((t) => [[t, "average"], [t, "hunch"]] as const)) {
+    await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
+    await expect(page.locator("#plan details[open]")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1700);
+    if (t === "rating") await expect(page.locator(".needs")).toContainText("This can't run until somebody has a real rating and legal has checked it.");
+    await page.locator("#again").click();
   }
 });
 
-test.describe("privacy and safety", () => {
-  test("makes no requests beyond the app's own files, and stores nothing", async ({ page }) => {
-    const external: string[] = [];
-    page.on("request", (r) => {
-      const u = new URL(r.url());
-      if (u.hostname !== "127.0.0.1" && u.protocol.startsWith("http")) external.push(r.url());
-    });
-    await page.goto("./");
-    await classifyAll(page);
-    await goNext(page, 2);
-    await defineProblem(page);
-    expect(external).toEqual([]);
-    expect(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)).toBe(0);
+test("agreeing with the AI is allowed, and the proposal says the numbers don't back it", async ({ page }) => {
+  await walk(page, [...PATH.slice(0, 3), ["#p-deadline", "#w-hunch"]]);
+  await expect(page.locator(".in")).toContainText("the numbers don't back it");
+  await expect(page.locator("#plan")).toContainText("No fact is behind this yet.");
+  await expect(page.locator("#plan")).toContainText("No gain we can show.");
+});
+
+for (const [trait, why] of [["you", "twins"], ["you", "average"], ["deadline", "hunch"], ["rating", "average"]] as const)
+  test(`the saved plan says everything the screen does: ${trait}, ${why}`, async ({ page }) => {
+    await walk(page, [...PATH.slice(0, 3), [`#p-${trait}`, `#w-${why}`]]);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
+    const saved = readFileSync(await file.path(), "utf8");
+    const screen = await page.locator(".in > .sub, #plan p, #plan li").allTextContents();
+    expect(screen.length).toBeGreaterThan(15);
+    for (const line of screen) expect(saved).toContain(line);
   });
 
-  test("markup typed into a field is shown as text, never run", async ({ page }) => {
-    await classifyAll(page);
-    await goNext(page, 2);
-    await page.locator(`#adopt-${framing.id}`).click();
-    await page.locator("#problem-text").fill('<img src=x onerror="window.__pwned=1">hello');
-    await expect(page.locator("#app img")).toHaveCount(0);
-    expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+test("the page says how often luck would do it, and sets the rule before the test", async ({ page }) => {
+  await walk(page, PATH.slice(0, 2));
+  for (const [t, odds] of [["you", "1 time in 330"], ["deadline", "40 times in 100"], ["rating", "1 time in 165"]] as const) {
+    await page.locator(`#t-${t}`).click();
+    if (t === "you") await page.locator("#out").click();
+    await expect(page.locator(".told")).toContainText(odds);
+  }
+  await page.locator("#next").click();
+  await page.locator("#p-you").click(); await page.locator("#w-twins").click(); await page.locator("#next").click();
+  await expect(page.locator("#plan")).toContainText("Show each version to 25,000 people");
+  await expect(page.locator("#plan")).toContainText("at least 50 more people");
+  await expect(page.locator("#plan")).toContainText("Maybe 5 to 135 more signups.");
+});
+
+test("a reload keeps your place, and a shared link starts at the beginning", async ({ page, context }) => {
+  await walk(page);
+  await page.reload();
+  await expect(h1(page)).toHaveText("Here's what you'd propose.");
+  await page.goBack();
+  await expect(h1(page)).toHaveText("Which trend would you test first?");
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await expect(h1(other)).toHaveText("What does our best ad say?");
+  await expect(other.locator("[aria-pressed=true]")).toHaveCount(0);
+});
+
+test("the whole journey works from the keyboard", async ({ page }) => {
+  for (const c of [...PATH.flatMap((step) => [...step, "#next"])]) {
+    await page.locator(c).focus();
+    await expect(page.locator(c)).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  await expect(h1(page)).toBeFocused();
+  await expect(h1(page)).toHaveText("Here's what you'd propose.");
+});
+
+for (const width of [320, 375, 390, 768, 1280])
+  test(`every state passes axe and fits, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await walk(page, PATH, async () => {
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+    const unfold = () => page.locator("#plan details").evaluateAll((all) => all.forEach((d) => d.setAttribute("open", "")));
+    await unfold();
+    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // The other two proposals say different things, so they're checked too.
+    for (const [t, why] of [["deadline", "hunch"], ["rating", "average"]]) {
+      await page.locator("#again").click(); await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click(); await unfold();
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+    await page.locator(".progress button").nth(2).click();
+    await page.locator("#all-s").click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
+
+for (const [width, height] of [[1280, 720], [390, 844], [375, 667]] as const)
+  test(`what a press did is on the screen, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.locator("#s-sort").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
+    await page.locator("#next").click();
+    await page.locator("#turn").click(); await expect(page.locator("#check")).toBeInViewport({ ratio: 1 });
+    await page.locator("#check").click(); await expect(h1(page)).toBeInViewport({ ratio: 1 }); await expect(h1(page)).toBeFocused(); await expect(page.locator(".found section").first()).toBeInViewport({ ratio: 1 });
+    await page.locator("#next").click();
+    for (const t of ["you", "deadline", "rating"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".halves")).toBeInViewport({ ratio: 1 }); await expect(page.locator("#out")).toBeInViewport({ ratio: 1 }); }
+    await page.locator("#out").click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 });
+    for (const t of ["you", "deadline", "rating"]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".told")).toBeInViewport({ ratio: 1 }); }
+    await page.locator("#next").click();
+    for (const t of ["rating", "deadline", "you"]) { await page.locator(`#p-${t}`).click(); await expect(page.locator(".why")).toBeInViewport({ ratio: 1 }); }
+  });
+
+test("nothing leaves the page", async ({ page }) => {
+  const out: string[] = [];
+  page.on("request", (r) => { if (!r.url().startsWith("http://127.0.0.1") && !r.url().startsWith("blob:")) out.push(r.url()); });
+  await page.reload();
+  await walk(page);
+  expect(out).toEqual([]);
 });

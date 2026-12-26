@@ -1,4 +1,4 @@
-import { el } from "../../src/ui/dom";
+import { el } from "./dom";
 
 /**
  * One screen at a time. The button that moves you on is always in the same corner, and there is only ever one.
