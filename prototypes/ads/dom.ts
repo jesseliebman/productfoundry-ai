@@ -14,4 +14,3 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props =
   return node;
 }
 
-export const ul = (items: Child[], cls = "") => el("ul", cls ? { class: cls } : {}, ...items.map((i) => el("li", {}, i)));

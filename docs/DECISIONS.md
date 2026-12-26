@@ -39,7 +39,7 @@
 - Rejected: downloading Playwright's bundled browsers (large, and Chrome is on developers' machines and CI runners) and testing the dev server (visitors get the built artifact). Real Chrome gives colour contrast and layout, which jsdom cannot. Cost: Chrome only by default. A separate workflow runs the front page in Firefox and WebKit.
 
 ## ADR-012: The experience prototype is a separate build
-- Rejected: a second page inside the live build, which would publish it on the next merge. `npm run build` never includes it. It runs the live app's rules, checks and export, so it cannot drift from them, on its own scenario and phone. Cost: a second config. See [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
+- Rejected: a second page inside the live build, which would publish it on the next merge. `npm run build` never includes it. It runs the live app's rules, checks and export, so it cannot drift from them, on its own scenario and phone. Cost: a second config. See [PROTOTYPE_EXPERIENCE.md](https://github.com/jesseliebman/productfoundry-ai/blob/8c57a0e/docs/PROTOTYPE_EXPERIENCE.md), which is only in git now.
 
 ## ADR-013: The new design is the front page, and the first version stays
 - Replaces ADR-012's "not in the live build". One build makes both: the new design at `/`, the first version unchanged at `/first-version/`. Rejected: deleting the first version (it has the full classification, rewording and risk steps, which the new design leaves out) and a second repository (the shared rules would drift). The build checks which app is at the front and fails if it's wrong. Cost: two apps to keep working, and the folder is still called `prototypes`.
@@ -149,5 +149,32 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Rejected:** raising the limit.
 **Cost:** the end of the demo doesn't repeat that its own AI is simulated. The header still says so on every step.
 
+## ADR-035: A shared link opens where it was shared
+**Chosen:** a link opens on the step it was copied from. It says "The choices here came with the link", the proposal credits the link and not you, and "Start my own" clears it. Pick a trend or a reason and it's yours.
+**Rejected:** starting everybody at the first step, which kept other people's choices from being called yours but meant a finished test couldn't be shown to anyone. Also rejected: opening it with no label.
+**Cost:** somebody who opens a link to the end sees a verdict before choosing. Opening your own saved link also says the choices came with it, because the page can't tell.
+
+## ADR-036: Four steps, and one thing to look at on each screen
+**Chosen:** the sheet and the first pass are one step. Each press replaces what the last one showed, and Back goes through the parts. All three of Jesse's apps now have four steps, the same header with each step named on a phone, and the same words for the case study link, "How I made it".
+**Folded or cut:** the chart of every ad is one press away, beside the table. The line about Holiday pies is under "How sure is this?" The proposal keeps the headlines, why, and the test with its rule in the open. What to do next and who decided what are folded, and the saved file still has everything. How many ads a trend is for shows once it's picked.
+**Rejected:** cutting the check of all 14 ads, because "5 had a problem, and nobody knew" is the point of the step.
+**Cost:** the picture of one ad towering over the rest is no longer in view when the visitor is asked to take it out. The two big numbers and one sentence have to carry it. An old link to the first pass opens the start.
+
+## ADR-037: The links to the other apps are one line
+**Chosen:** each says the app's name. Jesse said buttons shouldn't run to two lines. All three apps do the same.
+**Rejected:** keeping the question each app answers, because no question and name fit on one line of a phone.
+**Cost:** the link says which app, not what it answers.
+
+## ADR-038: One version
+**Chosen:** the ads demo is the whole app. This replaces ADR-013, and the part of ADR-021 that kept the older apps. The author found them hard to follow, and nothing in the demo led to them. The case study's one link to them is gone too. Old addresses lead to the demo, and the code stays in git at `8c57a0e`. ADR-001 to ADR-020 are about the older apps.
+**Rejected:** bringing the setup story in as a side path. It's a different company and a different question, and the demo already shows choosing, giving a reason and setting a rule before the test.
+**Cost:** these are no longer online: sorting statements into evidence and guesses, comparing options, accepting or rewording drafted requirements, a small working model of the ones that were kept, and the full record that ties each requirement to its reason. Their tests went with them. The proposal still says who decided what.
+
+## ADR-039: It looks like a poster, and reads like the other apps
+**Chosen:** Jesse asked for each app to feel like its own product, and for all of them to be equally easy to read. This one has a green header, tall narrow headlines (Barlow Condensed) like the ones on an ad, and round shapes, on every screen size. On a phone, reading works the same in every app: 18 to read, 20 for small headlines, 16 for labels, 15 in the header, one typeface for reading, wide margins, and space instead of boxes. The phone header drops the line on what the demo does and the line on who made it. It keeps "Larder is made up. The AI is simulated."
+**Rejected:** a different size or layout of text for each app, because that is what made them hard to read. Cutting the line about what is made up. Hiding the links to the other two apps on a phone, because by name they take one short row.
+**Cost:** one more font to load (22 KB). A phone leaves out the "Kept in" column, and the link to the real story waits until the last step. The longest proposal is still a little taller, so its height limit went from 1,500 to 1,560.
+**Update (2026-12-26):** Jesse then saw lines that used to fit on one line of a phone wrap onto two or three. Reading went back to 17, small headlines to 18, and the side margins to 18, and headlines are 30 at most. A test lists lines that have to stay on one. Rejected: keeping 18 and cutting words, because the words are approved. Cost: the type is one size smaller than in the first version of this look.
+
 ## Later
-LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.
+Try a real AI on real screenshots.

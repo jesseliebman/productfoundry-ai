@@ -141,7 +141,7 @@ export const TOP_WHY = `${TOP.name} still brought ${TOP_BROUGHT}. Was it the hol
 export const TOP_NEXT = `Next, find out why ${TOP.name} worked. It brought ${TOP_BROUGHT}. Run it again in a week with no holiday.`;
 
 /** How far somebody can go. Nobody picks a trend before seeing what the top ad does to one. */
-export const allowed = (s: State) => (!s.start ? 0 : !s.checked ? 1 : !s.trait || !s.tried ? 2 : !reason(s) ? 3 : 4);
+export const allowed = (s: State) => (!s.start || !s.checked ? 0 : !s.trait || !s.tried ? 1 : !reason(s) ? 2 : 3);
 
 export const pickOf = (s: State, pick: Trait): State => (s.pick === pick ? s : { ...s, pick, why: undefined });
 export const RISK: Record<Trait, string> = {
@@ -173,10 +173,10 @@ export const NEEDS: Partial<Record<Trait, string>> = {
   rating: "This can't run until somebody has a real rating and legal has checked it.",
 };
 /** Who decided what: the line on the screen, then what the file adds to it. */
-export function credits(t: Trait): [string, string][] {
+export function credits(t: Trait, linked = false): [string, string][] {
   const { people, more, did } = SIZE[METRIC[t].of];
   return [
-    ["You: the trend and the reason.", `The trend is ${t === AI_PICK ? "the same one the AI picked" : "not the one the AI picked"}.`],
+    [linked ? "The link: the trend and the reason." : "You: the trend and the reason.", `The trend is ${t === AI_PICK ? "the same one the AI picked" : "not the one the AI picked"}.`],
     ["The app: first ad, test size, pass mark.", `That's the ad with the most views, ${count(people)} people for each version, and at least ${more} more who ${did}.`],
     ["The simulated AI: the new headline.", `${t === "rating" ? "It left the rating blank. " : ""}It also turned ${ADS.length} screenshots into text.`],
   ];
@@ -185,24 +185,24 @@ export function credits(t: Trait): [string, string][] {
 const RULES = `The rules checked every ad and found ${BROKEN.length} with a problem. They checked the new headline too.`;
 
 /** What the plan says. The screen and the saved file both read it from here, so they can't say different things. */
-export function plan(s: State) {
+export function plan(s: State, linked = false) {
   const why = reason(s), t = s.pick;
-  if (!t || !why || allowed(s) < 4) return null;
+  if (!t || !why || allowed(s) < 3) return null;
   const v = verdict(t), run = test(t);
   return {
     t, v, run, why, title: `Test this: ${lower(LABEL[t].do)}`,
-    doubt: v.kind === "bad" ? "It's yours, but the numbers don't back it." : undefined,
+    doubt: v.kind === "bad" ? linked ? "The numbers don't back it." : "It's yours, but the numbers don't back it." : undefined,
     start: `Start with the ${run.first.name.toLowerCase()} ad. People see it the most.`,
     notes: { now: "The text was cut off. It's shorter in both.", next: `Drafted by the simulated AI. It fits the rules.${t === "rating" ? " The sheet has no rating for this ad, so that part is blank." : ""}` },
     hunch: s.why === "hunch" ? "No fact is behind this yet." : undefined,
-    needs: NEEDS[t], next: TOP_NEXT, who: credits(t),
+    needs: NEEDS[t], next: TOP_NEXT, who: credits(t, linked),
     works: `Rewrite ${targets(t).length - 1} more. ${expectedLine(t)}`, assumes: assumes(t), risk: RISK[t],
     fix: (["cut", "hidden", "off"] as Problem[]).map((p) => ({ line: `${PROBLEMS[p].name}: ${found(p).map((a) => a.name).join(", ")}.`, why: PROBLEMS[p].why })),
   };
 }
 /** The plan as a file. Null until there is one. It adds what the earlier screens showed: the work, more on who decided what, and every ad. */
-export function planFile(s: State): string | null {
-  const p = plan(s);
+export function planFile(s: State, linked = false): string | null {
+  const p = plan(s, linked);
   if (!p) return null;
   const { t, v, run } = p, some = (...lines: (string | undefined)[]) => lines.flatMap((l) => (l ? [l, ""] : []));
   return [

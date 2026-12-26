@@ -121,3 +121,33 @@ Type check clean. 220 unit tests pass, and 1 is skipped because its private word
 - **Looked at:** the new page, the first pass and the last step, at 345x740 and 1440x900.
 
 Not done: real screenshots, a model from another company, a proper test of cost and time, Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## Four steps (2026-12-26)
+Type check clean. 220 unit tests pass, and 1 is skipped because its private word list isn't in the repo. 118 browser tests pass in Chromium against the production build. Criteria AD-18 to AD-20 are met by those tests.
+
+- **Height at 345x740:** the check of all ads went from 925px to 749, Ask it from 1,494 to 970, Pick one from 1,355 to 1,159 with one picked, and the proposal from 1,633 to 1,393.
+- **The second version** shares the header code. Its tests pass unchanged.
+- **Looked at:** every screen, at 345x740 and 1440x900.
+
+Not done: Firefox and WebKit, a real phone, a real screen reader, or somebody seeing it for the first time.
+
+## One version (2026-12-26)
+Type check clean. 44 unit tests pass, and 1 is skipped because its private word list isn't in the repo. 36 browser tests pass in Chrome against the production build. The counts are lower because the two older apps and their tests are gone.
+
+- **Nothing on the page changed:** 40 pictures of the demo and the AI test page, at 345x740 and 1440x900, match pixel for pixel before and after the unused styles were taken out.
+- **Old addresses:** both older addresses, and links shared when the second version was the front page, open the demo.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## One-line buttons to the other apps (2026-12-26)
+Type check clean. 44 unit tests pass, and 1 is skipped as before. 40 browser tests pass in Chrome against the production build. The last screen was looked at in 345x740 and 1440x900 windows.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## Verification: five sessions' work, brought together (2026-12-26)
+
+- Type check: clean. Unit tests: 44 pass, 1 skipped. Browser tests, Chrome: 50 pass.
+- The proposal's height limit went up to 1,560 (ADR-039).
+- Looked at by eye at 345x740 and 1440x900.
+
+**Not checked:** Firefox, Safari, real phones and a screen reader.
