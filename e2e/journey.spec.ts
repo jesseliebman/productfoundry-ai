@@ -97,7 +97,7 @@ test("the proposal is short on a phone, and a rating says it can't run yet", asy
   for (const [t, why] of ["you", "deadline", "rating"].flatMap((t) => [[t, "average"], [t, "hunch"]] as const)) {
     await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
     await expect(page.locator("#plan details[open]")).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1500);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1700);
     // The links to the other two apps are one line each, with nothing sticking out.
     for (const width of [345, 320]) { await page.setViewportSize({ width, height: 740 }); for (const a of await page.locator(".onward .go").all()) expect(await a.evaluate((e) => [e.clientHeight <= 56, e.scrollWidth <= e.clientWidth + 1])).toEqual([true, true]); }
     await page.setViewportSize({ width: 345, height: 740 });
@@ -250,9 +250,9 @@ test("the first step is one page, and Back goes through its parts", async ({ pag
   await expect(page.locator(".told")).toHaveCount(0);
 });
 
-test("an old link to the first pass opens the first step", async ({ page }) => {
+test("an old link to the first pass opens the first step, with its choice kept", async ({ page }) => {
   await page.goto("about:blank"); await page.goto("./#check?start=words");
-  await expect(h1(page)).toHaveText("What does our best ad say?");
+  await expect(h1(page)).toHaveText("Right now it's only an image.");
 });
 
 test("four steps, each named on a phone, and no screen is a wall of text", async ({ page }) => {
@@ -265,7 +265,7 @@ test("four steps, each named on a phone, and no screen is a wall of text", async
   await walk(page, PATH, async () => {
     if (await page.locator("#plan").count()) return;
     const [w, h] = await page.evaluate(() => [document.body.innerText.split(/\s+/).filter(Boolean).length, document.documentElement.scrollHeight]);
-    expect(w).toBeLessThanOrEqual(170); expect(h).toBeLessThanOrEqual(1200);
+    expect(w).toBeLessThanOrEqual(170); expect(h).toBeLessThanOrEqual(1280);
   });
 });
 
@@ -274,3 +274,35 @@ for (const width of [320, 345, 768, 1280])
     await page.setViewportSize({ width, height: 740 }); await walk(page);
     const n = await page.locator(".onward .go strong").evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)))); expect(n).toEqual([1, 1]);
   });
+
+/** What a phone screen says in a size or a typeface it shouldn't. */
+const oddType = (page: Page) => page.evaluate(() => {
+  const out = new Set<string>(), words = document.createTreeWalker(document.querySelector("#app")!, NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const e = words.currentNode.parentElement!;
+    if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "25px"] : ["16px", "18px", "20px", "26px", "30px", "36px", "44px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "36px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+  }
+  return [...out];
+});
+
+test("a phone reads in a few sizes on every screen, and nothing is under 15px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await walk(page, PATH, async () => { expect(await oddType(page)).toEqual([]); });
+});
+
+test("a phone's header is the name, what is made up and the steps", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  await expect(page.locator(".made-up")).toBeVisible();
+  await expect(page.locator(".by")).toBeHidden();
+  // It was 201px down.
+  expect(await h1(page).evaluate((e) => e.getBoundingClientRect().top)).toBeLessThanOrEqual(155);
+});
+
+test("the real AI's results keep the bar they had to pass on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 }); await page.goto("./ai-test/");
+  await expect(page.getByRole("columnheader", { name: "The bar" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "None invented" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

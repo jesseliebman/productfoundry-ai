@@ -8,7 +8,8 @@ pictures or other original material, except where the law or GitHub's Terms of
 Service allow it.
 
 Third-party materials are not covered by this notice and keep their own
-licenses. The Overpass and Source Serif fonts are under the SIL Open Font
+licenses. The Overpass, Source Serif and Barlow Condensed fonts are under the SIL Open Font
 License, in prototypes/ads/OVERPASS-LICENSE.txt and
-prototypes/ads/SOURCE-SERIF-LICENSE.txt.
+prototypes/ads/SOURCE-SERIF-LICENSE.txt. Barlow Condensed's is in
+prototypes/ads/BARLOW-CONDENSED-LICENSE.txt.
 Libraries installed by npm keep theirs.

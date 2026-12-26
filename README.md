@@ -43,7 +43,7 @@ Page text is added as text, never as HTML. No network calls, analytics, or secre
 ## Copyright
 © 2026 Jesse Liebman. All rights reserved. This is a portfolio project, not open source: you're welcome to try the demo and read the code, but not to reuse it. See [LICENSE](LICENSE).
 
-The [Overpass](prototypes/ads/OVERPASS-LICENSE.txt) and [Source Serif](prototypes/ads/SOURCE-SERIF-LICENSE.txt) fonts keep their own licenses.
+The [Overpass](prototypes/ads/OVERPASS-LICENSE.txt), [Source Serif](prototypes/ads/SOURCE-SERIF-LICENSE.txt) and [Barlow Condensed](prototypes/ads/BARLOW-CONDENSED-LICENSE.txt) fonts keep their own licenses.
 
 ## Deliberately excluded
 A live AI model, accounts or saved work, and importing real ads.

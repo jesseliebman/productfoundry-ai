@@ -5,7 +5,7 @@ test("the front page is the ads demo", async ({ page }) => {
   await page.goto("./");
   await expect(page).toHaveTitle("The sheet · ProductFoundry: Find out which ad words work");
   await expect(page.locator(".top")).toContainText("Find out which ad words work");
-  await expect(page.locator(".count")).toHaveText("Step 1 of 5: The sheet");
+  await expect(page.locator(".count")).toHaveText("Step 1 of 4: The sheet");
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 

@@ -156,7 +156,7 @@ const drawPlan = (): Kid[] => {
         fold("f-who", "Who decided what", el("ul", { class: "who-chose" }, ...p.who.map(([line]) => el("li", {}, line)))))),
     el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(2) }, "Pick another trend")),
     realOne("real-end", "", "See how a real AI did on this job"),
-    onward(false),
+    onward(),
   ];
 };
 

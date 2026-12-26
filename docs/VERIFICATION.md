@@ -143,3 +143,11 @@ Not done: Firefox and WebKit on this machine, a real phone or a real screen read
 Type check clean. 44 unit tests pass, and 1 is skipped as before. 40 browser tests pass in Chrome against the production build. The last screen was looked at in 345x740 and 1440x900 windows.
 
 Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## Verification: five sessions' work, brought together (2026-12-26)
+
+- Type check: clean. Unit tests: 44 pass, 1 skipped. Browser tests, Chrome: 49 pass.
+- The two height limits went up because phone text is bigger (ADR-039).
+- Looked at by eye at 345x740 and 1440x900.
+
+**Not checked:** Firefox, Safari, real phones and a screen reader.
