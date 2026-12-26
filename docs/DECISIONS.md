@@ -154,5 +154,10 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Rejected:** bringing the setup story in as a side path. It's a different company and a different question, and the demo already shows choosing, giving a reason and setting a rule before the test.
 **Cost:** these are no longer online: sorting statements into evidence and guesses, comparing options, accepting or rewording drafted requirements, a small working model of the ones that were kept, and the full record that ties each requirement to its reason. Their tests went with them. The proposal still says who decided what.
 
+## ADR-036: One line for each button to another app
+**Chosen:** the question each app answers and an arrow, the same as in the other two apps. On a phone they stack, where they used to sit side by side and wrap to three lines.
+**Rejected:** hiding the app's name only on phones.
+**Cost:** the app's name shows only once you get there.
+
 ## Later
 Try a real AI on real screenshots.

@@ -129,3 +129,8 @@ Type check clean. 44 unit tests pass, and 1 is skipped because its private word 
 - **Old addresses:** both older addresses, and links shared when the second version was the front page, open the demo.
 
 Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## One-line buttons to the other apps (2026-12-26)
+Type check clean. 44 unit tests pass, and 1 is skipped as before. 40 browser tests pass in Chrome against the production build. The last screen was looked at in 345x740 and 1440x900 windows.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.

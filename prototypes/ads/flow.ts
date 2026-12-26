@@ -143,5 +143,5 @@ const OTHERS = [
   ["qf", "Which stores are people heading to?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
 ] as const;
 export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
-  el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),
+  el("ul", {}, ...OTHERS.map(([c, ask, , href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask))))),
   el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));

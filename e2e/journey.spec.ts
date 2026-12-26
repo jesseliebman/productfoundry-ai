@@ -199,3 +199,9 @@ test("nothing leaves the page", async ({ page }) => {
   await walk(page);
   expect(out).toEqual([]);
 });
+
+for (const width of [320, 345, 768, 1280])
+  test(`each button to another app is one line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 }); await walk(page);
+    const n = await page.locator(".onward .go strong").evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)))); expect(n).toEqual([1, 1]);
+  });
