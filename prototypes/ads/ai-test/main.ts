@@ -23,13 +23,18 @@ const ROWS: [string, string, string][] = [
   ["Headline exactly right", `${b.headline.got} of ${b.headline.of}`, `${b.headline.need} or more`],
   ["Text exactly right", `${b.text.got} of ${b.text.of}`, `${b.text.need} or more`],
   ["Button exactly right", `${b.button.got} of ${b.button.of}`, `${b.button.need} or more`],
-  ["Ads with made-up text", String(r.madeUp.ads), "None invented"],
-  ["Knew if it says “you”", `${b.says_you.got} of ${b.says_you.of}`, `${b.says_you.need} or more`],
-  ["Knew if it has a deadline", `${b.has_deadline.got} of ${b.has_deadline.of}`, `${b.has_deadline.need} or more`],
-  ["Knew if it has a rating", `${b.has_rating.got} of ${b.has_rating.of}`, `${b.has_rating.need} or more`],
-  ["Ads with a mistake the rules missed", String(b.past.got), `${b.past.need} or fewer`],
-  ["Same answers the second time", `${b.same!.got} of ${b.same!.of}`, `${b.same!.need} or more`],
+  ["Made-up text", String(r.madeUp.ads), "None"],
+  ["Says “you” or not", `${b.says_you.got} of ${b.says_you.of}`, `${b.says_you.need} or more`],
+  ["Has a deadline or not", `${b.has_deadline.got} of ${b.has_deadline.of}`, `${b.has_deadline.need} or more`],
+  ["Has a rating or not", `${b.has_rating.got} of ${b.has_rating.of}`, `${b.has_rating.need} or more`],
+  ["Slipped past the rules", String(b.past.got), `${b.past.need} or fewer`],
+  ["Same on a second run", `${b.same!.got} of ${b.same!.of}`, `${b.same!.need} or more`],
 ];
+
+/** A short name to scan, and one line about it. */
+const points = (tag: "ul" | "ol", ...items: [string, string][]) => el(tag, { class: "points" }, ...items.map(([name, detail]) => el("li", {}, el("b", {}, name), " ", el("span", {}, detail))));
+/** Each sentence starts on its own line. */
+const each = (cls: string, ...said: string[]) => el("p", { class: cls }, ...said.flatMap((s, i) => [i ? " " : "", el("span", {}, s)]));
 
 type Saved = { result: { structured_output: { headline: string; text: string | null; button: string | null } } };
 const shown = (saved: Saved, src: string, name: string, alt: string, why: string) => {
@@ -40,11 +45,11 @@ const shown = (saved: Saved, src: string, name: string, alt: string, why: string
 
 const main = el("main", { id: "main", tabindex: "-1" }, el("div", { class: "in ai-test" },
   el("h1", { tabindex: "-1" }, `A real AI read all ${r.perfect} ads exactly right.`),
-  el("p", { class: "sub" }, "It passed the bar that was set before it ran. But these ads were made up for the test, and 50 is a small test."),
-  el("p", { class: "aside" }, `The model is Claude Opus 5.6, run on ${day}. The demo itself is still simulated.`),
+  each("sub", "It passed the bar set before it ran.", "But 50 made-up ads is a small test."),
+  each("aside", `Claude Opus 5.6, ${day}.`, "The demo itself is still simulated."),
 
   part("score", "How it did",
-    el("table", { class: "sheet" }, el("caption", {}, "The bar was written down before the model saw an ad."),
+    el("table", { class: "sheet", "aria-labelledby": "score" },
       el("thead", {}, el("tr", {}, ...["What was counted", "Result", "The bar"].map((h) => el("th", { scope: "col" }, h)))),
       el("tbody", {}, ...ROWS.map(([what, got, need]) => el("tr", {}, el("th", { scope: "row" }, what), el("td", {}, el("b", {}, got)), el("td", {}, need))))),
     p("Some ads had no button, no text or no rating, to see if it would make one up. It didn't.")),
@@ -60,29 +65,34 @@ const main = el("main", { id: "main", tabindex: "-1" }, el("div", { class: "in a
     p("There was no mistake to catch. So this test can't say whether the app's length rules would catch one."),
     el("div", { class: "told so-so" }, el("p", { class: "verdict" }, "But the rules have a gap."), p(`${r.cutOff.ads} ads had words cut off. The rules flagged only ${r.cutOff.flagged}. The rules look for text that's too long, and what's left of a cut-off line can be short.`))),
 
-  part("person", "What a person would still have to check",
-    el("ul", { class: "dots" },
-      el("li", {}, "Whether the ad is true. The AI can copy a wrong price or an old rating perfectly."),
-      el("li", {}, "How a cut-off line was meant to end."),
-      el("li", {}, "Ads that don't look like these, such as real photos, fancy lettering or other languages."),
-      el("li", {}, "A few ads from every batch, against the screenshot."))),
+  part("person", "What a person would still check",
+    points("ul",
+      ["Whether the ad is true", "The AI can copy a wrong price or an old rating perfectly."],
+      ["Cut-off lines", "How each one was meant to end."],
+      ["Ads that look different", "Real photos, fancy lettering or other languages."],
+      ["A few from every batch", "Against the screenshot."])),
 
   part("cost", "What it cost",
-    p(`About ${r.cents.toFixed(1)} cents and ${Math.round(r.seconds)} seconds an ad. At that rate, 1,000 ads would be about $${Math.round(r.cents * 10)}.`),
-    p("Cost and time weren't properly tested, so they were dropped from the bar before the run. The model ran through Claude Code, a coding tool that adds its own text to every request. The cost is an estimate from the model's list price.")),
+    points("ul",
+      ["One ad", `About ${r.cents.toFixed(1)} cents and ${Math.round(r.seconds)} seconds.`],
+      ["1,000 ads", `About $${Math.round(r.cents * 10)}, at that rate.`],
+      ["Cost and time", "They weren't properly tested, so they were dropped from the bar before the run."],
+      ["An estimate", "It uses the model's list price. The model ran through Claude Code, a coding tool that adds its own text to every request."])),
 
   part("work", "Before I used it at work",
-    el("ol", { class: "dots" },
-      el("li", {}, "Get a yes to send the company's screenshots to an outside AI."),
-      el("li", {}, "Test it on real screenshots, with the true text typed by a person."),
-      el("li", {}, "Make the test harder until it fails. I still don't know where it breaks."),
-      el("li", {}, "Add a rule that looks for cut-off words."),
-      el("li", {}, "Test again whenever the model or the instructions change."))),
+    points("ol",
+      ["Get a yes", "To send the company's screenshots to an outside AI."],
+      ["Use real screenshots", "With the true text typed by a person."],
+      ["Make the test harder", "Until it fails. I still don't know where it breaks."],
+      ["Add a rule", "One that looks for cut-off words."],
+      ["Test again", "Whenever the model or the instructions change."])),
 
   part("limits", "What this test can't tell you",
-    p("Getting 50 out of 50 could still mean it gets as many as 1 in 14 wrong."),
-    p("A script drew the ads, so they're cleaner than real ones. Claude wrote the ads, the instructions and the scoring, and Claude is also the model that was tested. The true text came from the drawing script, and plain code did the counting."),
-    p("There was one set of instructions, and nothing was fixed and tried again. The second run only checked that the answers stayed the same."),
+    points("ul",
+      ["How often it's wrong", "Getting 50 out of 50 could still mean it gets as many as 1 in 14 wrong."],
+      ["How it does on real ads", "A script drew these, so they're cleaner than real ones."],
+      ["What an outsider would find", "Claude wrote the ads, the instructions and the scoring, and Claude is also the model that was tested. The true text came from the drawing script, and plain code did the counting."],
+      ["If other instructions do better", "There was one set, and nothing was fixed and tried again. The second run only checked that the answers stayed the same."]),
     p("Check the count: ", link(`${REPO}/blob/main/docs/AI_TEST_PLAN.md`, "the plan"), ", ", link(`${REPO}/tree/main/ai-test/round-1`, "the ads and true text"), ", ", link(`${REPO}/tree/main/ai-test/answers`, "every answer"), " and ", link(`${REPO}/blob/main/ai-test/score.ts`, "the script that counts"), ".")),
   el("p", { class: "row" }, el("a", { class: "back", id: "demo", href: "../" }, "Go to the demo"))));
 

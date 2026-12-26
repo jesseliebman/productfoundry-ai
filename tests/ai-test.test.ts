@@ -79,6 +79,6 @@ describe("AI test: the result", () => {
   it("is shown from saved files, so the site never calls a model", () => {
     const page = readFileSync("prototypes/ads/ai-test/main.ts", "utf8");
     expect(page).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|anthropic/i);
-    for (const say of ["Claude Opus 5.6", "made up", "50 is a small test", "weren't properly tested"]) expect(page).toContain(say);
+    for (const say of ["Claude Opus 5.6", "made up", "50 made-up ads is a small test", "weren't properly tested"]) expect(page).toContain(say);
   });
 });

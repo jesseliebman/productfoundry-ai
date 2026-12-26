@@ -3,8 +3,13 @@
 .ai-test > .aside { margin-top: 10px; }
 .part { margin-top: 36px; } .part > h2 { font-size: clamp(21px, 2.2vw, 26px); margin-bottom: 8px; } .part > p, .part > ul, .part > ol, .part > .told { max-width: 720px; } .part p + p { margin-top: 10px; }
 .part .sheet { max-width: 860px; } .part .sheet b { font-weight: 650; } .part .sheet + p { margin-top: 14px; }
-.dots { padding-left: 24px; } ul.dots { list-style: disc; } ol.dots { list-style: decimal; } .dots li + li { margin-top: 8px; }
-.ai-test .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .reading { min-width: 0; } .reading img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; } .reading .fields dd { overflow-wrap: anywhere; } .reading .fields div { grid-template-columns: minmax(0, 1fr); }
+.ai-test > :is(.sub, .aside) span { display: block; }
+/* A bold name, then one line about it. Space keeps them apart, not lines or dots. */
+.part > .points { list-style: none; padding: 0; margin-top: 14px; max-width: 860px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 44px; } .points + p { margin-top: 24px; }
+.points li { margin: 0; padding: 0; } .points b { display: block; font-weight: 700; } .points span { color: var(--muted); } ol.points { counter-reset: n; } ol.points li { counter-increment: n; } ol.points b::before { content: counter(n) ". "; }
+.ai-test .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .reading { min-width: 0; } .reading img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; } .reading .fields dd { overflow-wrap: anywhere; } .reading .fields { margin-top: 10px; gap: 6px; } .reading .fields div { grid-template-columns: 76px minmax(0, 1fr); border: 0; padding: 0; background: none; }
 .ai-test > .row { margin-top: 36px; }
 @media (max-width: 860px) { .ai-test .cards { grid-template-columns: minmax(0, 1fr); } .reading img { max-width: 440px; } }
-@media (max-width: 700px) { .part { margin-top: 28px; } }
+.ai-test :is(p, li span, dd) { text-wrap: pretty; }
+@media (min-width: 345px) and (max-width: 700px) { .part .sheet :is(th, td) { white-space: nowrap; } }
+@media (max-width: 700px) { .part { margin-top: 40px; } .part > .points { grid-template-columns: minmax(0, 1fr); gap: 18px; } .reading + .reading { margin-top: 20px; } }

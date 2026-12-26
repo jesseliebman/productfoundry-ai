@@ -176,5 +176,10 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Cost:** one more font to load (22 KB). A phone leaves out the "Kept in" column, and the link to the real story waits until the last step. The longest proposal is still a little taller, so its height limit went from 1,500 to 1,560.
 **Update (2026-12-26):** Jesse then saw lines that used to fit on one line of a phone wrap onto two or three. Reading went back to 17, small headlines to 18, and the side margins to 18, and headlines are 30 at most. A test lists lines that have to stay on one. Rejected: keeping 18 and cutting words, because the words are approved. Cost: the type is one size smaller than in the first version of this look.
 
+## ADR-040: The AI test page is a list you can scan
+**Chosen:** Jesse said the page read like a block of text on a phone. Now each point has a short bold name and one short line under it, each sentence at the top has its own line, and every row of the table fits on one line. Every result, bar and limit is still there.
+**Rejected:** folding the limits away, because they have to be read with the result.
+**Cost:** the table's row names are shorter, so "Has a deadline or not" stands for "Knew if it has a deadline". The page no longer says the bar was "written down" before the run, only that it was set.
+
 ## Later
 Try a real AI on real screenshots.
