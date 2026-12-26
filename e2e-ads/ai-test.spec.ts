@@ -21,7 +21,7 @@ test("the first pass and the end of the demo link to it, and Back keeps your pla
     await page.goBack();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
   };
-  await press("#s-words", "#next");
+  await press("#s-words");
   await there("#real-pass", "Right now it's only an image.");
   await press("#turn", "#check", "#next", "#t-deadline", "#out", "#next", "#p-you", "#w-twins", "#next");
   await there("#real-end", "Here's what you'd propose.");

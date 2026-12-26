@@ -181,9 +181,9 @@ describe("ads demo: the test's rule comes before the test", () => {
 
 describe("ads demo: the visitor decides", () => {
   it("opens one step at a time", () => {
-    expect([START, { ...START, start: "words" as const }, { ...done, trait: undefined }, { ...done, out: false, tried: false }, { ...done, why: undefined }, done].map(allowed)).toEqual([0, 1, 2, 2, 3, 4]);
+    expect([START, { ...START, start: "words" as const }, { ...done, trait: undefined }, { ...done, out: false, tried: false }, { ...done, why: undefined }, done].map(allowed)).toEqual([0, 0, 1, 1, 2, 3]);
     // Putting Holiday pies back doesn't close the way on again.
-    expect(allowed({ ...done, out: false })).toBe(4);
+    expect(allowed({ ...done, out: false })).toBe(3);
   });
   it("asks for a new reason after a new pick, and keeps it for the same one", () => {
     expect(pickOf(done, "rating").why).toBeUndefined();

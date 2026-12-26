@@ -141,7 +141,7 @@ export const TOP_WHY = `${TOP.name} still brought ${TOP_BROUGHT}. Was it the hol
 export const TOP_NEXT = `Next, find out why ${TOP.name} worked. It brought ${TOP_BROUGHT}. Run it again in a week with no holiday.`;
 
 /** How far somebody can go. Nobody picks a trend before seeing what the top ad does to one. */
-export const allowed = (s: State) => (!s.start ? 0 : !s.checked ? 1 : !s.trait || !s.tried ? 2 : !reason(s) ? 3 : 4);
+export const allowed = (s: State) => (!s.start || !s.checked ? 0 : !s.trait || !s.tried ? 1 : !reason(s) ? 2 : 3);
 
 export const pickOf = (s: State, pick: Trait): State => (s.pick === pick ? s : { ...s, pick, why: undefined });
 export const RISK: Record<Trait, string> = {
@@ -187,7 +187,7 @@ const RULES = `The rules checked every ad and found ${BROKEN.length} with a prob
 /** What the plan says. The screen and the saved file both read it from here, so they can't say different things. */
 export function plan(s: State, linked = false) {
   const why = reason(s), t = s.pick;
-  if (!t || !why || allowed(s) < 4) return null;
+  if (!t || !why || allowed(s) < 3) return null;
   const v = verdict(t), run = test(t);
   return {
     t, v, run, why, title: `Test this: ${lower(LABEL[t].do)}`,

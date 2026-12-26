@@ -154,5 +154,16 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Rejected:** starting everybody at the first step, which kept other people's choices from being called yours but meant a finished test couldn't be shown to anyone. Also rejected: opening it with no label.
 **Cost:** somebody who opens a link to the end sees a verdict before choosing. Opening your own saved link also says the choices came with it, because the page can't tell.
 
+## ADR-036: Four steps, and one thing to look at on each screen
+**Chosen:** the sheet and the first pass are one step. Each press replaces what the last one showed, and Back goes through the parts. All three of Jesse's apps now have four steps, the same header with each step named on a phone, and the same words for the case study link, "How I made it".
+**Folded or cut:** the chart of every ad is one press away, beside the table. The line about Holiday pies is under "How sure is this?" The proposal keeps the headlines, why, and the test with its rule in the open. What to do next and who decided what are folded, and the saved file still has everything. How many ads a trend is for shows once it's picked.
+**Rejected:** cutting the check of all 14 ads, because "5 had a problem, and nobody knew" is the point of the step.
+**Cost:** the picture of one ad towering over the rest is no longer in view when the visitor is asked to take it out. The two big numbers and one sentence have to carry it. An old link to the first pass opens the start.
+
+## ADR-037: The links to the other apps are one line
+**Chosen:** each says the app's name. Jesse said buttons shouldn't run to two lines. All three apps do the same.
+**Rejected:** keeping the question each app answers, because no question and name fit on one line of a phone.
+**Cost:** the link says which app, not what it answers.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

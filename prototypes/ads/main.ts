@@ -37,36 +37,59 @@ const fromLink = () => linked && el("div", { class: "from-link" }, el("p", {}, "
 
 /* ---------- 1. the sheet ---------- */
 /** A few rows, the way the sheet had them: a detail for everything, and an image where the words should be. */
-const drawSheet = () => el("table", { class: "sheet" }, el("caption", {}, `One sheet. ${ADS.length} ads, ${COLUMNS} columns. Here are three of the ads.`),
+const drawSheet = () => el("table", { class: "sheet" }, el("caption", {}, `${COMPANY} is a recipe app. Its sheet has ${ADS.length} ads and ${COLUMNS} columns. Here are three ads.`),
   el("thead", {}, el("tr", {}, ...["Ad", "Status", "Kept in", "What it says"].map((h) => el("th", { scope: "col" }, h)))),
   el("tbody", {}, ...[ADS[0]!, ADS[5]!, ADS[13]!].map((a, i) => el("tr", {}, el("th", { scope: "row" }, a.name), el("td", {}, "Live"), el("td", {}, i % 2 ? "System 2" : "System 1"), el("td", {}, el("span", { class: "thumb" }, "Image"))))));
 const drawAsk = (): Kid[] => [
   ...title("What does our best ad say?", "The sheet has everything except that."),
-  el("p", { class: "aside" }, `${COMPANY} is a recipe app. These ads are for its own classes and kitchen gear.`),
   el("div", { class: "claim" }, drawSheet(),
     el("p", { class: "do" }, "What would you do first?"),
     el("div", { class: "choices", role: "group", "aria-label": "What would you do first?" },
-      press("s-words", "Turn the screenshots into text", s.start === "words", () => change({ ...s, start: "words" }, "Good start.", ".told")),
-      press("s-sort", "Find the ad with the most clicks", s.start === "sort", () => change({ ...s, start: "sort" }, "You'd know which ad won, not why.", ".told"), "choice wrong")),
-    s.start === "words" ? told("good", "Good start.", "You can't compare words that are stuck in an image.") : s.start === "sort" && told("bad", "You'd know which ad won, not why.", "You still couldn't read what it said.")),
+      press("s-words", "Turn the screenshots into text", false, () => pickFirst("words")),
+      press("s-sort", "Find the ad with the most clicks", false, () => pickFirst("sort")))),
 ];
+/** What the first choice gets you. It leads the screen it opens. */
+const FIRST = { words: ["good", "Good start.", "You can't compare words that are stuck in an image."], sort: ["bad", "You'd know which ad won, not why.", "You still couldn't read what it said."] } as const;
+/** The next part of the first step opens at its top, and the keyboard goes with it. */
+function turnTo(next: State, message: string) {
+  change(next, message);
+  window.scrollTo({ top: 0, behavior: "instant" });
+  document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+}
+const pickFirst = (start: "words" | "sort") => turnTo({ ...s, start }, FIRST[start][1]);
 
 /** The AI in here is simulated. This says where to see a real one. */
 const realOne = (id: string, before: string, link: string) => el("p", { class: "aside real" }, before, el("a", { id, href: "./ai-test/" }, link), ".");
 
-/* ---------- 2. the first pass ---------- */
-const drawPass = (): Kid[] => [
-  ...(s.checked ? title(`The sheet said all ${ADS.length} were live.`, `${BROKEN.length} had a problem, and nobody knew.`) : s.read ? title("Now it's text.", "So a rule can check it.") : title("Right now it's only an image.", "You can't search it, check it or compare it.")),
-  s.checked ? el("div", { class: "found" }, ...(["cut", "hidden", "off"] as Problem[]).map((p) => el("section", { class: p === "cut" ? "so-so" : "bad" }, el("h2", { class: "verdict" }, PROBLEMS[p].name), el("p", {}, el("b", {}, found(p).map((a) => a.name).join(", "))), el("p", {}, PROBLEMS[p].why))))
-    : el("div", { class: "read" }, screenshot(sample),
-      el("div", {}, el("h2", {}, "The text"),
-        s.read ? el("dl", { class: "fields" }, ...([["Headline", sample.headline], ["Text", sample.body], ["Button", sample.button]] as const).map(([name, said]) => el("div", {}, el("dt", {}, name), el("dd", {}, said, el("small", {}, `${said.length} characters`))))) : el("p", { class: "after" }, "None yet."),
-        s.read ? act("check", `Check all ${ADS.length} ads`, () => { change({ ...s, checked: true }, `${BROKEN.length} of ${ADS.length} had a problem.`); window.scrollTo({ top: 0, behavior: "instant" }); document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true }); }) : act("turn", "Turn it into text", () => { change({ ...s, read: true }, "Now it's text."); show("#check"); document.getElementById("check")?.focus({ preventScroll: true }); }))),
-  s.checked && el("p", { class: "after" }, "The rules are the same for every ad: how long the words can be, and whether anybody has seen it."),
-  realOne("real-pass", "The AI here is simulated. ", "See how a real one did"),
-];
+/* The same step: one screenshot becomes text, then the rules check every ad. Each press replaces what the last one showed. */
+const drawPass = (): Kid[] => {
+  const [kind, said, why] = FIRST[s.start!];
+  if (s.checked) return [
+    ...title(`The sheet said all ${ADS.length} were live.`, `${BROKEN.length} had a problem, and nobody knew.`),
+    el("div", { class: "found" }, ...(["cut", "hidden", "off"] as Problem[]).map((p) => el("section", { class: p === "cut" ? "so-so" : "bad" }, el("h2", { class: "verdict" }, PROBLEMS[p].name), el("p", {}, el("b", {}, found(p).map((a) => a.name).join(", "))), el("p", {}, PROBLEMS[p].why)))),
+  ];
+  if (s.read) return [
+    ...title("Now it's text.", "So a rule can check it."),
+    el("dl", { class: "fields" }, ...([["Headline", sample.headline], ["Text", sample.body], ["Button", sample.button]] as const).map(([name, words]) => el("div", {}, el("dt", {}, name), el("dd", {}, words, el("small", {}, `${words.length} characters`))))),
+    act("check", `Check all ${ADS.length} ads`, () => turnTo({ ...s, checked: true }, `${BROKEN.length} of ${ADS.length} had a problem.`)),
+  ];
+  return [
+    ...title("Right now it's only an image."),
+    told(kind, said, why),
+    screenshot(sample),
+    act("turn", "Turn it into text", () => { turnTo({ ...s, read: true }, "Now it's text."); }),
+    realOne("real-pass", "The AI here is simulated. ", "See how a real one did"),
+  ];
+};
+const drawStart = () => (s.start ? drawPass() : drawAsk());
+/** Back goes through the parts of the first step before there's nowhere left to go. */
+const backInside = () => {
+  if (!s.start) return false;
+  turnTo(s.checked ? { ...s, checked: false } : s.read ? { ...s, read: false } : { ...s, start: undefined }, "Back a step.");
+  return true;
+};
 
-/* ---------- 3. ask it ---------- */
+/* ---------- 2. ask it ---------- */
 const drawAskIt = (): Kid[] => {
   const t = s.trait, chart = t && drawChart(t);
   return [
@@ -82,33 +105,30 @@ function drawChart(t: Trait): HTMLElement {
   return el("section", { class: "chart", "aria-labelledby": "chart-h" },
     el("h2", { id: "chart-h" }, cap(m.says)),
     el("div", { class: "halves" }, half("yes", cap(LABEL[t].ads), c.yes), half("no", "All the others", c.no)),
-    s.out ? judged(t) : el("p", { class: "after" }, `Your best ad is ${TOP.name}: “${TOP.headline}.” One ad that far ahead can throw off the average. Take it out and see.`),
-    s.out && el("p", { class: "after" }, TOP_WHY),
+    s.out ? judged(t, TOP_WHY) : el("p", { class: "after" }, `Your best ad is ${TOP.name}: “${TOP.headline}.” One ad that far ahead can throw off the average. Take it out and see.`),
     s.out && weak && el("p", { class: "aside" }, `Now ask about ${LABEL[weak].ads}. That one falls apart.`),
     press("out", s.out ? `Put ${TOP.name} back` : `Take out ${TOP.name}`, s.out, () => { const out = !s.out; change({ ...s, out, tried: true }, out ? `${v.said} ${v.why} ${TOP_WHY}` : `${TOP.name} is back in.`, "#out"); }, s.tried ? "small" : "small first"),
-    el("ol", { class: "bars" }, ...each.map(({ a, r }) => el("li", { class: a[t] ? "yes" : "no", title: `${a.name}: ${count(a.views)} views, ${count(a.clicks)} clicks, ${count(a.signups)} signups` },
-      el("span", { class: "who" }, a.name, el("span", { class: "sr" }, a[t] ? `, one of the ${LABEL[t].ads}` : "")), el("span", { class: "track" }, el("i", { style: `width:${((r / most) * 100).toFixed(1)}%` })), el("span", { class: "val" }, String(Math.round(r)))))),
-    everyAd());
+    el("details", { class: "more", id: "each" }, el("summary", { id: "each-s" }, `See all ${each.length} side by side`), el("ol", { class: "bars" }, ...each.map(({ a, r }) => el("li", { class: a[t] ? "yes" : "no", title: `${a.name}: ${count(a.views)} views, ${count(a.clicks)} clicks, ${count(a.signups)} signups` },
+      el("span", { class: "who" }, a.name, el("span", { class: "sr" }, a[t] ? `, one of the ${LABEL[t].ads}` : "")), el("span", { class: "track" }, el("i", { style: `width:${((r / most) * 100).toFixed(1)}%` })), el("span", { class: "val" }, String(Math.round(r)))))), everyAd()));
 }
 const everyAd = () => el("details", { class: "more", id: "all" }, el("summary", { id: "all-s" }, `Look through all ${ADS.length} ads`),
   el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "All the ads" }, el("table", {},
     el("thead", {}, el("tr", {}, ...["Ad", "Headline"].map((h) => el("th", { scope: "col" }, h)), ...TRAITS.map((t) => el("th", { scope: "col", class: "mid" }, LABEL[t].short)), ...["Views", "Clicks", "Signups"].map((h) => el("th", { scope: "col", class: "num" }, h)))),
     el("tbody", {}, ...ADS.map((a) => el("tr", {}, el("th", { scope: "row" }, a.name), el("td", {}, a.headline), ...TRAITS.map((t) => el("td", { class: "mid" }, a[t] ? "Yes" : el("span", { class: "none" }, "–", el("span", { class: "sr" }, "No")))), ...[a.views, a.clicks, a.signups].map((n) => el("td", { class: "num" }, count(n)))))))));
 
-/* ---------- 4. pick one ---------- */
+/* ---------- 3. pick one ---------- */
 const drawPick = (): Kid[] => [
   ...title("Which trend would you test first?", "A trend is a reason to test, not proof."),
   el("div", { class: "cards", role: "group", "aria-label": "Trends to choose from" }, ...TRAITS.map((t) => {
     const on = s.pick === t, mine = linked ? "Picked in the link" : "You picked this";
     return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, LABEL[t].do), t === AI_PICK && el("span", { class: "tag" }, "The AI would pick this"),
-      el("p", {}, `For ${targets(t).length} ads.`), el("p", {}, LABEL[t].work),
-      on && el("div", { class: "why" }, judged(t, expectedLine(t)), el("h3", { id: "why-h" }, linked ? "The reason in the link" : t === AI_PICK ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
+      on && el("div", { class: "why" }, el("p", {}, `For ${targets(t).length} ads. ${LABEL[t].work}`), judged(t, expectedLine(t)), el("h3", { id: "why-h" }, linked ? "The reason in the link" : t === AI_PICK ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
         el("div", { class: "reasons", role: "group", "aria-labelledby": "why-h" }, ...[...Object.entries(FACTS[t]), ["hunch", HUNCH] as const].map(([id, text]) => press(`w-${id}`, text, s.why === id, () => { linked = false; change({ ...s, why: id }, `Your reason: ${text}`, ".why"); }, "reason")))),
       press(`p-${t}`, on ? mine : "Test this first", on, () => { if (on && !linked) return; linked = false; change(on ? { ...s, why: undefined } : pickOf(s, t), `You picked: ${LABEL[t].do}. Now say why.`, ".why"); }, "choice", `${on ? mine : "Test this first"}: ${LABEL[t].do}`));
   })),
 ];
 
-/* ---------- 5. the test ---------- */
+/* ---------- 4. the test ---------- */
 function save() {
   const text = planFile(s, linked);
   if (!text) return;
@@ -128,17 +148,15 @@ const drawPlan = (): Kid[] => {
       el("div", { class: "versions" }, headline("Old headline", run.now.headline), headline("New headline", run.next.headline), p.needs && el("p", { class: "needs" }, p.needs)),
       el("div", { class: "cols" },
         el("div", {}, el("h3", {}, "Why"), el("p", {}, p.why), aside(p.hunch), told(v.kind, v.said, v.why)),
-        el("div", {}, el("h3", {}, "The test"), el("p", {}, run.how), el("p", { class: "after" }, run.rule)),
-        el("div", {}, el("h3", {}, "Who decided what"), el("ul", { class: "who-chose" }, ...p.who.map(([line]) => el("li", {}, line))))),
-      el("p", { class: "find-out" }, p.next),
+        el("div", {}, el("h3", {}, "The test"), el("p", {}, run.how), el("p", { class: "after" }, run.rule))),
       el("div", { class: "folds" },
         fold("f-sure", "How sure is this?", ...lines(...v.sure, run.odds, run.limit), el("h3", {}, "What could be wrong"), el("p", {}, p.risk)),
-        fold("f-works", "If it works", ...lines(p.works, p.assumes)),
         fold("f-ads", "See both ads", el("div", { class: "both" }, whole("Old ad", run.now, p.notes.now), whole("New ad", run.next, p.notes.next))),
-        fold("f-fix", "Fix these now", el("ul", {}, ...p.fix.map((f) => el("li", {}, f.line)))))),
-    el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(3) }, "Pick another trend")),
+        fold("f-next", "What to do next", el("h3", {}, "Fix these now"), el("ul", {}, ...p.fix.map((f) => el("li", {}, f.line))), el("h3", {}, "If it works"), ...lines(p.works, p.assumes), el("h3", {}, "Find out"), el("p", {}, p.next)),
+        fold("f-who", "Who decided what", el("ul", { class: "who-chose" }, ...p.who.map(([line]) => el("li", {}, line)))))),
+    el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(2) }, "Pick another trend")),
     realOne("real-end", "", "See how a real AI did on this job"),
-    onward(),
+    onward(false),
   ];
 };
 
@@ -148,18 +166,17 @@ const flow = createFlow(document.getElementById("app")!, {
   note: `${COMPANY} is made up. The AI is simulated.`,
   shows: "It puts what ads say next to how they did.",
   built: `${PORTFOLIO}stories/best-ad/`,
-  builtLabel: "The real story",
+  names: true,
   choices: () => toAddress(s),
   // A shared link opens where it was shared, and says the choices came with it, so nobody else's are ever called yours.
   load: (p, own) => { s = fromAddress(p); linked = !own && !!s.pick; },
   own: () => !linked,
   allowed: () => allowed(s),
   steps: [
-    { id: "start", label: "The sheet", draw: () => [fromLink(), ...drawAsk()], next: () => (s.start ? { label: "Read the first one" } : "Pick one to start.") },
-    { id: "check", label: "First pass", draw: () => [fromLink(), ...drawPass()], next: () => (s.checked ? { label: "Connect the numbers" } : s.read ? "Now check them all." : "Turn it into text.") },
+    { id: "start", label: "The sheet", draw: () => [fromLink(), ...drawStart()], back: backInside, canBack: () => !!s.start, next: () => (s.checked ? { label: "Connect the numbers" } : s.read ? "Now check them all." : s.start ? "Turn it into text." : "Pick one to start.") },
     { id: "compare", label: "Ask it", draw: () => [fromLink(), ...drawAskIt()], next: () => (!s.trait ? "Pick a question." : s.tried ? { label: "Pick a trend" } : `Take out ${TOP.name} first.`) },
     { id: "first", label: "Pick one", draw: () => [fromLink(), ...drawPick()], next: () => (!s.pick ? "Pick one to test first." : reason(s) ? { label: "See your test" } : "Say why.") },
-    { id: "plan", label: "The test", draw: () => [fromLink(), ...drawPlan()], done: () => true, next: () => "That's the test." },
+    { id: "plan", label: "The test", draw: () => [fromLink(), ...drawPlan()], done: () => true, next: () => "" },
   ],
 });
 flow.start();

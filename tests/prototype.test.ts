@@ -330,7 +330,7 @@ describe("experience prototype: the evidence against, and how a test decides", (
   /** ND-07 */
   it("asks the QueryForge question the way the homepage does", () => {
     const src = readFileSync("prototypes/experience/flow.ts", "utf8");
-    expect(src).toContain('"Which stores are people heading to?", "QueryForge"');
+    expect(src).toContain('["qf", "QueryForge", ');
     expect(src).not.toMatch(/stick around/);
   });
 });
