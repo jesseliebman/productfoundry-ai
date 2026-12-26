@@ -149,5 +149,10 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Rejected:** raising the limit.
 **Cost:** the end of the demo doesn't repeat that its own AI is simulated. The header still says so on every step.
 
+## ADR-035: A phone gets a quieter version of the same screens
+**Chosen:** up to 480px, one typeface, three sizes (26, 18 and 16, with 15 in the header), and green only for what to press, what was picked and which ads are being asked about. The header drops "Find out which ad words work" and the line on who made the demo. It keeps "Larder is made up. The AI is simulated."
+**Rejected:** changing the laptop screens, which Jesse likes as they are, and cutting the line about what is made up.
+**Cost:** on a phone, the link to the real story waits until the last step, and the links to the other two apps don't wear those apps' colors. The second and first versions keep their old look.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

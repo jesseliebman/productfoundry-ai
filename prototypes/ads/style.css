@@ -32,3 +32,15 @@
   .found, .versions, .both { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; } .versions { margin-top: 0; } .found section { padding: 12px 16px; } .sheet { font-size: 15px; } .sheet caption { font-size: 16px; } .sheet th, .sheet td { padding: 5px 7px; } .thumb { padding: 2px 4px; font-size: 14px; } .claim .sheet th { white-space: nowrap; } .bars li { grid-template-columns: 118px minmax(0, 1fr) 42px; gap: 8px; } .s-compare .choices { gap: 8px; } .s-compare .choice { padding: 6px 12px; min-height: 44px; } .halves { gap: 8px; } .halves p { flex: 1 1 130px; padding: 8px 12px; line-height: 1.25; } }
 @media (max-width: 374px) { .claim .sheet th { white-space: normal; } .sheet th, .sheet td { padding: 5px; } .claim:has(.sheet) { padding: 12px; } }
 @media print { .bars { display: none; } .fold::details-content { content-visibility: visible; block-size: auto; } }
+
+/* A phone is quiet on purpose, the same way the portfolio is: one typeface, three sizes on the page (26, 18, 16) and 15 in the header.
+   The app's color is for what to press or what was picked. Green, red and yellow only ever mark an answer. */
+@media (max-width: 480px) { :root { --voice: 400 1em/1.4 Overpass, Arial, sans-serif; }
+  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 16px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 18px; }
+  #app :is(main, .bar) h1 { font-size: 26px; } #app main :is(h2, h3, .big, .go strong, .ad-h, .verdict) { font-size: 18px; }
+  #app .go:is(.qf, .pf, .ca) { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); }
+  #app main .halves b { font-size: 26px; } #app .now, #app .now span { font-size: 15px; }
+  #app main :is(.versions, .both, .folds, .cols) h3 { color: var(--ink); }
+  /* The headline says what this is, and the last step links to the story. Only the line about what is made up has to be here. */
+  #app .plain-line, #app .by { display: none; }
+}

@@ -199,3 +199,28 @@ test("nothing leaves the page", async ({ page }) => {
   await walk(page);
   expect(out).toEqual([]);
 });
+
+/** What a phone screen says in a size or a typeface it shouldn't. */
+const oddType = (page: Page) => page.evaluate(() => {
+  const out = new Set<string>(), words = document.createTreeWalker(document.querySelector("#app")!, NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const e = words.currentNode.parentElement!;
+    if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "18px"] : ["16px", "18px", "26px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "26px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+  }
+  return [...out];
+});
+
+test("a phone gets one typeface and three sizes on every screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await walk(page, PATH, async () => { expect(await oddType(page)).toEqual([]); });
+});
+
+test("a phone's header is the name, what is made up and the steps", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  await expect(page.locator(".made-up")).toBeVisible();
+  await expect(page.locator(".by")).toBeHidden();
+  // It was 201px down.
+  expect(await h1(page).evaluate((e) => e.getBoundingClientRect().top)).toBeLessThanOrEqual(155);
+});
