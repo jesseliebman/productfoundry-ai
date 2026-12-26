@@ -303,7 +303,7 @@ test("a phone's header is the name, what is made up and the steps", async ({ pag
 test("the real AI's results keep the bar they had to pass on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 345, height: 740 }); await page.goto("./ai-test/");
   await expect(page.getByRole("columnheader", { name: "The bar" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "None invented" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "None", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
@@ -319,5 +319,5 @@ test("what fits on one line of a phone stays on one line", async ({ page }) => {
   });
   expect(seen).toContain("Here's what you'd propose.");
   await page.goto("./ai-test/");
-  for (const name of ["Headline exactly right", "Text exactly right", "Button exactly right"]) expect(await lines(page.locator("th", { hasText: name })), name).toBe(1);
+  for (const row of await page.locator(".sheet :is(th, td):visible, :is(.sub, .aside) span").all()) expect(await lines(row), (await row.textContent())!).toBe(1);
 });

@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 test("leads with the result, and says what it is and isn't", async ({ page }) => {
   await page.goto("./ai-test/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("A real AI read all 50 ads exactly right.");
-  await expect(page.locator(".sub")).toContainText("50 is a small test");
-  await expect(page.locator("main")).toContainText("Claude Opus 5.6, run on December 25, 2026");
+  await expect(page.locator(".sub")).toContainText("But 50 made-up ads is a small test.");
+  await expect(page.locator("main")).toContainText("Claude Opus 5.6, December 25, 2026");
   await expect(page.locator(".sheet tbody tr")).toHaveCount(9);
   for (const img of await page.locator(".reading img").all()) { await img.scrollIntoViewIfNeeded(); await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(300); }
   await page.locator("#demo").click();
