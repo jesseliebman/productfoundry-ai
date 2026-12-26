@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Locator } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => { await page.goto("./"); });
 const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
@@ -97,7 +97,7 @@ test("the proposal is short on a phone, and a rating says it can't run yet", asy
   for (const [t, why] of ["you", "deadline", "rating"].flatMap((t) => [[t, "average"], [t, "hunch"]] as const)) {
     await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
     await expect(page.locator("#plan details[open]")).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1700);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1560);
     // The links to the other two apps are one line each, with nothing sticking out.
     for (const width of [345, 320]) { await page.setViewportSize({ width, height: 740 }); for (const a of await page.locator(".onward .go").all()) expect(await a.evaluate((e) => [e.clientHeight <= 56, e.scrollWidth <= e.clientWidth + 1])).toEqual([true, true]); }
     await page.setViewportSize({ width: 345, height: 740 });
@@ -265,7 +265,7 @@ test("four steps, each named on a phone, and no screen is a wall of text", async
   await walk(page, PATH, async () => {
     if (await page.locator("#plan").count()) return;
     const [w, h] = await page.evaluate(() => [document.body.innerText.split(/\s+/).filter(Boolean).length, document.documentElement.scrollHeight]);
-    expect(w).toBeLessThanOrEqual(170); expect(h).toBeLessThanOrEqual(1280);
+    expect(w).toBeLessThanOrEqual(170); expect(h).toBeLessThanOrEqual(1200);
   });
 });
 
@@ -281,8 +281,8 @@ const oddType = (page: Page) => page.evaluate(() => {
   while (words.nextNode()) {
     const e = words.currentNode.parentElement!;
     if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
-    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "25px"] : ["16px", "18px", "20px", "26px", "30px", "36px", "44px"];
-    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "36px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "25px"] : ["15px", "16px", "17px", "18px", "26px", "30px", "44px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "30px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
   }
   return [...out];
 });
@@ -305,4 +305,19 @@ test("the real AI's results keep the bar they had to pass on a phone", async ({ 
   await expect(page.getByRole("columnheader", { name: "The bar" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "None invented" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+/** How many lines the words of the first match take. */
+const lines = (at: Locator) => at.first().evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); let n = 0, end = -1e9; for (const b of [...r.getClientRects()].filter((x) => x.width > 1).sort((x, y) => x.top - y.top)) { if ((b.top + b.bottom) / 2 > end) { n += 1; end = b.bottom; } } return n; });
+test("what fits on one line of a phone stays on one line", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  const seen: string[] = [];
+  await walk(page, PATH, async () => {
+    const title = h1(page), said = (await title.textContent())!; seen.push(said);
+    if (["What does our best ad say?", "Right now it's only an image.", "Here's what you'd propose."].includes(said)) expect(await lines(title), said).toBe(1);
+    for (const b of await page.locator(".bar :is(button, a):visible, .go strong:visible").all()) expect(await lines(b), (await b.textContent())!).toBe(1);
+  });
+  expect(seen).toContain("Here's what you'd propose.");
+  await page.goto("./ai-test/");
+  for (const name of ["Headline exactly right", "Text exactly right", "Button exactly right"]) expect(await lines(page.locator("th", { hasText: name })), name).toBe(1);
 });

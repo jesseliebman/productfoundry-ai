@@ -146,8 +146,8 @@ Not done: Firefox and WebKit on this machine, a real phone or a real screen read
 
 ## Verification: five sessions' work, brought together (2026-12-26)
 
-- Type check: clean. Unit tests: 44 pass, 1 skipped. Browser tests, Chrome: 49 pass.
-- The two height limits went up because phone text is bigger (ADR-039).
+- Type check: clean. Unit tests: 44 pass, 1 skipped. Browser tests, Chrome: 50 pass.
+- The proposal's height limit went up to 1,560 (ADR-039).
 - Looked at by eye at 345x740 and 1440x900.
 
 **Not checked:** Firefox, Safari, real phones and a screen reader.

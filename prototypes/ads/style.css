@@ -48,9 +48,9 @@
 
 /* Reading works the same in every app on a phone: 18 to read, 20 for small headlines, 16 for labels, 15 in the header, wide margins, and space instead of boxes. */
 @media (max-width: 480px) { :root { --voice: 400 1em/1.4 Overpass, Arial, sans-serif; }
-  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 18px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 20px; }
-  #app main :is(h2, h3, .big, .go strong, .verdict) { font-size: 20px; line-height: 1.3; } #app main :is(small, .aside, .file, .fields dt, .tag, .sheet *, .halves span) { font-size: 16px; }
-  #app main h1.h, #app :is(main, .bar) h1 { font-size: 36px; } #app .in { padding: 28px 22px 32px; } #app :is(.top, .path, .bar, .about) { padding-inline: 22px; }
+  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 17px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 20px; }
+  #app main :is(h2, h3, .big, .go strong, .verdict) { font-size: 18px; line-height: 1.3; } #app main .told .verdict { font-size: 17px; } #app main :is(small, .aside, .file, .fields dt, .tag, .sheet *, .halves span) { font-size: 16px; }
+  #app main h1.h, #app :is(main, .bar) h1 { font-size: min(30px, 8.7vw); } #app main .sheet:not(.claim *) :is(th, td) { font-size: 15px; padding-inline: 3px; } #app main .aside { letter-spacing: -0.02em; } #app main .fields dd { font-size: 16px; } #app .in { padding: 28px 18px 32px; } #app :is(.top, .path, .bar, .about) { padding-inline: 18px; }
   /* The two links to the other apps sit side by side, by name, so each stays on one line. */
   #app .onward ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #app .onward .go { justify-content: center; padding: 10px 6px; } #app .onward .go::after { content: none; } #app .onward .go strong { font-size: 16px; }
   #app .brand { font-size: 25px; } #app .now, #app .now span { font-size: 15px; } #app main .ad-h { font-size: 26px; } #app main .halves b { font-size: 44px; } #app main .proposal header h2 { font-size: 30px; line-height: 1.1; }
@@ -61,5 +61,5 @@
   #app .find-out { display: none; }
   #app .bar .next { white-space: nowrap; } #app .bar button.next { font-size: 16px; padding-inline: 8px; } #app .bar a.next { padding-inline: 20px; } #app .bar .back { flex: none; padding-inline: 14px; }
   /* The sheet keeps the two columns that make the point. The two big numbers are the answer, and every ad is one press below. */
-  .claim .sheet :is(th, td):nth-child(3), .bars { display: none; } .claim:has(.sheet) { background: none; padding: 0; } #app .sheet :is(th, td) { padding: 10px; } #app .sheet td b, #app .sheet td strong { white-space: nowrap; }
+  .claim .sheet :is(th, td):nth-child(3), .bars { display: none; } .claim:has(.sheet) { background: none; padding: 0; } #app .claim .sheet :is(th, td) { padding: 10px; } #app .sheet td b, #app .sheet td strong { white-space: nowrap; }
   .proposal { border: 0; overflow: visible; } #app .proposal > header { border-radius: 14px; padding: 18px; } #app .proposal :is(.versions, .cols, .find-out, .folds) { padding-inline: 0; } }

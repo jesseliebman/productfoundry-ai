@@ -173,7 +173,8 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 ## ADR-039: It looks like a poster, and reads like the other apps
 **Chosen:** Jesse asked for each app to feel like its own product, and for all of them to be equally easy to read. This one has a green header, tall narrow headlines (Barlow Condensed) like the ones on an ad, and round shapes, on every screen size. On a phone, reading works the same in every app: 18 to read, 20 for small headlines, 16 for labels, 15 in the header, one typeface for reading, wide margins, and space instead of boxes. The phone header drops the line on what the demo does and the line on who made it. It keeps "Larder is made up. The AI is simulated."
 **Rejected:** a different size or layout of text for each app, because that is what made them hard to read. Cutting the line about what is made up. Hiding the links to the other two apps on a phone, because by name they take one short row.
-**Cost:** one more font to load (22 KB). A phone leaves out the "Kept in" column, and the link to the real story waits until the last step. The bigger words made the longest screens taller, up to 186 pixels past the old limit, so the two height limits went from 1,500 to 1,700 and from 1,200 to 1,280.
+**Cost:** one more font to load (22 KB). A phone leaves out the "Kept in" column, and the link to the real story waits until the last step. The longest proposal is still a little taller, so its height limit went from 1,500 to 1,560.
+**Update (2026-12-26):** Jesse then saw lines that used to fit on one line of a phone wrap onto two or three. Reading went back to 17, small headlines to 18, and the side margins to 18, and headlines are 30 at most. A test lists lines that have to stay on one. Rejected: keeping 18 and cutting words, because the words are approved. Cost: the type is one size smaller than in the first version of this look.
 
 ## Later
 Try a real AI on real screenshots.

@@ -18,13 +18,13 @@ Sections A to I were about the two older apps and went when they did (ADR-038). 
 | AD-11 | "Pick a trend" is hidden until Holiday pies has been taken out once, and taking it out is the only filled button until then. A reload keeps this | U/B |
 | AD-12 | A reason is asked for whether the visitor agrees with the AI or not. It takes one press, and every reason is in view at 345x740 as soon as the AI's pick is chosen | B |
 | AD-13 | The proposal and the file say what the visitor decided and what the app decided | U/B |
-| AD-14 | With its folds closed, every proposal is under 1,700px tall at 345px wide | B |
+| AD-14 | With its folds closed, every proposal is under 1,560px tall at 345px wide | B |
 | AD-15 | `ai-test/` leads with the result, names the model and the date, and says the ads are made up and that 50 is a small test | U/B |
 | AD-16 | Its numbers come from the saved answers, and counting them again gives the same result | U |
 | AD-17 | The first step and the last one link to it, and Back returns to the same place. The page calls no model | U/B |
 | AD-18 | The demo is four steps, and each name shows on a phone. The sheet, the screenshot and the check are one step, and Back goes through its parts | U/B |
 | AD-19 | Choosing what to do first comes before being told how good the choice was | B |
-| AD-20 | At 345px wide, every screen before the proposal has 170 words or fewer, the frame included, and is under 1,280px tall | B |
+| AD-20 | At 345px wide, every screen before the proposal has 170 words or fewer, the frame included, and is under 1,200px tall | B |
 
 ## Sign-off rule
 A criterion is "met" only with a passing test or a recorded check in `docs/VERIFICATION.md`.
