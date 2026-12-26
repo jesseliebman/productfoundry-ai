@@ -33,14 +33,26 @@
 @media (max-width: 374px) { .claim .sheet th { white-space: normal; } .sheet th, .sheet td { padding: 5px; } .claim:has(.sheet) { padding: 12px; } }
 @media print { .bars { display: none; } .fold::details-content { content-visibility: visible; block-size: auto; } }
 
-/* A phone is quiet on purpose, the same way the portfolio is: one typeface, three sizes on the page (26, 18, 16) and 15 in the header.
-   The app's color is for what to press or what was picked. Green, red and yellow only ever mark an answer. */
+/* Its own look: a poster. A green header, tall narrow headlines like the ones on an ad, and round shapes. */
+@font-face { font-family: "Barlow Condensed"; src: url(./barlow-condensed.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+#app :is(h1, .brand, .ad-h, .halves b, .proposal header h2) { font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.08; } #app h1 { font-size: clamp(36px, 5vw, 58px); } #app .brand { font-size: 25px; }
+.top, .path { background: var(--accent); } .made-up, .by, .progress button:disabled { color: #dbe8e1; } .progress button:disabled { border-color: #4d7566; }
+#app :is(.choice, .next, .back, .small) { border-radius: 26px; } #app :is(.claim, .told, .card, .ad, .proposal, .reason, .found section, .halves p, .fields div, .go, .needs) { border-radius: 14px; } #app .file { border-radius: 14px 14px 0 0; } #app .file + .ad { border-radius: 0 0 14px 14px; }
+
+/* Reading works the same in every app on a phone: 18 to read, 20 for small headlines, 16 for labels, 15 in the header, wide margins, and space instead of boxes. */
 @media (max-width: 480px) { :root { --voice: 400 1em/1.4 Overpass, Arial, sans-serif; }
-  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 16px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 18px; }
-  #app :is(main, .bar) h1 { font-size: 26px; } #app main :is(h2, h3, .big, .go strong, .ad-h, .verdict) { font-size: 18px; }
-  #app .go:is(.qf, .pf, .ca) { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); }
-  #app main .halves b { font-size: 26px; } #app .now, #app .now span { font-size: 15px; }
+  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 18px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 20px; }
+  #app main :is(h2, h3, .big, .go strong, .verdict) { font-size: 20px; line-height: 1.3; } #app main :is(small, .aside, .file, .fields dt, .tag, .sheet *, .halves span) { font-size: 16px; }
+  #app main h1.h, #app :is(main, .bar) h1 { font-size: 36px; } #app .in { padding: 28px 22px 32px; } #app :is(.top, .path, .bar, .about) { padding-inline: 22px; }
+  /* The link at the top goes to the page that has the other apps, so the end doesn't list them again. */
+  #app .onward { display: none; }
+  #app .brand { font-size: 25px; } #app .now, #app .now span { font-size: 15px; } #app main .ad-h { font-size: 26px; } #app main .halves b { font-size: 44px; } #app main .proposal header h2 { font-size: 30px; line-height: 1.1; }
   #app main :is(.versions, .both, .folds, .cols) h3 { color: var(--ink); }
   /* The headline says what this is, and the last step links to the story. Only the line about what is made up has to be here. */
   #app .plain-line, #app .by { display: none; }
-}
+  /* Step 3 already asks why Holiday pies worked. */
+  #app .find-out { display: none; }
+  #app .bar a.next { white-space: nowrap; padding-inline: 20px; } #app .bar .back { flex: none; padding-inline: 14px; }
+  /* The sheet keeps the two columns that make the point. The two big numbers are the answer, and every ad is one press below. */
+  .claim .sheet :is(th, td):nth-child(3), .bars { display: none; } .claim:has(.sheet) { background: none; padding: 0; } #app .sheet :is(th, td) { padding: 10px; } #app .sheet td b, #app .sheet td strong { white-space: nowrap; }
+  .proposal { border: 0; overflow: visible; } #app .proposal > header { border-radius: 14px; padding: 18px; } #app .proposal :is(.versions, .cols, .find-out, .folds) { padding-inline: 0; } }

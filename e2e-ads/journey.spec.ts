@@ -206,13 +206,13 @@ const oddType = (page: Page) => page.evaluate(() => {
   while (words.nextNode()) {
     const e = words.currentNode.parentElement!;
     if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
-    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "18px"] : ["16px", "18px", "26px"];
-    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "26px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "25px"] : ["16px", "18px", "20px", "26px", "30px", "36px", "44px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "36px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
   }
   return [...out];
 });
 
-test("a phone gets one typeface and three sizes on every screen", async ({ page }) => {
+test("a phone reads in a few sizes on every screen, and nothing is under 15px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await walk(page, PATH, async () => { expect(await oddType(page)).toEqual([]); });
 });
@@ -223,4 +223,11 @@ test("a phone's header is the name, what is made up and the steps", async ({ pag
   await expect(page.locator(".by")).toBeHidden();
   // It was 201px down.
   expect(await h1(page).evaluate((e) => e.getBoundingClientRect().top)).toBeLessThanOrEqual(155);
+});
+
+test("the real AI's results keep the bar they had to pass on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 }); await page.goto("./ai-test/");
+  await expect(page.getByRole("columnheader", { name: "The bar" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "None invented" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

@@ -74,7 +74,7 @@ Dynamic text is rendered through `textContent`; export text is escaped. No netwo
 ## Copyright
 © 2026 Jesse Liebman. All rights reserved. This is a portfolio project, not open source: you're welcome to try the demo and read the code, but not to reuse it. See [LICENSE](LICENSE).
 
-The [Overpass](prototypes/experience/OVERPASS-LICENSE.txt) and [Source Serif](prototypes/experience/SOURCE-SERIF-LICENSE.txt) fonts keep their own licenses.
+The [Overpass](prototypes/experience/OVERPASS-LICENSE.txt), [Source Serif](prototypes/experience/SOURCE-SERIF-LICENSE.txt) and [Barlow Condensed](prototypes/ads/BARLOW-CONDENSED-LICENSE.txt) fonts keep their own licenses.
 
 ## Deliberately excluded
 Live LLM calls, accounts or saved projects, multiple scenarios, importing real data, collaboration, a general prototype builder, integrations. The prototype is a scripted simulation of three options, not a design tool.

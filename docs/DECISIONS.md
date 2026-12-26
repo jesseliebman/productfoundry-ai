@@ -154,5 +154,10 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Rejected:** changing the laptop screens, which Jesse likes as they are, and cutting the line about what is made up.
 **Cost:** on a phone, the link to the real story waits until the last step, and the links to the other two apps don't wear those apps' colors. The second and first versions keep their old look.
 
+## ADR-036: It looks like a poster, and reads like the other apps
+**Chosen:** Jesse asked for each app to feel like its own product, and for all of them to be equally easy to read. This one has a green header, tall narrow headlines (Barlow Condensed) like the ones on an ad, and round shapes, on every screen size. On a phone, reading works the same in every app: 18 to read, 20 for small headlines, 16 for labels, 15 in the header, wide margins, and space instead of boxes. This replaces the phone sizes in ADR-035, and its choice to leave the laptop alone.
+**Rejected:** a different size or layout of text for each app, because that is what made them hard to read. Raising the proposal's limit of 1,700px on a phone to fit the bigger text.
+**Cost:** one more font to load (22 KB). A phone leaves out the "Kept in" column, the bar chart of every ad, the last line about Holiday pies, and the links to the other two apps, which are one press away on Jesse's site. Every ad's number is still under "Look through all 14 ads". The two earlier versions keep their old look.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.
