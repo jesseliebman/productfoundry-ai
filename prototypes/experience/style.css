@@ -83,9 +83,9 @@ h1 + .sub ~ .aside, .aside, small, .count { font: var(--voice); font-size: 17px;
 
 /* the way on: each app wears its own colour, the same as on the portfolio */
 .onward { border-top: 1px solid var(--line, #dedbd1); margin-top: 36px; padding-top: 24px; } .onward h2 { margin: 0; font-weight: 600; } .onward ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .onward p { margin: 14px 0 0; } .onward p { line-height: 44px; } .onward p a { text-underline-offset: 4px; }
-.go { display: block; border-radius: 8px; padding: 18px 20px; color: #fff; background: var(--own); text-decoration: none; } .go strong { display: block; font-size: clamp(18px, 2vw, 22px); font-weight: 600; line-height: 1.25; } .go span { display: block; font: var(--voice); font-size: 17px; margin-top: 2px; } .go span::after { content: "\00a0→"; font-style: normal; } .go:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.go { display: block; border-radius: 8px; padding: 18px 20px; color: #fff; background: var(--own); text-decoration: none; } .go strong { display: block; font-size: clamp(18px, 2vw, 22px); font-weight: 600; line-height: 1.25; } .go span { display: block; font: var(--voice); font-size: 17px; margin-top: 2px; } .onward .go strong { white-space: nowrap; } .onward .go strong::after, .go span::after { content: "\00a0→"; font-style: normal; } .go:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 .qf { --own: #0a47ad; } .pf { --own: #12382b; } .ca { --own: #a82e18; }
-@media (max-width: 700px) { .onward ul { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .onward ul { gap: 8px; } .onward ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .onward .go { padding: 12px 6px; text-align: center; } .onward .go strong { font-size: 16px; } .onward .go strong::after { content: none; } }
 @media print { .onward { display: none; } }
 /* On a narrow phone the line on who made this still fits in two. */
 @media (max-width: 374px) { .by, .top .by a { font-size: 14px; letter-spacing: -.01em; } }

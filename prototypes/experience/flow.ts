@@ -140,11 +140,11 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 /** Every screen has one headline, and it takes focus when the screen changes. */
 export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex: "-1" }, text), sub ? el("p", { class: "sub" }, sub) : null];
 
-/** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
+/** The end of the demo is never a dead end: the other two apps, each on one line, then the way home. */
 const OTHERS = [
-  ["ca", "What does your team do?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
-  ["qf", "Which stores are people heading to?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
+  ["ca", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
+  ["qf", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
 ] as const;
 export const onward = (home = true): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
-  el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),
+  el("ul", {}, ...OTHERS.map(([c, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, name))))),
   home && el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));

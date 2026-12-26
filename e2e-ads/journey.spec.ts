@@ -98,6 +98,9 @@ test("the proposal is short on a phone, and a rating says it can't run yet", asy
     await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
     await expect(page.locator("#plan details[open]")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1500);
+    // The links to the other two apps are one line each, with nothing sticking out.
+    for (const width of [345, 320]) { await page.setViewportSize({ width, height: 740 }); for (const a of await page.locator(".onward .go").all()) expect(await a.evaluate((e) => [e.clientHeight <= 56, e.scrollWidth <= e.clientWidth + 1])).toEqual([true, true]); }
+    await page.setViewportSize({ width: 345, height: 740 });
     if (t === "rating") await expect(page.locator(".needs")).toContainText("This can't run until somebody has a real rating and legal has checked it.");
     await page.locator("#again").click();
   }

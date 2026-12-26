@@ -113,7 +113,7 @@ Test column adds `B`, a browser test.
 | ND-04 | Each problem shows the strongest fact for it and against it before one is picked, at 345px too. The fact against the chosen one is repeated in the proposal, outside any fold, and in the record. The line under it names the part of the fix that is there for it, and says the fact still stands only when no such part is left | U/B |
 | ND-05 | The two-week test states its baseline, target and what each result means before it can be picked, and again in the proposal and record. It says 20 sellers can't prove a small gain, and that helping by hand may push the count up. With the count left out, it says the rule can't be used | U/B |
 | ND-06 | The first screen, and only that one, says whose demo this is, what it shows and where to read how it was made. At 345px it takes two lines at most, and the first choice stays on the screen | B |
-| ND-07 | The link to QueryForge asks its question the way the homepage does | U |
+| ND-07 | The links to the other two apps give the app's name, on one line | U |
 
 ## J. The ads demo: numbers that hold up
 | ID | Criterion | Test |
