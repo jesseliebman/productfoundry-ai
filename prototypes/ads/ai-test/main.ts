@@ -1,8 +1,8 @@
-import "../../experience/style.css";
+import "../frame.css";
 import "../style.css";
 import "./style.css";
-import { el } from "../../../src/ui/dom";
-import { PORTFOLIO, type Kid } from "../../experience/flow";
+import { el } from "../dom";
+import { PORTFOLIO, type Kid } from "../flow";
 import cutOff from "../../../ai-test/answers/round-1-run-1/A04.json";
 import dark from "../../../ai-test/answers/round-1-run-1/A17.json";
 import codes from "../../../ai-test/answers/round-1-run-1/A40.json";

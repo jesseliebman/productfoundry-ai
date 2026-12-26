@@ -9,6 +9,6 @@ Service allow it.
 
 Third-party materials are not covered by this notice and keep their own
 licenses. The Overpass and Source Serif fonts are under the SIL Open Font
-License, in prototypes/experience/OVERPASS-LICENSE.txt and
-prototypes/experience/SOURCE-SERIF-LICENSE.txt.
+License, in prototypes/ads/OVERPASS-LICENSE.txt and
+prototypes/ads/SOURCE-SERIF-LICENSE.txt.
 Libraries installed by npm keep theirs.

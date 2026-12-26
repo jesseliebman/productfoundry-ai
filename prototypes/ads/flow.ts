@@ -1,4 +1,4 @@
-import { el } from "../../src/ui/dom";
+import { el } from "./dom";
 
 /**
  * One screen at a time. The button that moves you on is always in the same corner, and there is only ever one.
@@ -140,11 +140,10 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 /** Every screen has one headline, and it takes focus when the screen changes. */
 export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex: "-1" }, text), sub ? el("p", { class: "sub" }, sub) : null];
 
-/** The end of the demo is never a dead end: the other two apps, each on one line, then the way home. */
+/** The end of the demo is never a dead end: the other two apps, each by its name on one line. The way home is always at the top. */
 const OTHERS = [
   ["ca", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
   ["qf", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
 ] as const;
-export const onward = (home = true): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
-  el("ul", {}, ...OTHERS.map(([c, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, name))))),
-  home && el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));
+export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
+  el("ul", {}, ...OTHERS.map(([c, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, name))))));

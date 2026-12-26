@@ -5,7 +5,7 @@
 import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-const font = readFileSync(new URL("../prototypes/experience/overpass.woff2", import.meta.url)).toString("base64");
+const font = readFileSync(new URL("../prototypes/ads/overpass.woff2", import.meta.url)).toString("base64");
 const html = `<!doctype html><style>
 @font-face { font-family: Overpass; src: url(data:font/woff2;base64,${font}) format("woff2"); font-weight: 100 900; }
 * { box-sizing: border-box; margin: 0; }
