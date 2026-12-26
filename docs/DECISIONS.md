@@ -149,5 +149,10 @@ The portfolio's case study for ProductFoundry says some of the same things. This
 **Rejected:** raising the limit.
 **Cost:** the end of the demo doesn't repeat that its own AI is simulated. The header still says so on every step.
 
+## ADR-035: A shared link opens where it was shared
+**Chosen:** a link opens on the step it was copied from. It says "The choices here came with the link", the proposal credits the link and not you, and "Start my own" clears it. Pick a trend or a reason and it's yours.
+**Rejected:** starting everybody at the first step, which kept other people's choices from being called yours but meant a finished test couldn't be shown to anyone. Also rejected: opening it with no label.
+**Cost:** somebody who opens a link to the end sees a verdict before choosing. Opening your own saved link also says the choices came with it, because the page can't tell.
+
 ## Later
 LLM-backed `Drafter`; more scenarios; saved projects; richer prototype generation.

@@ -133,7 +133,7 @@ test("the page says how often luck would do it, and sets the rule before the tes
   await expect(page.locator("#plan")).toContainText("Maybe 5 to 135 more signups.");
 });
 
-test("a reload keeps your place, and a shared link starts at the beginning", async ({ page, context }) => {
+test("a reload keeps your place, and a shared link opens the same step without calling it yours", async ({ page, context }) => {
   await walk(page);
   await page.reload();
   await expect(h1(page)).toHaveText("Here's what you'd propose.");
@@ -141,8 +141,40 @@ test("a reload keeps your place, and a shared link starts at the beginning", asy
   await expect(h1(page)).toHaveText("Which trend would you test first?");
   const other = await context.newPage();
   await other.goto(page.url());
-  await expect(h1(other)).toHaveText("What does our best ad say?");
-  await expect(other.locator("[aria-pressed=true]")).toHaveCount(0);
+  await expect(h1(other)).toHaveText("Which trend would you test first?");
+  await expect(other.locator(".from-link")).toContainText("The choices here came with the link.");
+  await expect(other.locator("#p-you")).toHaveText("Picked in the link");
+  await other.locator("#next").click();
+  await expect(h1(other)).toHaveText("Here's what the link proposes.");
+  await expect(other.locator(".who-chose")).toContainText("The link: the trend and the reason.");
+  await expect(other.locator("main")).not.toContainText(/You picked|You agreed|You:/);
+  // Still the link's after a reload, and yours once you pick a reason.
+  await other.reload();
+  await expect(h1(other)).toHaveText("Here's what the link proposes.");
+  await other.goBack();
+  await other.locator("#w-hunch").click();
+  await expect(other.locator(".from-link")).toHaveCount(0);
+  await expect(other.locator("#p-you")).toHaveText("You picked this");
+  await other.locator("#next").click();
+  await expect(h1(other)).toHaveText("Here's what you'd propose.");
+  // Or start with nothing picked.
+  const third = await context.newPage();
+  await third.goto(page.url());
+  await third.locator("#mine").click();
+  await expect(h1(third)).toHaveText("What does our best ad say?");
+  await expect(third.locator("[aria-pressed=true], .from-link")).toHaveCount(0);
+});
+
+for (const width of [320, 345, 1440]) test(`a shared link fits and is accessible at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 740 });
+  for (const [step, heading] of [["first", "Which trend would you test first?"], ["plan", "Here's what the link proposes."]]) {
+    await page.goto("about:blank");
+    await page.goto(`./#${step}?start=words&read=1&checked=1&trait=deadline&out=1&tried=1&pick=deadline&why=hunch`);
+    await expect(h1(page)).toHaveText(heading!);
+    await expect(page.locator(".from-link")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
 });
 
 test("the whole journey works from the keyboard", async ({ page }) => {

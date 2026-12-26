@@ -6,11 +6,14 @@ import { ADS, COLUMNS, COMPANY, SAMPLE, type Ad } from "./data";
 import { AI_PICK, allowed, BROKEN, byId, compare, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, METRIC, pickOf, plan, planFile, PROBLEMS, rate, reason, running, START, targets, toAddress, TOP, TOP_WHY, TRAITS, verdict, type Kind, type Problem, type State, type Trait } from "./model";
 
 let s: State = { ...START };
+/** True while the choices on screen came with a link. They are never called yours until you pick a trend or a reason yourself. */
+let linked = false;
 const sample = byId(SAMPLE);
 const show = (selector: string) => document.querySelector(selector)?.scrollIntoView({ block: "nearest", behavior: "instant" });
 function change(next: State, message: string, look?: string) {
   const open = [...document.querySelectorAll("details[open]")].map((d) => d.id);
-  s = next; flow.redraw(); flow.say(message);
+  s = next; if (!s.pick) linked = false;
+  flow.redraw(); flow.say(message);
   // What somebody unfolded stays unfolded, unless they moved to another trend.
   for (const id of open) document.getElementById(id)?.setAttribute("open", "");
   if (look) show(look);
@@ -28,6 +31,9 @@ const count = (n: number) => n.toLocaleString("en-US");
 /** The ad as it looked. A drawing made of real text, so it can be read out. */
 const screenshot = (a: Ad) => el("figure", { class: "shot" }, el("figcaption", {}, "The screenshot"), el("p", { class: "file" }, `${a.name.toLowerCase().replace(" ", "-")}.png`),
   el("div", { class: "ad" }, el("p", { class: "ad-h" }, a.headline), el("p", {}, a.body), el("p", { class: "ad-b" }, a.button)));
+
+/** Said at the top of every step a link opened, with a way to start fresh. */
+const fromLink = () => linked && el("div", { class: "from-link" }, el("p", {}, "The choices here came with the link."), act("mine", "Start my own", () => { s = { ...START }; linked = false; flow.go(0); }));
 
 /* ---------- 1. the sheet ---------- */
 /** A few rows, the way the sheet had them: a detail for everything, and an image where the words should be. */
@@ -93,18 +99,18 @@ const everyAd = () => el("details", { class: "more", id: "all" }, el("summary", 
 const drawPick = (): Kid[] => [
   ...title("Which trend would you test first?", "A trend is a reason to test, not proof."),
   el("div", { class: "cards", role: "group", "aria-label": "Trends to choose from" }, ...TRAITS.map((t) => {
-    const on = s.pick === t;
+    const on = s.pick === t, mine = linked ? "Picked in the link" : "You picked this";
     return el("article", { class: `card${on ? " on" : ""}` }, el("h2", {}, LABEL[t].do), t === AI_PICK && el("span", { class: "tag" }, "The AI would pick this"),
       el("p", {}, `For ${targets(t).length} ads.`), el("p", {}, LABEL[t].work),
-      on && el("div", { class: "why" }, judged(t, expectedLine(t)), el("h3", { id: "why-h" }, t === AI_PICK ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
-        el("div", { class: "reasons", role: "group", "aria-labelledby": "why-h" }, ...[...Object.entries(FACTS[t]), ["hunch", HUNCH] as const].map(([id, text]) => press(`w-${id}`, text, s.why === id, () => change({ ...s, why: id }, `Your reason: ${text}`, ".why"), "reason")))),
-      press(`p-${t}`, on ? "You picked this" : "Test this first", on, () => { if (!on) change(pickOf(s, t), `You picked: ${LABEL[t].do}. Now say why.`, ".why"); }, "choice", `${on ? "You picked this" : "Test this first"}: ${LABEL[t].do}`));
+      on && el("div", { class: "why" }, judged(t, expectedLine(t)), el("h3", { id: "why-h" }, linked ? "The reason in the link" : t === AI_PICK ? "You agreed with the AI. Why?" : "You went against the AI. Why?"),
+        el("div", { class: "reasons", role: "group", "aria-labelledby": "why-h" }, ...[...Object.entries(FACTS[t]), ["hunch", HUNCH] as const].map(([id, text]) => press(`w-${id}`, text, s.why === id, () => { linked = false; change({ ...s, why: id }, `Your reason: ${text}`, ".why"); }, "reason")))),
+      press(`p-${t}`, on ? mine : "Test this first", on, () => { if (on && !linked) return; linked = false; change(on ? { ...s, why: undefined } : pickOf(s, t), `You picked: ${LABEL[t].do}. Now say why.`, ".why"); }, "choice", `${on ? mine : "Test this first"}: ${LABEL[t].do}`));
   })),
 ];
 
 /* ---------- 5. the test ---------- */
 function save() {
-  const text = planFile(s);
+  const text = planFile(s, linked);
   if (!text) return;
   const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
   el("a", { href: url, download: "ad-test.md" }).click();
@@ -112,11 +118,11 @@ function save() {
   flow.say("Your proposal is saved.");
 }
 const drawPlan = (): Kid[] => {
-  const p = plan(s)!, { v, run } = p, aside = (text?: string) => text && el("p", { class: "aside" }, text);
+  const p = plan(s, linked)!, { v, run } = p, aside = (text?: string) => text && el("p", { class: "aside" }, text);
   const headline = (name: string, text: string) => el("div", {}, el("h3", {}, name), el("p", { class: "ad ad-h" }, text));
   const whole = (name: string, w: { headline: string; body: string; button: string }, note: string) => el("div", {}, el("h3", {}, name), el("div", { class: "ad" }, el("p", { class: "ad-h" }, w.headline), el("p", {}, w.body), el("p", { class: "ad-b" }, w.button)), aside(note));
   return [
-    ...title("Here's what you'd propose.", p.doubt),
+    ...title(linked ? "Here's what the link proposes." : "Here's what you'd propose.", p.doubt),
     el("article", { class: "proposal", id: "plan" },
       el("header", {}, el("h2", {}, `${p.title}.`), el("p", {}, p.start)),
       el("div", { class: "versions" }, headline("Old headline", run.now.headline), headline("New headline", run.next.headline), p.needs && el("p", { class: "needs" }, p.needs)),
@@ -144,16 +150,16 @@ const flow = createFlow(document.getElementById("app")!, {
   built: `${PORTFOLIO}stories/best-ad/`,
   builtLabel: "The real story",
   choices: () => toAddress(s),
-  // A link somebody shared starts at the beginning, so nobody else's choices are ever called yours.
-  load: (p, own) => { if (own) s = fromAddress(p); },
-  own: () => true,
+  // A shared link opens where it was shared, and says the choices came with it, so nobody else's are ever called yours.
+  load: (p, own) => { s = fromAddress(p); linked = !own && !!s.pick; },
+  own: () => !linked,
   allowed: () => allowed(s),
   steps: [
-    { id: "start", label: "The sheet", draw: drawAsk, next: () => (s.start ? { label: "Read the first one" } : "Pick one to start.") },
-    { id: "check", label: "First pass", draw: drawPass, next: () => (s.checked ? { label: "Connect the numbers" } : s.read ? "Now check them all." : "Turn it into text.") },
-    { id: "compare", label: "Ask it", draw: drawAskIt, next: () => (!s.trait ? "Pick a question." : s.tried ? { label: "Pick a trend" } : `Take out ${TOP.name} first.`) },
-    { id: "first", label: "Pick one", draw: drawPick, next: () => (!s.pick ? "Pick one to test first." : reason(s) ? { label: "See your test" } : "Say why.") },
-    { id: "plan", label: "The test", draw: drawPlan, done: () => true, next: () => "That's the test." },
+    { id: "start", label: "The sheet", draw: () => [fromLink(), ...drawAsk()], next: () => (s.start ? { label: "Read the first one" } : "Pick one to start.") },
+    { id: "check", label: "First pass", draw: () => [fromLink(), ...drawPass()], next: () => (s.checked ? { label: "Connect the numbers" } : s.read ? "Now check them all." : "Turn it into text.") },
+    { id: "compare", label: "Ask it", draw: () => [fromLink(), ...drawAskIt()], next: () => (!s.trait ? "Pick a question." : s.tried ? { label: "Pick a trend" } : `Take out ${TOP.name} first.`) },
+    { id: "first", label: "Pick one", draw: () => [fromLink(), ...drawPick()], next: () => (!s.pick ? "Pick one to test first." : reason(s) ? { label: "See your test" } : "Say why.") },
+    { id: "plan", label: "The test", draw: () => [fromLink(), ...drawPlan()], done: () => true, next: () => "That's the test." },
   ],
 });
 flow.start();
