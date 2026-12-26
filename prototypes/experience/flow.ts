@@ -18,6 +18,8 @@ export interface Step {
   done?: () => boolean;
   /** Return true to handle Back inside the step. */
   back?: () => boolean;
+  /** True while Back has somewhere to go inside the first step. */
+  canBack?: () => boolean;
 }
 export interface FlowOptions {
   product: string;
@@ -28,8 +30,8 @@ export interface FlowOptions {
   shows: string;
   /** The case study, offered on the last step. */
   built: string;
-  /** What the link to it says. */
-  builtLabel?: string;
+  /** Few enough steps to show every name on a phone. Otherwise a phone shows numbers, and the name of the one you're on. Whose demo it is then goes under the first screen, not above it. */
+  names?: boolean;
   steps: Step[];
   allowed: () => number;
   /** What was picked, for the address. */
@@ -42,7 +44,7 @@ export interface FlowOptions {
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
-  const made = o.builtLabel ?? "How I made it";
+  const made = "How I made it";
   const live = el("p", { class: "sr", role: "status" });
   const screen = el("main", { id: "main", tabindex: "-1" });
   const progress = el("ol", { class: "progress" });
@@ -86,8 +88,8 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     const place = `Step ${at + 1} of ${o.steps.length}`, name = o.steps[at]!.label;
     now.replaceChildren(el("span", { class: "nth" }, place), " ", el("span", {}, name));
     count.textContent = `${place}: ${name}`;
-    by.hidden = at > 0;
-    back.hidden = at === 0;
+    by.hidden = at > 0 || !!o.steps[0]!.canBack?.();
+    back.hidden = at === 0 && !o.steps[0]!.canBack?.();
     const last = at === o.steps.length - 1;
     bar.classList.toggle("end", last);
     built.hidden = !last;
@@ -121,9 +123,10 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => show(history.state ? Math.max(0, o.steps.findIndex((x) => x.id === location.hash.slice(1).split("?")[0])) : read(false)));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), o.plain && el("p", { class: "plain-line" }, o.plain), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note), by),
-    el("nav", { class: "path", "aria-label": "Steps" }, now, progress),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), o.plain && el("p", { class: "plain-line" }, o.plain), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note), !o.names && by),
+    el("nav", { class: `path${o.names ? " names" : ""}`, "aria-label": "Steps" }, now, progress),
     screen,
+    ...(o.names ? [el("footer", { class: "about" }, by)] : []),
     bar,
     live);
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
@@ -142,6 +145,6 @@ const OTHERS = [
   ["ca", "What does your team do?", "Capability Atlas", "https://jesseliebman.github.io/capability-atlas/"],
   ["qf", "Which stores are people heading to?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
 ] as const;
-export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
+export const onward = (home = true): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
   el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),
-  el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));
+  home && el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));

@@ -121,3 +121,12 @@ Type check clean. 220 unit tests pass, and 1 is skipped because its private word
 - **Looked at:** the new page, the first pass and the last step, at 345x740 and 1440x900.
 
 Not done: real screenshots, a model from another company, a proper test of cost and time, Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## Four steps (2026-12-26)
+Type check clean. 220 unit tests pass, and 1 is skipped because its private word list isn't in the repo. 118 browser tests pass in Chromium against the production build. Criteria AD-18 to AD-20 are met by those tests.
+
+- **Height at 345x740:** the check of all ads went from 925px to 749, Ask it from 1,494 to 970, Pick one from 1,355 to 1,159 with one picked, and the proposal from 1,633 to 1,393.
+- **The second version** shares the header code. Its tests pass unchanged.
+- **Looked at:** every screen, at 345x740 and 1440x900.
+
+Not done: Firefox and WebKit, a real phone, a real screen reader, or somebody seeing it for the first time.
