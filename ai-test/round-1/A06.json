@@ -1,0 +1,18 @@
+{
+  "id": "A06",
+  "picture": "A06.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Learn to fold dumpl",
+    "text": "A two-hour class for beginners.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

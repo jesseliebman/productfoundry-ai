@@ -1,0 +1,18 @@
+{
+  "id": "A44",
+  "picture": "A44.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "The 4.8-quart pot",
+    "text": "Clear glass lid. Cast iron. Won't crowd your cooktop.",
+    "button": "Shop pots",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

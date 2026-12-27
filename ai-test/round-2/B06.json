@@ -1,0 +1,18 @@
+{
+  "id": "B06",
+  "picture": "B06.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Learn to temper choco",
+    "text": "A short class for patient people.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

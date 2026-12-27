@@ -1,0 +1,18 @@
+{
+  "id": "B03",
+  "picture": "B03.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "The little red kettle",
+    "text": "Boils two cups in three minutes. Pours without a drip.",
+    "button": "Shop the red ke…",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

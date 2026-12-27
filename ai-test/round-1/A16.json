@@ -1,0 +1,18 @@
+{
+  "id": "A16",
+  "picture": "A16.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Meet the lemon press",
+    "text": "Gets the juice out and keeps the seeds in.",
+    "button": "Shop now",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

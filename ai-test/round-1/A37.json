@@ -1,0 +1,18 @@
+{
+  "id": "A37",
+  "picture": "A37.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "A sharper way to chop an onion",
+    "text": "Root end on. Two cuts down. Then slice across.",
+    "button": "Watch the clip",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

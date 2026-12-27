@@ -1,0 +1,98 @@
+[
+  {
+    "round": "round-1",
+    "date": "2026-12-25",
+    "model": [
+      "claude-opus-5-6"
+    ],
+    "effort": "medium",
+    "instructions": 1,
+    "ads": 50,
+    "pass": true,
+    "bars": {
+      "headline": {
+        "got": 50,
+        "of": 50,
+        "need": 48,
+        "pass": true
+      },
+      "text": {
+        "got": 50,
+        "of": 50,
+        "need": 45,
+        "pass": true
+      },
+      "button": {
+        "got": 50,
+        "of": 50,
+        "need": 48,
+        "pass": true
+      },
+      "invented": {
+        "got": 0,
+        "of": 50,
+        "need": 0,
+        "pass": true
+      },
+      "says_you": {
+        "got": 50,
+        "of": 50,
+        "need": 48,
+        "pass": true
+      },
+      "has_deadline": {
+        "got": 50,
+        "of": 50,
+        "need": 48,
+        "pass": true
+      },
+      "has_rating": {
+        "got": 50,
+        "of": 50,
+        "need": 48,
+        "pass": true
+      },
+      "past": {
+        "got": 0,
+        "of": 50,
+        "need": 5,
+        "pass": true
+      },
+      "same": {
+        "got": 50,
+        "of": 50,
+        "need": 48,
+        "pass": true
+      }
+    },
+    "cents": 1.56,
+    "seconds": 1.9,
+    "perfect": 50,
+    "rating": 50,
+    "madeUp": {
+      "ads": 0,
+      "invented": 0,
+      "misread": 0
+    },
+    "mistakes": {
+      "all": 0,
+      "caught": 0,
+      "past": 0,
+      "changedARule": 0
+    },
+    "flagged": 6,
+    "cutOff": {
+      "ads": 8,
+      "flagged": 4
+    },
+    "noAnswer": 0,
+    "sentAgain": 0,
+    "slowest": 3.9,
+    "dollars": 1.559,
+    "tokens": {
+      "input": 2801,
+      "output": 219
+    },
+    "wrong": []
+  }
+]

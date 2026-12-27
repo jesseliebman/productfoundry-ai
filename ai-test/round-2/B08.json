@@ -1,0 +1,18 @@
+{
+  "id": "B08",
+  "picture": "B08.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Your oven runs hot",
+    "text": "A ten-dollar dial tells you how hot.",
+    "button": "Check yours",
+    "rating": null,
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

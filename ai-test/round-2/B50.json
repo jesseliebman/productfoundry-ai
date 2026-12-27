@@ -1,0 +1,18 @@
+{
+  "id": "B50",
+  "picture": "B50.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Nine ways with a bag of lent",
+    "text": null,
+    "button": "See all nine",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

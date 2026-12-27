@@ -1,0 +1,18 @@
+{
+  "id": "B22",
+  "picture": "B22.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "Autumn on a plate",
+    "text": "Squash, sage and brown butter.",
+    "button": "Cook it",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

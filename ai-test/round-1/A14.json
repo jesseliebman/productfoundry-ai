@@ -1,0 +1,18 @@
+{
+  "id": "A14",
+  "picture": "A14.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Fish on a Friday",
+    "text": "Rated 4.6 by 1,250 cooks. No smell, no fuss.",
+    "button": "Learn how",
+    "rating": "4.6",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

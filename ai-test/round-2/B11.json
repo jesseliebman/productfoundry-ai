@@ -1,0 +1,18 @@
+{
+  "id": "B11",
+  "picture": "B11.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Cooking for a small kitchen",
+    "text": "Thirty recipes that need one burner and one bowl.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

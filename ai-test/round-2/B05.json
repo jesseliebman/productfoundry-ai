@@ -1,0 +1,18 @@
+{
+  "id": "B05",
+  "picture": "B05.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "A board that won't warp",
+    "text": "End-grain maple, oiled twice and made to be hea",
+    "button": "Shop boards",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

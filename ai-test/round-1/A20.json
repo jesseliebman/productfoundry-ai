@@ -1,0 +1,19 @@
+{
+  "id": "A20",
+  "picture": "A20.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Better rice, no gadget",
+    "text": "A lid, a towel and ten quiet minutes.",
+    "button": "Read more",
+    "rating": "4.8",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.8"
+  ]
+}

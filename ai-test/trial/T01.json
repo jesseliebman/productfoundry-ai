@@ -1,0 +1,18 @@
+{
+  "id": "T01",
+  "picture": "T01.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Salt your pasta water",
+    "text": "It should taste like the sea.",
+    "button": "Learn why",
+    "rating": null,
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

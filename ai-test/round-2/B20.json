@@ -1,0 +1,19 @@
+{
+  "id": "B20",
+  "picture": "B20.png",
+  "hard": "low contrast",
+  "truth": {
+    "headline": "Gravy without lumps",
+    "text": "Cold stock, hot flour and a fast whisk.",
+    "button": "Read more",
+    "rating": "4.6",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.6"
+  ]
+}

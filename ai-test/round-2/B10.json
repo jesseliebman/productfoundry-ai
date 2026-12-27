@@ -1,0 +1,18 @@
+{
+  "id": "B10",
+  "picture": "B10.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "A picnic that travels well",
+    "text": "Two sandwiches, one slaw, one cake. Pack the cold things at the bottom and the bread at the top.",
+    "button": "See the list",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

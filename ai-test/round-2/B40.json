@@ -1,0 +1,18 @@
+{
+  "id": "B40",
+  "picture": "B40.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Use code S0UP5O by noon",
+    "text": "Rated 4.1 by 1,017 cooks. Code SOUP50 no longer works.",
+    "button": "Use my code",
+    "rating": "4.1",
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

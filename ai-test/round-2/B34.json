@@ -1,0 +1,18 @@
+{
+  "id": "B34",
+  "picture": "B34.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "Eat the stems, not only the leaves",
+    "text": "Slice them thin, fry them fast or pickle the lot.",
+    "button": "Get ideas",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

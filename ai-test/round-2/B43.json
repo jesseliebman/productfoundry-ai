@@ -1,0 +1,18 @@
+{
+  "id": "B43",
+  "picture": "B43.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Tin G6, rack 9g, clip Q0",
+    "text": "Match the mark on the rim: 2Z, 8B or I1.",
+    "button": "Find my tin",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

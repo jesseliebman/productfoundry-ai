@@ -1,0 +1,18 @@
+{
+  "id": "A05",
+  "picture": "A05.png",
+  "hard": "cut off",
+  "truth": {
+    "headline": "Knives that stay sharp",
+    "text": "Forged in one piece, with a handle that won't sl",
+    "button": "Shop knives",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

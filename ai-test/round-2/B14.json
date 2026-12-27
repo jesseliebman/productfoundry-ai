@@ -1,0 +1,18 @@
+{
+  "id": "B14",
+  "picture": "B14.png",
+  "hard": "small type",
+  "truth": {
+    "headline": "Tofu worth eating",
+    "text": "Rated 4.4 by 2,360 cooks. Press it, then fry it.",
+    "button": "Learn how",
+    "rating": "4.4",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

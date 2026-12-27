@@ -1,0 +1,101 @@
+{
+ "picture": "A35.png",
+ "instructions": 1,
+ "effort": "medium",
+ "sent": "2026-12-25T22:45:03.354Z",
+ "failed_tries": [],
+ "steps": [
+  {
+   "model": "claude-opus-5-6",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01TBJqJvX5fnx9H6fNysCyE9",
+     "name": "StructuredOutput",
+     "input": {
+      "headline": "You bring the friends. We bring the dough",
+      "text": "Pizza night at home, rated 4.7 by 640 cooks. Kits feed four.",
+      "button": "Order a kit",
+      "rating": "4.7",
+      "says_you": true,
+      "has_deadline": false,
+      "has_rating": true
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  }
+ ],
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "stop_reason": "tool_use",
+  "num_turns": 2,
+  "duration_ms": 2231,
+  "duration_api_ms": 2205,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 2435,
+   "cache_read_input_tokens": 605,
+   "output_tokens": 235,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 2435,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 235,
+     "cache_read_input_tokens": 605,
+     "cache_creation_input_tokens": 2435,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2435
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 2,
+    "outputTokens": 235,
+    "cacheReadInputTokens": 605,
+    "cacheCreationInputTokens": 2435,
+    "webSearchRequests": 0,
+    "costUSD": 0.024309,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 2435,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "structured_output": {
+   "headline": "You bring the friends. We bring the dough",
+   "text": "Pizza night at home, rated 4.7 by 640 cooks. Kits feed four.",
+   "button": "Order a kit",
+   "rating": "4.7",
+   "says_you": true,
+   "has_deadline": false,
+   "has_rating": true
+  },
+  "said": "{\"headline\":\"You bring the friends. We bring the dough\",\"text\":\"Pizza night at home, rated 4.7 by 640 cooks. Kits feed four.\",\"button\":\"Order a kit\",\"rating\":\"4.7\",\"says_you\":true,\"has_deadline\":false,\"has_rating\":true}"
+ }
+}

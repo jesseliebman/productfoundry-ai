@@ -1,0 +1,18 @@
+{
+  "id": "B45",
+  "picture": "B45.png",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Give turnips a chance",
+    "text": "Roast them dark, then add maple and salt.",
+    "button": "Get cooking",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

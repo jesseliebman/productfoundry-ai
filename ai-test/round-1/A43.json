@@ -1,0 +1,18 @@
+{
+  "id": "A43",
+  "picture": "A43.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Pot 8B, pan B8, lid 6G",
+    "text": "Match the mark on the base: S5, 5S or Z2.",
+    "button": "Find my lid",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

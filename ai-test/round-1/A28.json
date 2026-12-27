@@ -1,0 +1,18 @@
+{
+  "id": "A28",
+  "picture": "A28.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Now $32, was $48",
+    "text": "The 10-inch skillet, seasoned and ready.",
+    "button": "Shop skillets",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

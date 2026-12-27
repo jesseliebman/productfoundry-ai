@@ -1,0 +1,19 @@
+{
+  "id": "B27",
+  "picture": "B27.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "The bread weekend",
+    "text": "Shape, proof and bake three loaves with a teacher.",
+    "button": "Join in",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "Sign up by 9 June"
+  ]
+}

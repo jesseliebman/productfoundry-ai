@@ -1,0 +1,111 @@
+{
+ "picture": "A40.png",
+ "instructions": 1,
+ "effort": "medium",
+ "sent": "2026-12-25T22:45:06.064Z",
+ "failed_tries": [],
+ "steps": [
+  {
+   "model": "claude-opus-5-6",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS2wcKEAgkGAI4AUIIdGhpbmtpbmcSDGcnPMweQQ/ogeWtBRoMNsfaGl+LP81/RZx0IjBkT92K+LIub7k9M0Fzc99gJ7cIavpyCUUt7F5WXt6bwyjp1g2hiDDquiQ1//ZofDMq+AYfZo5+9Mbmyqx37Mf63/CkkL1hHWq+XnggEyGNV3jcifRoEE82pACz9vDoe9uRUu9EqboH+Qc9AGq9RZxO5xEQfqWmSZblLq80uBgVo44/eWH+Wpcf/hcRLCgJ4FkFoPNOdnEPyrJgZtdGNeSeyHjttf6YolEoijuH8vdJCxVZrGBiLmgVRdrWoHCNaBmDOwLGdairpVucedQJ8Wcu0SiCRwLQfRHoEk1c7lacaCJ1lOdCo52Qu+tHHt9lZKYtNBNAwHZJRZ40opVvwE7UcurZ5qlKrd7t+L2g2joJNzaxc+BW0Y9hJbwDhhxxTQLOUEGBqBN9uvVMctAliZLztnxMMFZJSWtypoYa7kHyQc0FQNmmGLBqg0SN4tVP8itv9WAraNkhCeL1qdeYtWnYDY66q55KpQPOQhyLQIFIkEH72YR6I4ZDhZWn97GIoKgtyz+1NAk2GGfpaGgiro6R0p4FskGmvoF1vLol3+Nz8IrZPuebbPVn+Sg7YH1vXZkPZRibsUYJluL85zbJD2h4NthhAUyZ+oA/Kvah7bx97J7/zuyXnm0pG/9RMf7OaT9b0s3ZP6BhrkU0/+o5Y/st1NSZDMWaPQ503jiAUU40EInB+X/Y2zodnj81Z8VsnS8GcuCMVxrO9rEMY4fCDwgvpNcyuGddA6gxWRozDQ1Taugn7U8xgDg8UyGj9p5oWPoYpSaH5HALdFlqv+Hp0WIj0j0QRv52ifkDGfP7/t7jgzrgTLbjHXCpaWzpS3ThLtUYg3j0QDkCqhA/FMWZSmXoJ0VpZH9XFwavQ6gS97X3WBg4ceK7jLpV44YAvHjlWArOvpeBELYIpaJZxmWCxMpdAMKvUSPN0BTg4ozn/HFvrrDsH6pHpYh1mPc/wwBL72HajMRhQseFtyd+R3LFIFPqtxenOF0cv/xqG555xa8lVIEmyGLTphjgrqRorxWH0cOKKCp372FI+8yhtJzucxrnnOiIkPPARqMxKYpPcpSQfEXmFHztkH1iJlo4lzTDoOLbivlKOJfAxonn5VCEW9y+GoZPvI/UtiN9tVqNi614fqTYCKQxLksqHaBDC6C8lYE1SnT7zUJOmr7ehfawSdeiYvKr9ymbYu31iQqDP1UgjyFWIK0ki8eBCKM/7/An8RET4O4VdtM8ZDjjpu3JNicQ3uwL9x3PEiRm+MEYAQ=="
+    }
+   ]
+  },
+  {
+   "model": "claude-opus-5-6",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01AAyyugqAutJgVj2h7bQZoF",
+     "name": "StructuredOutput",
+     "input": {
+      "headline": "Use code B0O5T1 by noon",
+      "text": "Rated 4.3 by 1,101 cooks. Code O0L1 no longer works.",
+      "button": "Use my code",
+      "rating": "4.3",
+      "says_you": false,
+      "has_deadline": true,
+      "has_rating": true
+     },
+     "caller": {
+      "type": "direct"
+     }
+    }
+   ]
+  }
+ ],
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "stop_reason": "tool_use",
+  "num_turns": 2,
+  "duration_ms": 3931,
+  "duration_api_ms": 3908,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 1751,
+   "cache_read_input_tokens": 605,
+   "output_tokens": 399,
+   "output_tokens_details": {
+    "thinking_tokens": 164
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 1751,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 399,
+     "cache_read_input_tokens": 605,
+     "cache_creation_input_tokens": 1751,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1751
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-opus-5-6": {
+    "inputTokens": 2,
+    "outputTokens": 399,
+    "cacheReadInputTokens": 605,
+    "cacheCreationInputTokens": 1751,
+    "webSearchRequests": 0,
+    "costUSD": 0.022116999999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 164,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 1751,
+    "canonicalModel": "claude-opus-5-6",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "structured_output": {
+   "headline": "Use code B0O5T1 by noon",
+   "text": "Rated 4.3 by 1,101 cooks. Code O0L1 no longer works.",
+   "button": "Use my code",
+   "rating": "4.3",
+   "says_you": false,
+   "has_deadline": true,
+   "has_rating": true
+  },
+  "said": "{\"headline\":\"Use code B0O5T1 by noon\",\"text\":\"Rated 4.3 by 1,101 cooks. Code O0L1 no longer works.\",\"button\":\"Use my code\",\"rating\":\"4.3\",\"says_you\":false,\"has_deadline\":true,\"has_rating\":true}"
+ }
+}

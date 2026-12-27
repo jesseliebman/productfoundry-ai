@@ -1,0 +1,18 @@
+{
+  "id": "B28",
+  "picture": "B28.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Now $19, was $27",
+    "text": "The 9-inch pie dish, glazed inside and out.",
+    "button": "Shop dishes",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

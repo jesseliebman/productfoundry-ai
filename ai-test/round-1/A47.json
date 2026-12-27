@@ -1,0 +1,18 @@
+{
+  "id": "A47",
+  "picture": "A47.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Your first sourdough",
+    "text": "Seven days of feeding, then one good loaf.",
+    "button": "Start day one",
+    "rating": null,
+    "says_you": true,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

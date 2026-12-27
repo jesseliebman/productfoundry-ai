@@ -1,0 +1,18 @@
+{
+  "id": "A41",
+  "picture": "A41.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Chill, fill and grill",
+    "text": "Little Italian rolls, all filled in 11 minutes.",
+    "button": "Try it",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

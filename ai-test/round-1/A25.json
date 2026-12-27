@@ -1,0 +1,18 @@
+{
+  "id": "A25",
+  "picture": "A25.png",
+  "hard": "over a picture",
+  "truth": {
+    "headline": "Young garlic is here",
+    "text": "Milder than you think. Slice it raw.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

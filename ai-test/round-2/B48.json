@@ -1,0 +1,19 @@
+{
+  "id": "B48",
+  "picture": "B48.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "The patient slow cooker",
+    "text": "Heavy lid and a low, even heat. 210 watts.",
+    "button": "Shop cookers",
+    "rating": "4.4",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.4"
+  ]
+}

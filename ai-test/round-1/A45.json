@@ -1,0 +1,18 @@
+{
+  "id": "A45",
+  "picture": "A45.png",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Make friends with fennel",
+    "text": "Shave it thin, then add salt and orange.",
+    "button": "Get cooking",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "A38",
+  "picture": "A38.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "Last call for plum cake",
+    "text": "The class closes tonight.",
+    "button": null,
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

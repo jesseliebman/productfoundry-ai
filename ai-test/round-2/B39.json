@@ -1,0 +1,18 @@
+{
+  "id": "B39",
+  "picture": "B39.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Warm corn and burnt ends",
+    "text": "A modest lunch from the Fernham stove.",
+    "button": "Cook it",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "B44",
+  "picture": "B44.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "The 4.5-litre stockpot",
+    "text": "Two short handles. Thick base. Fits your small burner.",
+    "button": "Shop pots",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

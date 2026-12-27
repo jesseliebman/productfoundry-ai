@@ -1,0 +1,79 @@
+/* Only what the frame and look in frame.css doesn't have. */
+.claim:has(.sheet) { max-width: 860px; } .sheet { width: 100%; border-collapse: collapse; background: #fff; font-size: 16px; line-height: 1.3; } .sheet caption { text-align: left; margin-bottom: 8px; font-size: 17px; } .sheet th, .sheet td { text-align: left; border: 1px solid var(--line); padding: 7px 12px; font-weight: 400; } .sheet thead th { font-weight: 600; background: var(--bone); } .thumb { display: inline-block; background: repeating-linear-gradient(135deg, #f4f3ee 0 6px, #e6e3d9 6px 12px); border: 1px solid var(--edge); border-radius: 4px; padding: 2px 8px; }
+.after { margin-top: 16px; }
+.real { margin-top: 16px; } .real a { display: inline-block; padding: 8px 0; text-underline-offset: 4px; }
+.s-plan .real { margin-top: 4px; } .s-plan .real a { padding: 2px 0; }
+/* 2 */
+.read { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px 44px; margin-top: 22px; align-items: start; } .shot { margin: 0; } .shot figcaption { font-weight: 650; font-size: 21px; margin-bottom: 10px; }
+.ad { background: var(--bone); border: 1px solid var(--line); border-radius: 8px; padding: 20px; line-height: 1.35; } .ad-h { font-size: 24px; font-weight: 650; margin-bottom: 6px; } .ad-b { display: inline-block; margin-top: 14px; border-radius: 6px; padding: 8px 16px; background: #dedbd1; }
+.fields { margin: 10px 0 0; display: grid; gap: 8px; } .fields div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 0 10px; border: 1.5px solid var(--line); border-radius: 6px; padding: 8px 14px; line-height: 1.35; } .fields dt { color: var(--soft); font-size: 16px; } .fields dd { margin: 0; } .fields small { display: block; } .act { margin-top: 16px; }
+.found { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; } .found section { background: var(--wash); border-radius: 8px; padding: 18px 20px; line-height: 1.4; } .found h2 { font-weight: 650; margin-bottom: 6px; } .found b { font-weight: 600; }
+.versions, .both { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 36px; } .versions { padding: clamp(18px, 2.4vw, 28px); padding-bottom: 0; } .versions h3, .both h3 { color: var(--accent); margin-bottom: 8px; } .versions .ad-h { margin: 0; } .needs { grid-column: 1 / -1; background: #fff3c4; border-radius: 6px; padding: 12px 16px; line-height: 1.4; }
+/* folded parts: the same mark as the shared list, small enough to sit in a verdict */
+.fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; text-decoration: underline; text-underline-offset: 4px; line-height: 1.25; } .fold > summary::-webkit-details-marker { display: none; } .fold > summary::after { content: "+"; margin-left: 8px; display: inline-block; } .fold[open] > summary::after { content: "–"; } .told .fold { margin-bottom: -8px; } .told .fold[open] { margin-bottom: 0; } .fold > div > p + p { margin-top: 6px; }
+.folds { padding: 0 clamp(18px, 2.4vw, 28px); } .folds .fold { border-top: 1px solid var(--line); } .folds summary { text-decoration: none; font-weight: 500; } .folds summary:hover { text-decoration: underline; } .folds .fold > summary::after { margin-left: auto; font-size: 24px; font-weight: 400; } .folds .fold > div { padding-bottom: 18px; } .folds h3 { color: var(--accent); margin-top: 14px; } .both h3 { margin-top: 0; } .folds li + li, .who-chose li + li { margin-top: 6px; }
+.find-out { padding: 0 clamp(18px, 2.4vw, 28px) clamp(18px, 2.4vw, 28px); }
+.plain-line { order: -2; font-size: 17px; }
+/* the case study's button is a link, so it needs its words put in the middle */
+.bar a.next { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+/* 3: green has it, gray doesn't. The legend is the two big numbers, and each name says it to a screen reader. */
+.in > .choices + .chart { margin-top: 22px; } .chart h2 { font-size: 19px; } .halves { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; } .halves p { flex: 0 1 250px; border: 1px solid var(--line); border-top: 6px solid var(--has); border-radius: 6px; padding: 10px 16px; } .halves p { display: flex; flex-direction: column; justify-content: space-between; } .halves b { font-size: clamp(34px, 4vw, 46px); font-weight: 650; line-height: 1.1; }
+.yes { --has: #12382b; } .no { --has: #a5a196; } .chart .small { margin-top: 14px; }
+/* until the biggest ad has been taken out once, that's the one bright button */
+.small.first { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; min-height: 50px; padding: 8px 24px; } .small.first:hover { background: var(--accent); text-decoration: underline; text-underline-offset: 4px; } .in:has(.first) .choice[aria-pressed=true] { background: var(--tint); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.bars { margin: 20px 0; } .bars li { display: grid; grid-template-columns: 230px minmax(0, 1fr) 48px; gap: 12px; align-items: center; padding: 3px 0; font-size: 16px; line-height: 1.3; } .bars li:hover { background: var(--bone); } .track { border-left: 1px solid var(--edge); } .bars i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--has); } .val, .num { font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; position: relative; } .scroll table { border-collapse: collapse; width: 100%; font-size: 17px; line-height: 1.3; } .scroll th, .scroll td { white-space: nowrap; text-align: left; padding: 11px 14px; font-weight: 400; } .scroll thead th { font-weight: 600; border-bottom: 2px solid var(--ink); } .scroll tbody tr:nth-child(even) { background: var(--bone); } .scroll tbody th { font-weight: 500; } .scroll .num { text-align: right; } .scroll .mid { text-align: center; } .none { color: var(--soft); }
+.file { background: #55524a; color: #fff; font-size: 15px; border-radius: 8px 8px 0 0; padding: 4px 14px; } .file + .ad { border-radius: 0 0 8px 8px; border: 1px solid #55524a; }
+.cards { align-items: start; } .s-first .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cols .told + .aside { margin-top: 10px; } .onward li { display: grid; }
+@media (max-width: 860px) { .s-first .cards { grid-template-columns: minmax(0, 1fr); } }
+.from-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; } .from-link p, .from-link button { margin: 0; }
+@media (max-width: 700px) { .read { grid-template-columns: minmax(0, 1fr); margin-top: 14px; gap: 14px; } .shot figcaption, .read h2 { font-size: 18px; margin-bottom: 6px; } .ad { padding: 12px 16px; } .ad-h { font-size: 20px; } .ad-b { margin-top: 8px; padding: 5px 14px; } .fields { gap: 6px; margin-top: 0; } .fields div { grid-template-columns: 70px minmax(0, 1fr); padding: 5px 12px; font-size: 16px; } .small.first { width: 100%; } .plain-line { order: 2; width: 100%; font-size: 15px; line-height: 1.3; } .top { padding-block: 2px 0; } .top .made-up { margin-bottom: 5px; }
+  .s-plan .in { padding-bottom: 14px; } .s-plan h1 { font-size: 24px; letter-spacing: -.02em; } .proposal { margin: 12px 0 14px; font-size: 16px; line-height: 1.4; } .proposal > header { padding: 12px 14px; } .proposal header h2 { font-size: 21px; } .proposal .versions, .proposal .cols { padding: 12px 14px; } .proposal .versions { padding-bottom: 0; gap: 8px; } .versions h3 { margin-bottom: 4px; } .versions .ad { padding: 8px 10px; font-size: 17px; } .needs { padding: 8px 12px; } .proposal .cols { gap: 14px; } .proposal h3 { font-size: 17px; } .proposal .after { margin-top: 8px; } .proposal .find-out { padding: 0 14px 12px; } .proposal .told { margin-top: 8px; padding: 8px 12px; } .folds { padding: 0 14px; } .who-chose li + li { margin-top: 2px !important; } .s-plan .again { margin-top: 14px; gap: 8px 14px; font-size: 16px; } .s-plan .again .small { padding: 6px 12px; }
+  .s-plan .onward { margin-top: 4px; padding-top: 12px; } .s-plan .onward ul { gap: 8px; margin-top: 8px; } .s-plan .onward p { margin-top: 2px; }
+  .found, .versions, .both { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; } .versions { margin-top: 0; } .found section { padding: 12px 16px; } .sheet { font-size: 15px; } .sheet caption { font-size: 16px; } .sheet th, .sheet td { padding: 5px 7px; } .thumb { padding: 2px 4px; font-size: 14px; } .claim .sheet th { white-space: nowrap; } .bars li { grid-template-columns: 118px minmax(0, 1fr) 42px; gap: 8px; } .s-compare .choices { gap: 8px; } .s-compare .choice { padding: 6px 12px; min-height: 44px; } .halves { gap: 8px; } .halves p { flex: 1 1 130px; padding: 8px 12px; line-height: 1.25; } }
+@media (max-width: 374px) { .claim .sheet th { white-space: normal; } .sheet th, .sheet td { padding: 5px; } .claim:has(.sheet) { padding: 12px; } }
+@media print { .bars { display: none; } .fold::details-content { content-visibility: visible; block-size: auto; } }
+/* four steps, so every name fits on a phone, the same as the other two apps */
+.about { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 max(4vw, 18px) 16px; } .about .by { color: var(--soft); } .about .by a { color: var(--ink); display: inline-block; padding: 6px 0; text-underline-offset: 4px; }
+.s-start .shot, .s-start .fields { max-width: 460px; margin-top: 18px; } .s-start .told { max-width: 760px; } .fold .who-chose { margin: 0; }
+@media (max-width: 700px) { .names { display: block; } .names .now, .names .n { display: none; } .names .progress { gap: 6px; } .names .progress li { flex: 1; } .names .progress button { width: 100%; text-align: left; padding: 4px 0 6px; font-size: 15px; } .names .name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .plain-line { display: none; } .s-start .shot figcaption { display: none; } .s-start .shot, .s-start .fields { margin-top: 14px; } }
+/* the one thing to press, so it's the solid one, the same as the button in the bar */
+.s-start .act { background: var(--accent); border-color: var(--accent); color: #fff; } .s-start .act:hover { background: var(--accent); text-decoration: underline; text-underline-offset: 4px; } .why > p + .told { margin-top: 10px; } .chart .small + .more { margin-top: 18px; }
+
+/* Its own look: a poster. A green header, tall narrow headlines like the ones on an ad, and round shapes. */
+@font-face { font-family: "Barlow Condensed"; src: url(./barlow-condensed.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+#app :is(h1, .brand, .ad-h, .halves b, .proposal header h2) { font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.08; } #app h1 { font-size: clamp(36px, 5vw, 58px); } #app .brand { font-size: 25px; }
+.top, .path { background: var(--accent); } .made-up, .by, .progress button:disabled { color: #dbe8e1; } .progress button:disabled { border-color: #4d7566; }
+#app :is(.choice, .next, .back, .small) { border-radius: 26px; } #app :is(.claim, .told, .card, .ad, .proposal, .reason, .found section, .halves p, .fields div, .go, .needs) { border-radius: 14px; } #app .file { border-radius: 14px 14px 0 0; } #app .file + .ad { border-radius: 0 0 14px 14px; }
+
+/* Reading works the same in every app on a phone: 18 to read, 20 for small headlines, 16 for labels, 15 in the header, wide margins, and space instead of boxes. */
+@media (max-width: 480px) { :root { --voice: 400 1em/1.4 Overpass, Arial, sans-serif; }
+  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 17px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 20px; }
+  #app main :is(h2, h3, .big, .go strong, .verdict) { font-size: 18px; line-height: 1.3; } #app main .told .verdict { font-size: 17px; } #app main :is(small, .aside, .file, .fields dt, .tag, .sheet *, .halves span) { font-size: 16px; }
+  #app main h1.h, #app :is(main, .bar) h1 { font-size: min(30px, 8.7vw); } #app main .sheet:not(.claim *) :is(th, td) { font-size: 15px; padding-inline: 3px; } #app main .aside { letter-spacing: -0.02em; } #app main .fields dd { font-size: 16px; } #app .in { padding: 28px 18px 32px; } #app :is(.top, .path, .bar, .about) { padding-inline: 18px; }
+  /* The two links to the other apps sit side by side, by name, so each stays on one line. */
+  #app .onward ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #app .onward .go { justify-content: center; padding: 10px 6px; } #app .onward .go::after { content: none; } #app .onward .go strong { font-size: 16px; }
+  #app .brand { font-size: 25px; } #app .now, #app .now span { font-size: 15px; } #app main .ad-h { font-size: 26px; } #app main .halves b { font-size: 44px; } #app main .proposal header h2 { font-size: 30px; line-height: 1.1; }
+  #app main :is(.versions, .both, .folds, .cols) h3 { color: var(--ink); }
+  /* The headline says what this is, and the last step links to the story. Only the line about what is made up has to be here. */
+  #app .plain-line, #app .by { display: none; }
+  /* Step 3 already asks why Holiday pies worked. */
+  #app .find-out { display: none; }
+  #app .bar .next { white-space: nowrap; } #app .bar button.next { font-size: 16px; padding-inline: 8px; } #app .bar a.next { padding-inline: 20px; } #app .bar .back { flex: none; padding-inline: 14px; }
+  /* The sheet keeps the two columns that make the point. The two big numbers are the answer, and every ad is one press below. */
+  .claim .sheet :is(th, td):nth-child(3), .bars { display: none; } .claim:has(.sheet) { background: none; padding: 0; } #app .claim .sheet :is(th, td) { padding: 10px; } #app .sheet td b, #app .sheet td strong { white-space: nowrap; }
+  .proposal { border: 0; overflow: visible; } #app .proposal > header { border-radius: 14px; padding: 18px; } #app .proposal :is(.versions, .cols, .find-out, .folds) { padding-inline: 0; } }
+
+/* The same small pictures as the homepage of Jesse's site: on the left, with the words beside them. Phones only. */
+.mini { display: none; width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .mini .dot { fill: var(--accent); stroke: none; }
+@media (max-width: 480px) {
+  .step { position: relative; padding-left: 44px; min-height: 36px; } .step .mini { display: block; position: absolute; left: 0; top: 3px; } .step + .step { margin-top: 18px; } .cols .step + .step { margin-top: 12px; }
+  /* Look through all the ads: the name, the whole headline, then the counts. */
+  .scroll :is(table, tbody) { display: block; } .scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .scroll tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; padding: 14px 0; border-top: 1px solid var(--line); } .scroll tbody tr:nth-child(even) { background: none; }
+  #app .scroll tbody :is(th, td) { display: block; padding: 0; text-align: left; white-space: normal; } #app .scroll tbody th { font-weight: 600; } #app .scroll tbody :is(th, td:nth-child(2)) { grid-column: 1 / -1; }
+  #app .scroll td[data-label] { margin-top: 6px; } #app .scroll td[data-label]::before { content: attr(data-label); display: block; font-size: 15px; color: var(--soft); }
+  /* What an ad has is a label. What it doesn't have, and the word "Yes", are left to screen readers. */
+  .scroll td:has(.none), .scroll .yes { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #app .scroll td.mid::before { width: fit-content; padding: 1px 8px; border-radius: 6px; background: var(--tint); color: var(--ink); }
+  .scroll td:nth-child(6) { grid-column: 1; } .scroll td:nth-child(7) { grid-column: 2; } .scroll td:nth-child(8) { grid-column: 3; } .step p + p { margin-top: 8px; }
+}

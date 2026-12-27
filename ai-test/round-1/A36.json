@@ -1,0 +1,18 @@
+{
+  "id": "A36",
+  "picture": "A36.png",
+  "hard": "odd line breaks",
+  "truth": {
+    "headline": "Toast is a meal",
+    "text": null,
+    "button": "See toppings",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

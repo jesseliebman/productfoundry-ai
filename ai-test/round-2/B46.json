@@ -1,0 +1,18 @@
+{
+  "id": "B46",
+  "picture": "B46.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Lunch from the freezer",
+    "text": "Peas, dumplings and a spoon of chili oil.",
+    "button": "See recipes",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

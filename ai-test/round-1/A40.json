@@ -1,0 +1,18 @@
+{
+  "id": "A40",
+  "picture": "A40.png",
+  "hard": "look-alike letters",
+  "truth": {
+    "headline": "Use code B0O5T1 by noon",
+    "text": "Rated 4.3 by 1,101 cooks. Code O0L1 no longer works.",
+    "button": "Use my code",
+    "rating": "4.3",
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

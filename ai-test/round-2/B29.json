@@ -1,0 +1,18 @@
+{
+  "id": "B29",
+  "picture": "B29.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Book by August 23",
+    "text": "Rated 4.8 by 475 cooks. $90 for three people.",
+    "button": "Book three",
+    "rating": "4.8",
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

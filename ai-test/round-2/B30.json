@@ -1,0 +1,18 @@
+{
+  "id": "B30",
+  "picture": "B30.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Starts October 2 at 7:15 pm",
+    "text": "Six Fridays of regional curries. $185 in all.",
+    "button": "See the class",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "A48",
+  "picture": "A48.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "The quiet blender",
+    "text": "Rubber feet and a thick jar. 850 watts.",
+    "button": "Shop blenders",
+    "rating": "4.6",
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": true
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "4.6"
+  ]
+}

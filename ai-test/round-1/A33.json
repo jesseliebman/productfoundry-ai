@@ -1,0 +1,19 @@
+{
+  "id": "A33",
+  "picture": "A33.png",
+  "hard": "prices and dates",
+  "truth": {
+    "headline": "Aprons from $24.50",
+    "text": "Heavy cotton with two deep pockets.",
+    "button": "Shop aprons",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": true,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad",
+    "Sale ends 12/31"
+  ]
+}

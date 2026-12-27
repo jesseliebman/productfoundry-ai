@@ -1,0 +1,18 @@
+{
+  "id": "A50",
+  "picture": "A50.jpg",
+  "hard": "rough copy",
+  "truth": {
+    "headline": "Seven ways with a tin of chickp",
+    "text": null,
+    "button": "See all seven",
+    "rating": null,
+    "says_you": false,
+    "has_deadline": false,
+    "has_rating": false
+  },
+  "also": [
+    "Larder",
+    "Ad"
+  ]
+}
