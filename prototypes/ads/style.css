@@ -77,3 +77,7 @@
   .scroll td:has(.none), .scroll .yes { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #app .scroll td.mid::before { width: fit-content; padding: 1px 8px; border-radius: 6px; background: var(--tint); color: var(--ink); }
   .scroll td:nth-child(6) { grid-column: 1; } .scroll td:nth-child(7) { grid-column: 2; } .scroll td:nth-child(8) { grid-column: 3; } .step p + p { margin-top: 8px; }
 }
+/* What each result will mean, on the last step. */
+.rules { margin-top: 6px; } .rules li { line-height: 1.4; } .rules li + li { margin-top: 6px; } .s-plan .ways { gap: 0 22px; } .s-plan .ways .real { margin-top: 4px; }
+@media (max-width: 480px) { .rules { padding-left: 44px; } .s-plan .ways { gap: 0 10px; } .cols .step:has(+ .rules) { min-height: 0; } #app .s-plan .again { gap: 6px 8px; } .s-plan .again .small { padding-inline: 10px; } .rules li + li { margin-top: 4px; } }
+@media (min-width: 861px) { .s-plan .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }

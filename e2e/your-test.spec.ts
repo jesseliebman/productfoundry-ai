@@ -1,0 +1,111 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const h1 = (page: Page) => page.getByRole("heading", { level: 1 });
+const verdict = (page: Page) => page.locator("#answer .verdict");
+async function type(page: Page, boxes: Partial<Record<string, string>>) { for (const [id, text = ""] of Object.entries(boxes)) await page.locator(`#${id}`).fill(text); }
+const axe = async (page: Page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`);
+
+test("opens with a question, who made it, and an example that's 20% ahead and still inconclusive", async ({ page }) => {
+  await page.goto("./your-test/");
+  await expect(page).toHaveTitle("ProductFoundry: Did your new ad win, or was it luck?");
+  await expect(h1(page)).toHaveText("Did your new ad win, or was it luck?");
+  await expect(page.locator(".maker")).toContainText("Made by Jesse Liebman.");
+  await expect(verdict(page)).toHaveText("Inconclusive.");
+  await expect(page.locator("#answer")).toContainText("20% better");
+  await expect(page.locator("#answer")).toContainText("from 5.1 fewer to 17 more");
+  await expect(page.locator("#size .halves b")).toHaveText(["9,097", "5"]);
+  await expect(page.locator("main")).toContainText("Nothing you type is sent or saved.");
+});
+
+test("gives each answer as somebody types", async ({ page }) => {
+  await page.goto("./your-test/");
+  for (const [boxes, said, next] of [
+    [{ newActs: "110" }, "It won.", "use the new one."],
+    [{ oldActs: "110", newActs: "60" }, "It lost.", "Keep the old one."],
+    [{ oldActs: "60" }, "Inconclusive.", "Don't run it longer just until something wins."],
+    [{ newActs: "9" }, "It lost.", "Keep the old one."],
+    [{ oldActs: "12" }, "Too few to say.", "Plan a bigger test"],
+    [{ newPeople: "2,400", newActs: "90" }, "Check the split first.", "Don't trust this result."],
+  ] as [Record<string, string>, string, string][]) {
+    await type(page, boxes);
+    await expect(verdict(page)).toHaveText(said);
+    await expect(page.locator("#answer .todo")).toContainText(next);
+  }
+});
+
+test("says what's wrong under the box, and never shows half an answer", async ({ page }) => {
+  await page.goto("./your-test/");
+  for (const [id, bad, problem] of [["oldActs", "", "Type a number."], ["oldActs", "abc", "Use only a number, like 1,000."], ["oldActs", "-4", "Use a number above zero."], ["newPeople", "0", "Use a number above zero."], ["newPeople", "10.5", "Use a whole number."], ["newActs", "2,001", "That's more than the people who saw it."], ["oldPeople", "99999999999999999999", "That's too big. Use 1,000,000,000 or less."],
+    ["rate", "1000", "Everybody does it already, so there's nothing to gain."], ["gain", "3,300", "That's everybody, or more. Use a smaller gain."], ["aWeek", "", "Type a number."]] as const) {
+    const box = page.locator(`#${id}`), was = await box.inputValue();
+    await box.fill(bad);
+    await expect(page.locator(`#${id}-wrong`)).toHaveText(problem);
+    await expect(box).toHaveAttribute("aria-invalid", "true");
+    await expect(box).toHaveAccessibleDescription(problem);
+    await expect(page.locator(["rate", "gain", "aWeek"].includes(id) ? "#size .halves" : "#answer .told")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(/NaN|Infinity|undefined/);
+    await box.fill(was);
+    await expect(box).not.toHaveAttribute("aria-invalid");
+    await expect(page.locator(".wrong:not(:empty)")).toHaveCount(0);
+  }
+});
+
+test("gets one and many right: 1 week out loud, and one number or two to fix", async ({ page }) => {
+  await page.goto("./your-test/");
+  await type(page, { aWeek: "100,000" });
+  await expect(page.locator("[role=status]")).toHaveText("9,097 people for each ad. 1 week.");
+  await type(page, { oldActs: "" });
+  await expect(page.locator("#answer")).toHaveText("Fix the number marked above to see the answer.");
+  await type(page, { newActs: "x" });
+  await expect(page.locator("#answer")).toHaveText("Fix the numbers marked above to see the answer.");
+});
+
+test("says when a test would be too long", async ({ page }) => {
+  await page.goto("./your-test/");
+  await expect(page.locator("#size .told")).toHaveCount(0);
+  await type(page, { gain: "10%" });
+  await expect(page.locator("#size .halves b")).toHaveText(["53,209", "27"]);
+  await expect(page.locator("#size .told")).toContainText("That's a long test. Try a bigger change");
+});
+
+test("works from the keyboard, keeps the cursor, and reads the answer out once", async ({ page }) => {
+  await page.goto("./your-test/");
+  await page.evaluate(() => { const w = window as unknown as { heard: string[] }; w.heard = []; const live = document.querySelector("[role=status]")!; new MutationObserver(() => w.heard.push(live.textContent!)).observe(live, { childList: true }); });
+  await page.locator("#oldPeople").focus();
+  for (const id of ["oldActs", "newPeople", "newActs"]) { await page.keyboard.press("Tab"); await expect(page.locator(`#${id}`)).toBeFocused(); }
+  await page.keyboard.press("Home"); await page.keyboard.press("Delete"); await page.keyboard.type("9");
+  await expect(page.locator("#newActs")).toBeFocused();
+  await expect(page.locator("#newActs")).toHaveValue("92");
+  expect(await page.locator("#newActs").evaluate((e: HTMLInputElement) => e.selectionStart)).toBe(1);
+  await expect(page.locator("[role=status]")).toHaveText("It won. In this test, the new ad did 53% better.");
+  expect(await page.evaluate(() => (window as unknown as { heard: string[] }).heard.length)).toBe(1);
+  for (const id of ["rate", "gain", "aWeek", "demo"]) { await page.keyboard.press("Tab"); await expect(page.locator(`#${id}`)).toBeFocused(); }
+  await page.keyboard.press("Enter");
+  await expect(h1(page)).toHaveText("What does our best ad say?");
+});
+
+test("the end of the demo links to it, and Back keeps your place", async ({ page }) => {
+  await page.goto("./");
+  for (const id of ["#s-words", "#turn", "#check", "#next", "#t-deadline", "#out", "#next", "#p-you", "#w-twins", "#next", "#own-end"]) await page.locator(id).click();
+  await expect(h1(page)).toHaveText("Did your new ad win, or was it luck?");
+  await page.goBack();
+  await expect(h1(page)).toHaveText("Here's what you'd propose.");
+});
+
+for (const width of [320, 345, 768, 1440])
+  test(`your own test passes axe, fits and stays on the site, at ${width}px`, async ({ page }) => {
+    const out: string[] = [];
+    page.on("request", (r) => { if (!r.url().startsWith("http://127.0.0.1")) out.push(r.url()); });
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("./your-test/");
+    await expect(page.locator(".maker")).toBeInViewport({ ratio: 1 });
+    // The example, a problem in every box, and the biggest numbers there are.
+    for (const boxes of [{}, { oldPeople: "", oldActs: "x", newPeople: "1.5", newActs: "9999999999", rate: "1000", gain: "", aWeek: "4,5" }, { oldPeople: "1,000,000,000", oldActs: "500,000,000", newPeople: "1,000,000,000", newActs: "500,100,000", rate: "0.01", gain: "2", aWeek: "1" }, { gain: "9", newActs: "400,000,000", rate: "0.05" }]) {
+      await type(page, boxes);
+      expect(await axe(page)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      expect(await page.locator("#size .halves p").evaluateAll((all) => all.every((e) => e.scrollWidth <= e.clientWidth + 1))).toBe(true);
+    }
+    expect(out).toEqual([]);
+  });

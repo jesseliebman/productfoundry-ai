@@ -97,7 +97,7 @@ test("the proposal is short on a phone, and a rating says it can't run yet", asy
   for (const [t, why] of ["you", "deadline", "rating"].flatMap((t) => [[t, "average"], [t, "hunch"]] as const)) {
     await page.locator(`#p-${t}`).click(); await page.locator(`#w-${why}`).click(); await page.locator("#next").click();
     await expect(page.locator("#plan details[open]")).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1560);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight), `${t}, ${why}`).toBeLessThan(1720);
     // The links to the other two apps are one line each, with nothing sticking out.
     for (const width of [345, 320]) { await page.setViewportSize({ width, height: 740 }); for (const a of await page.locator(".onward .go").all()) expect(await a.evaluate((e) => [e.clientHeight <= 56, e.scrollWidth <= e.clientWidth + 1])).toEqual([true, true]); }
     await page.setViewportSize({ width: 345, height: 740 });
@@ -133,7 +133,13 @@ test("the page says how often luck would do it, and sets the rule before the tes
   await page.locator("#next").click();
   await page.locator("#p-you").click(); await page.locator("#w-twins").click(); await page.locator("#next").click();
   await expect(page.locator("#plan")).toContainText("Show each version to 25,000 people");
-  await expect(page.locator("#plan")).toContainText("at least 50 more people");
+  await expect(page.locator("#plan")).toContainText("That takes 4 weeks.");
+  await expect(page.locator(".rules li")).toHaveText([/^At least 50 more people clicked: it won\./, /^At least 50 fewer: it lost\./, /^In between: inconclusive\..*Don't run it longer just until something wins\./]);
+  for (const li of await page.locator(".rules li").all()) await expect(li).toBeVisible();
+  await expect(page.getByText("look once, at the end")).toBeHidden();
+  await page.locator("#f-check summary").click();
+  await expect(page.getByText("look once, at the end")).toBeVisible();
+  await expect(page.locator("#f-check")).toContainText("more than about 740 apart");
   await expect(page.locator("#plan")).toContainText("Maybe 5 to 135 more signups.");
 });
 

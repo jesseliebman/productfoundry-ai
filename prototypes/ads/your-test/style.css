@@ -1,0 +1,13 @@
+/* Only what this page has that the demo doesn't. */
+.your-test { width: 100%; } .your-test > .sub, .maker, .part > p { max-width: 720px; } .maker { margin-top: 12px; } .maker a { text-underline-offset: 4px; }
+.part { margin-top: 36px; } .part > h2 { font-size: clamp(21px, 2.2vw, 26px); margin-bottom: 8px; } .part > p + p, #size > p { margin-top: 10px; }
+.pair, .trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; max-width: 720px; } .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 860px; }
+fieldset { margin: 0; border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px 16px; } legend { font-weight: 650; padding: 0 6px; margin-left: -6px; }
+/* The boxes line up along the bottom of their labels, however many lines a label takes. */
+.field { display: flex; flex-direction: column; } .field + .field { margin-top: 10px; } .trio .field { margin: 0; display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 0; } .trio label { align-self: end; }
+.field label { line-height: 1.3; margin-bottom: 6px; } .field input { width: 100%; min-height: 48px; padding: 8px 14px; background: #fff; border: 1.5px solid var(--ink); border-radius: 10px; font-variant-numeric: tabular-nums; }
+.field [aria-invalid] { border-color: #9c2712; box-shadow: inset 0 0 0 1px #9c2712; } .wrong { color: #9c2712; line-height: 1.3; } .wrong:not(:empty) { margin-top: 6px; }
+#answer { max-width: 720px; } #size > * { max-width: 720px; } .your-test .told p + p { margin-top: 6px; } .todo b { font-weight: 650; } .fix { margin-top: 16px; } #size .halves { margin-top: 18px; } #size .halves p { min-width: fit-content; }
+.your-test > .row { margin-top: 36px; } .your-test :is(p, label) { text-wrap: pretty; }
+@media (max-width: 700px) { .trio { grid-template-columns: minmax(0, 1fr); gap: 12px; } .trio .field { display: flex; } .trio label { align-self: start; } }
+@media (max-width: 480px) { .pair { gap: 8px; } fieldset { padding: 4px 12px 12px; } }

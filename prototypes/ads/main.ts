@@ -3,7 +3,7 @@ import "./style.css";
 import { el, mini } from "./dom";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
 import { ADS, COLUMNS, COMPANY, SAMPLE, type Ad } from "./data";
-import { AI_PICK, allowed, BROKEN, byId, compare, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, METRIC, pickOf, plan, planFile, PROBLEMS, rate, reason, running, START, targets, toAddress, TOP, TOP_WHY, TRAITS, verdict, type Kind, type Problem, type State, type Trait } from "./model";
+import { AI_PICK, allowed, BROKEN, byId, compare, expectedLine, FACTS, found, fromAddress, HUNCH, LABEL, METRIC, pickOf, plan, planFile, PROBLEMS, rate, reason, RULES_FIRST, running, START, targets, toAddress, TOP, TOP_WHY, TRAITS, verdict, type Kind, type Problem, type State, type Trait } from "./model";
 
 let s: State = { ...START };
 /** True while the choices on screen came with a link. They are never called yours until you pick a trend or a reason yourself. */
@@ -58,8 +58,8 @@ function turnTo(next: State, message: string) {
 }
 const pickFirst = (start: "words" | "sort") => turnTo({ ...s, start }, FIRST[start][1]);
 
-/** The AI in here is simulated. This says where to see a real one. */
-const realOne = (id: string, before: string, link: string) => el("p", { class: "aside real" }, before, el("a", { id, href: "./ai-test/" }, link), ".");
+/** The AI in here is simulated. This says where to see a real one, or where to go next. */
+const realOne = (id: string, before: string, link: string, href = "./ai-test/") => el("p", { class: "aside real" }, before, el("a", { id, href }, link), before && ".");
 
 /* The same step: one screenshot becomes text, then the rules check every ad. Each press replaces what the last one showed. */
 const drawPass = (): Kid[] => {
@@ -152,14 +152,15 @@ const drawPlan = (): Kid[] => {
       el("div", { class: "versions" }, headline("Old headline", run.now.headline), headline("New headline", run.next.headline), p.needs && el("p", { class: "needs" }, p.needs)),
       el("div", { class: "cols" },
         el("div", {}, el("h3", {}, "Why"), el("p", {}, p.why), aside(p.hunch), told(v.kind, v.said, v.why)),
-        el("div", {}, el("h3", {}, "The test"), el("p", { class: "step" }, mini(MINIS.people), run.how), el("p", { class: "after step" }, mini(MINIS.rule), run.rule))),
+        el("div", {}, el("h3", {}, "The test"), el("p", { class: "step" }, mini(MINIS.people), `${run.how} ${run.long}`), el("p", { class: "after step" }, mini(MINIS.rule), RULES_FIRST), el("ul", { class: "rules" }, ...run.rules.map((r) => el("li", {}, ...r.split(/(it won|it lost|inconclusive)/).map((w, i) => (i % 2 ? el("b", {}, w) : w))))))),
       el("div", { class: "folds" },
-        fold("f-sure", "How sure is this?", ...lines(...v.sure, run.odds, run.limit), el("h3", {}, "What could be wrong"), el("p", {}, p.risk)),
+        fold("f-sure", "How sure is this?", ...lines(...v.sure, run.odds, run.limit, run.counts), el("h3", {}, "What could be wrong"), el("p", {}, p.risk)),
+        fold("f-check", "Before you read the result", ...lines(...run.checks)),
         fold("f-ads", "See both ads", el("div", { class: "both" }, whole("Old ad", run.now, p.notes.now), whole("New ad", run.next, p.notes.next))),
         fold("f-next", "What to do next", el("div", { class: "step" }, mini(MINIS.fix), el("h3", {}, "Fix these now"), el("ul", {}, ...p.fix.map((f) => el("li", {}, f.line)))), el("div", { class: "step" }, mini(MINIS.works), el("h3", {}, "If it works"), ...lines(p.works, p.assumes)), el("div", { class: "step" }, mini(MINIS.find), el("h3", {}, "Find out"), el("p", {}, p.next))),
         fold("f-who", "Who decided what", el("ul", { class: "who-chose" }, ...p.who.map(([line]) => el("li", {}, line)))))),
     el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(2) }, "Pick another trend")),
-    realOne("real-end", "", "See how a real AI did on this job"),
+    el("div", { class: "row ways" }, realOne("real-end", "", "See how a real AI did"), realOne("own-end", "", "Check your own ad", "./your-test/")),
     onward(),
   ];
 };

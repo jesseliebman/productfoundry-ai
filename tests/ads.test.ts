@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ADS, HEADLINES, LIMITS, SAMPLE } from "../prototypes/ads/data";
-import { AI_PICK, allowed, BROKEN, chance, chanceLine, compare, credits, expected, expectedLine, found, FACTS, fromAddress, NEEDS, pickOf, plan, planFile, RAN, SIZE, START, targets, test, tooLong, toAddress, TOP, TOP_NEXT, TOP_WHY, TRAITS, TWINS, verdict, type State } from "../prototypes/ads/model";
+import { ADS, HEADLINES, LIMITS, SAMPLE, WEEKS_IN_SHEET } from "../prototypes/ads/data";
+import { AI_PICK, allowed, BROKEN, chance, chanceLine, compare, credits, expected, expectedLine, found, FACTS, fromAddress, howLong, NEEDS, outcome, outcomes, pickOf, plan, planFile, RAN, SIZE, START, targets, test, tooLong, toAddress, TOP, TOP_NEXT, TOP_WHY, TRAITS, TWINS, verdict, type State } from "../prototypes/ads/model";
 
 const done: State = { start: "words", read: true, checked: true, trait: "you", out: true, tried: true, pick: "you", why: "twins" };
 const src = (f: string) => readFileSync(`prototypes/ads/${f}`, "utf8");
@@ -170,12 +170,51 @@ describe("ads demo: the test's rule comes before the test", () => {
     expect(passes(12_500, 35, click, click * 1.25)).toBeLessThan(0.8);
   });
   it("says how many people, how big a gap, and what to do either way", () => {
-    expect(test("you").how).toBe("Show each version to 25,000 people, on the same days. Then count how many clicked.");
-    expect(test("you").rule).toBe("If at least 50 more people clicked with the new headline, rewrite the next ad. If not, keep the old one and test another trend.");
+    expect(test("you").how).toBe("Show each version to 25,000 people, on the same days.");
+    expect(test("you").rules).toEqual([
+      "At least 50 more people clicked: it won. Rewrite the next ad.",
+      "At least 50 fewer: it lost. Keep the old one.",
+      "In between: inconclusive. Keep the old one for now. Neither is proven better. Don't run it longer just until something wins. Test a bigger change or another trend.",
+    ]);
     expect(test("rating").how).toContain("80,000 people");
-    expect(test("rating").rule).toContain("at least 15 more people signed up");
-    expect(test("rating").limit).toBe("Few people sign up, so this takes 160,000 people. The ad has had only 90,000 views.");
-    for (const t of TRAITS) expect(test(t).rule).not.toContain("gets more");
+    expect(outcomes("rating").won).toContain("At least 15 more people signed up");
+    expect(outcomes("rating").lost).toContain("At least 15 fewer");
+    expect(test("rating").limit).toBe("Few people sign up, so this takes 160,000 people. In 6 weeks, the ad has had only 90,000 views.");
+    for (const t of TRAITS) expect(test(t).rules.join(" ")).not.toContain("gets more");
+  });
+  it("calls a result won, lost or inconclusive, right up to the edge", () => {
+    expect([350, 349, 300, 251, 250].map((after) => outcome("you", 300, after))).toEqual(["won", "inconclusive", "inconclusive", "inconclusive", "lost"]);
+    expect([39, 38, 10, 9].map((after) => outcome("rating", 24, after))).toEqual(["won", "inconclusive", "inconclusive", "lost"]);
+  });
+  it("calls two headlines that do the same a winner about 2 times in 100, and a loser as often", () => {
+    // Adds up every pair of results, and asks the demo's own rule about each one.
+    for (const [t, p] of [["you", 0.012], ["rating", 0.0003]] as const) {
+      const { people } = SIZE[t === "you" ? "clicks" : "signups"], upTo = Math.ceil(people * p * 3), chances = [(1 - p) ** people], total = { won: 0, lost: 0, inconclusive: 0 };
+      for (let k = 1; k <= upTo; k++) chances.push(chances[k - 1]! * ((people - k + 1) / k) * (p / (1 - p)));
+      chances.forEach((a, before) => chances.forEach((b, after) => { total[outcome(t, before, after)] += a * b; }));
+      expect(total.won + total.lost + total.inconclusive).toBeCloseTo(1, 6);
+      expect(total.lost).toBeCloseTo(total.won, 10);
+      expect(total.lost).toBeGreaterThan(0.015); expect(total.lost).toBeLessThan(0.025);
+      expect(test(t).odds).toContain("win about 2 times in 100, and lose about 2 times in 100");
+    }
+  });
+  it("says how long it takes, from the sheet's own views", () => {
+    // 90,000 views in 6 weeks is 15,000 a week. 50,000 people is 3.3 weeks of that, and 160,000 is 10.7.
+    expect(WEEKS_IN_SHEET).toBe(6);
+    expect(TRAITS.map((t) => howLong(t).weeks)).toEqual([4, 4, 11]);
+    expect(howLong("you").says).toBe("That takes 4 weeks.");
+    expect(howLong("rating").says).toBe("That takes 11 weeks, which is a long test.");
+    expect(test("rating").counts).toContain("The ad gets about 15,000 views a week.");
+  });
+  it("counts sales, not weeks, for a headline that's only true on a sale's last day", () => {
+    // 50,000 people at 15,000 / 7 a day is 23.3 days.
+    expect(howLong("deadline").sales).toBe(24);
+    expect(howLong("deadline").says).toContain("At one day a sale, that takes 24 sales");
+  });
+  it("says to look once at the end, and to check the split first", () => {
+    // 3.29 × √50,000 is 736. 3.29 × √160,000 is 1,316.
+    expect(test("you").checks.join(" ")).toMatch(/look once, at the end.*more than about 740 apart/);
+    expect(test("rating").checks.join(" ")).toContain("With 160,000 people, luck almost never leaves them more than about 1,320 apart.");
   });
 });
 
@@ -197,7 +236,7 @@ describe("ads demo: the visitor decides", () => {
       expect(text).toContain("so is every number");
       expect(text).toContain("5 with a problem");
       const p = plan({ ...done, pick: t, why })!;
-      for (const line of [p.why, ...p.v.sure, ...p.who.flat(), p.next, p.run.how, p.run.rule, p.run.odds, p.run.limit, p.works, p.risk, p.start]) expect(text).toContain(line);
+      for (const line of [p.why, ...p.v.sure, ...p.who.flat(), p.next, p.run.how, p.run.long, ...p.run.rules, ...p.run.checks, p.run.odds, p.run.limit, p.run.counts, p.works, p.risk, p.start]) expect(text).toContain(line);
       expect(text.includes("No fact is behind this yet.")).toBe(why === "hunch");
       expect(text.includes("the numbers don't back it")).toBe(t === "deadline");
     }
@@ -212,7 +251,7 @@ describe("ads demo: the visitor decides", () => {
     expect(allowed(fromAddress(new URLSearchParams("start=x&trait=y&pick=toString&why=z")))).toBe(0);
     expect(fromAddress(new URLSearchParams("pick=you&why=toString")).why).toBeUndefined();
   });
-  it("makes no network call and never injects markup", () => expect(["data.ts", "model.ts", "main.ts", "flow.ts", "dom.ts"].map(src).join("\n")).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/));
+  it("makes no network call and never injects markup", () => expect(["data.ts", "model.ts", "test-math.ts", "main.ts", "flow.ts", "dom.ts", "your-test/main.ts"].map(src).join("\n")).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/));
 });
 
 describe("what a shared link shows", () => {
@@ -228,4 +267,4 @@ describe("what a shared link shows", () => {
 });
 
 it("offers the other two apps by name, so each fits on one line", () => { expect(src("flow.ts")).toContain('["ca", "Capability Atlas", '); expect(src("flow.ts")).toContain('["qf", "QueryForge", '); });
-it("never sends anybody to another version, or names one", () => { for (const f of ["main.ts", "data.ts", "model.ts", "flow.ts", "index.html", "ai-test/main.ts"]) expect(src(f), f).not.toMatch(/(first|second|earlier|older)[ -]version/i); });
+it("never sends anybody to another version, or names one", () => { for (const f of ["main.ts", "data.ts", "model.ts", "flow.ts", "index.html", "ai-test/main.ts", "test-math.ts", "your-test/main.ts"]) expect(src(f), f).not.toMatch(/(first|second|earlier|older)[ -]version/i); });
