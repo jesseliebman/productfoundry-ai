@@ -1,5 +1,6 @@
 /** The rules. No page code in here. Every number on the page is worked out from ./data, so the words can't drift from it. */
-import { ADS, COMPANY, FIXED_BODY, HEADLINES, LIMITS, type Ad } from "./data.ts";
+import { ADS, COMPANY, FIXED_BODY, HEADLINES, LIMITS, WEEKS_IN_SHEET, type Ad } from "./data.ts";
+import { count, END_DATE, LONG, NOT_LONGER, splitLine, weeksFor } from "./test-math.ts";
 
 export type Trait = "you" | "deadline" | "rating";
 type Words = Pick<Ad, "headline" | "body" | "button">;
@@ -157,16 +158,39 @@ export const SIZE = {
   clicks: { people: 25_000, more: 50, did: "clicked", catches: "gets 25% more clicks" },
   signups: { people: 80_000, more: 15, did: "signed up", catches: "doubles signups" },
 } as const;
-const count = (n: number) => n.toLocaleString("en-US");
+/** What a finished test says. The rule is the same size both ways, so luck makes a false winner as rarely as a false loser. */
+export type Outcome = "won" | "lost" | "inconclusive";
+export function outcome(t: Trait, before: number, after: number): Outcome {
+  const { more } = SIZE[METRIC[t].of], gap = after - before;
+  return gap >= more ? "won" : gap <= -more ? "lost" : "inconclusive";
+}
+/** What each one means and what to do about it, all said before the test starts. */
+export function outcomes(t: Trait): Record<Outcome, string> {
+  const { more, did } = SIZE[METRIC[t].of];
+  return {
+    won: `At least ${more} more people ${did}: it won. Rewrite the next ad.`,
+    lost: `At least ${more} fewer: it lost. Keep the old one.`,
+    inconclusive: `In between: inconclusive. Keep the old one for now. Neither is proven better. ${NOT_LONGER} Test a bigger change or another trend.`,
+  };
+}
+/** How long the test takes at the rate the ad is seen today. A deadline is only true on a sale's last day, so that one waits for sales. */
+export function howLong(t: Trait): { weeks: number; sales?: number; says: string; from: string } {
+  const aWeek = targets(t)[0]!.views / WEEKS_IN_SHEET, all = 2 * SIZE[METRIC[t].of].people, weeks = weeksFor(all, aWeek), from = `The ad gets about ${count(aWeek)} views a week.`;
+  if (t !== "deadline") return { weeks, from, says: `That takes ${weeks} weeks${weeks > LONG ? ", which is a long test" : ""}.` };
+  const sales = Math.ceil(all / (aWeek / 7));
+  return { weeks, sales, from: `${from} That would be ${weeks} weeks, but only a sale's last day counts.`, says: `At one day a sale, that takes ${sales} sales, which is a long test.` };
+}
 /** The test, for the most seen ad. Every trend starts with the same one. */
 export function test(t: Trait) {
-  const first = targets(t)[0]!, size = SIZE[METRIC[t].of], { people, more, did, catches } = size;
+  const first = targets(t)[0]!, size = SIZE[METRIC[t].of], { people, did, catches } = size;
   return { first, size, now: { headline: first.headline, body: FIXED_BODY, button: first.button }, next: { headline: HEADLINES[t], body: FIXED_BODY, button: first.button },
-    how: `Show each version to ${count(people)} people, on the same days. Then count how many ${did}.`,
-    rule: `If at least ${more} more people ${did} with the new headline, rewrite the next ad. If not, keep the old one and test another trend.`,
-    odds: `Luck alone gets past that about 2 times in 100. A headline that really ${catches} passes more than 8 times in 10.`,
-    limit: 2 * people > first.views ? `Few people sign up, so this takes ${count(2 * people)} people. The ad has had only ${count(first.views)} views.` : "It's too small to show whether signups go up too." };
+    how: `Show each version to ${count(people)} people, on the same days.`,
+    long: howLong(t).says, rules: Object.values(outcomes(t)), checks: [END_DATE, splitLine(2 * people)],
+    odds: `If both headlines were just as good, luck would still make the new one win about 2 times in 100, and lose about 2 times in 100. A headline that really ${catches} wins more than 8 times in 10.`,
+    limit: 2 * people > first.views ? `Few people sign up, so this takes ${count(2 * people)} people. In ${WEEKS_IN_SHEET} weeks, the ad has had only ${count(first.views)} views.` : "It's too small to show whether signups go up too.",
+    counts: howLong(t).from + " This counts every view as a new person. If people see the ad more than once, it takes longer." };
 }
+export const RULES_FIRST = "Decide before it starts:";
 /** What has to be true before the new headline can run. */
 export const NEEDS: Partial<Record<Trait, string>> = {
   deadline: "Run it only on the sale's last day.",
@@ -209,13 +233,14 @@ export function planFile(s: State, linked = false): string | null {
     `# ${p.title}`, "", `${COMPANY} is made up, and so is every number. The AI is simulated.`, "", ...some(p.doubt, p.needs, p.start),
     "## Why", "", ...some(p.why, p.hunch, `${v.said} ${v.why}`, ...v.sure),
     `## The test: ${run.first.name}`, "", "| | Old headline | New headline |", "|---|---|---|", ...(["headline", "body", "button"] as const).map((k) => `| ${k === "body" ? "Text" : k[0]!.toUpperCase() + k.slice(1)} | ${run.now[k]} | ${run.next[k]} |`), "",
-    ...some(`Old headline: ${p.notes.now}`, `New headline: ${p.notes.next}`, run.how, run.rule, run.odds, run.limit),
+    ...some(`Old headline: ${p.notes.now}`, `New headline: ${p.notes.next}`, `${run.how} ${run.long}`, RULES_FIRST), ...run.rules.map((r) => `- ${r}`), "",
+    "## Before you read the result", "", ...some(...run.checks, run.odds, run.limit, run.counts),
     "## If it works", "", ...some(p.works, p.assumes), "These are next:", "", ...targets(t).slice(1).map((a) => `- ${a.name} (${count(a.views)} views)`), "", `Work: ${LABEL[t].work}`, "",
     "## What could be wrong", "", p.risk, "",
     "## What to find out next", "", p.next, "",
     "## Fix these now", "", ...p.fix.map((f) => `- ${f.line} ${f.why}`), "",
     "## Who decided what", "", ...p.who.map((line) => `- ${line.join(" ")}`), `- ${RULES}`, "",
-    "## All the ads", "", "| Ad | Headline | Says “you” | Deadline | Rating | Views | Clicks | Signups |", "|---|---|---|---|---|---|---|---|",
+    "## All the ads", "", `The views, clicks and signups cover ${WEEKS_IN_SHEET} weeks.`, "", "| Ad | Headline | Says “you” | Deadline | Rating | Views | Clicks | Signups |", "|---|---|---|---|---|---|---|---|",
     ...ADS.map((a) => `| ${a.name} | ${a.headline} | ${[a.you, a.deadline, a.rating].map((b) => (b ? "Yes" : "No")).join(" | ")} | ${a.views} | ${a.clicks} | ${a.signups} |`), "",
   ].join("\n");
 }

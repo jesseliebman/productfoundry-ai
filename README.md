@@ -9,9 +9,11 @@ What does our best ad say? The numbers are in a dashboard, and the words are in 
 1. **The sheet.** Turn each screenshot into text, and let rules check every ad.
 2. **Ask it.** See what the good ads share. Then take out the biggest one and see what still holds.
 3. **Pick one.** Choose what to test, and say why.
-4. **The test.** Get a plan with one change, the number of people it needs and the gap that counts.
+4. **The test.** Get a plan with one change, the number of people and weeks it needs, and what each result will mean.
 
 The company and data are made up, and the AI in the demo is simulated. Separately, a real model was tested on 50 made-up ads. The pictures, answers and scoring are in [`ai-test/`](ai-test), and [this page](docs/AI_TEST_PLAN.md) says how it was scored.
+
+Ran a test of your own? [See if your new ad won, or if it was luck](https://jesseliebman.github.io/productfoundry-ai/your-test/).
 
 ## Run it
 Built with TypeScript and Vite. Needs Node 22 or later.

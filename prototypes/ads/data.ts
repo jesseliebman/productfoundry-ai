@@ -4,6 +4,9 @@ export const COMPANY = "Larder";
 /** The sheet everybody worked from. It knew everything about an ad except what the ad said. */
 export const COLUMNS = 40;
 
+/** How long the sheet's views took to come in. Made up, like the rest. It turns the size of a test into weeks. */
+export const WEEKS_IN_SHEET = 6;
+
 export interface Ad {
   id: string; name: string; headline: string; body: string; button: string;
   /** What the words do, as the simulated AI sorted them. */
