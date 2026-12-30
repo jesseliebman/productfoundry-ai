@@ -113,14 +113,18 @@ describe("your test: sentences that have to stay true", () => {
     for (const x of [r(1000, 9, 1010, 24), r(990, 12, 1000, 4)]) { const p = exactOdds(x); expect(exactOdds(r(x.newPeople, x.newActs, x.oldPeople, x.oldActs))).toBeCloseTo(p, 9); expect(exactOdds(r(x.oldPeople, x.oldPeople - x.oldActs, x.newPeople, x.newPeople - x.newActs))).toBeCloseTo(p, 9); }
     expect(explain(r(1000, 0, 1000, 300)).why).toEqual(["0 of 1,000 people clicked the old ad, and 300 of 1,000 clicked the new one.", "Luck alone rarely leaves a gap that big."]);
   });
-  it("gives one short reason with every answer, and never sounds surer than the whole one", () => {
-    const short = (...n: [number, number, number, number]) => explain(r(...n)).short;
-    expect(short(2000, 60, 2000, 72)).toBe("In this test, the new ad did 20% better. That could be luck.");
-    expect(short(1000, 40, 1000, 40)).toBe("Both ads did exactly the same. That doesn't prove they're equal.");
-    expect(short(1000, 40, 1000, 70)).toBe("In this test, the new ad did 75% better. Luck alone rarely leaves a gap that big.");
-    expect(short(1000, 70, 1000, 40)).toBe("In this test, the new ad did 43% worse. Luck alone rarely leaves a gap that big.");
-    expect(short(1000, 0, 1000, 300)).toBe("0 of 1,000 people clicked the old ad, and 300 of 1,000 clicked the new one. Luck alone rarely leaves a gap that big.");
-    for (const x of [r(1000, 40, 1200, 90), r(1000, 9, 1000, 12)]) expect(explain(x).why).toEqual([explain(x).short]);
+  it("gives one short line and one thing to do with every answer, each short enough for one line of a phone", () => {
+    const brief = (...n: [number, number, number, number]) => { const e = explain(r(...n)); expect(Math.max(e.short.length, e.act.length)).toBeLessThanOrEqual(39); return [e.short, e.act]; };
+    expect(brief(2000, 60, 2000, 72)).toEqual(["20% better. That could be luck.", "Keep the old ad for now."]);
+    expect(brief(2000, 72, 2000, 60)).toEqual(["17% worse. That could be luck.", "Keep the old ad."]);
+    expect(brief(1000, 40, 1000, 40)).toEqual(["Even here. That doesn't prove a tie.", "Keep the old ad."]);
+    expect(brief(1000, 40, 1000, 70)).toEqual(["75% better. Luck rarely does that.", "Use the new ad, if it's worth it."]);
+    expect(brief(1000, 70, 1000, 40)).toEqual(["43% worse. Luck rarely does that.", "Keep the old ad."]);
+    expect(brief(1000, 0, 1000, 300)).toEqual(["It's ahead. Luck rarely does that.", "Use the new ad, if it's worth it."]);
+    expect(brief(1000, 300, 1000, 0)).toEqual(["It's behind. Luck rarely does that.", "Keep the old ad."]);
+    expect(brief(1000, 9, 1000, 12)).toEqual(["Luck could easily do this.", "Keep the old ad for now."]);
+    expect(brief(1000, 40, 1200, 90)).toEqual(["The two groups aren't the same size.", "Don't trust this result yet."]);
+    expect(brief(1e9, 5e8, 1e9, 500_100_000)[0]).toBe("<1% better. Luck rarely does that.");
   });
   it("never cheers for the new ad when it's level or behind", () => {
     expect(explain(r(1000, 40, 1000, 48)).next).toMatch(/^Keep the old one for now\. Don't/);
@@ -130,7 +134,7 @@ describe("your test: sentences that have to stay true", () => {
   });
   it("says so when a test would take more than a year", () => expect(planTest({ rate: 20, gain: 20, aWeek: 100 }).lines[0]).toContain("more than a year, so it isn't a test you can run"));
   it("repeats the gain as it was typed", () => {
-    for (const [gain, says] of [[1234, "1,234%"], [12.5, "12.5%"], [100.5, "100.5%"], [1e-60, "less than 0.001%"]] as const) expect(planTest({ rate: 40, gain, aWeek: 5000 }).lines.join(" ")).toContain(`does ${says} better`);
+    for (const [gain, says] of [[1234, "1,234%"], [12.5, "12.5%"], [100.5, "100.5%"], [1e-60, "less than 0.001%"]] as const) expect(planTest({ rate: 40, gain, aWeek: 5000 }).lines.join(" ")).toContain(`Finds ${says} gains `);
   });
   it("only says 8 times in 10 when that's the reason for the size, and never says a bigger gain helps when it can't", () => {
     // 4% to 12% takes 150 by the sum. The page asks for 500, which catches it 99 times in 100.
@@ -146,13 +150,13 @@ describe("your test: what somebody types", () => {
   it("reads plain numbers, commas and spaces around them", () => expect(["1000", "1,000", " 1,000 ", "1,000,000", "1,0000", "007"].map((t) => readNumber(t))).toEqual([1000, 1000, 1000, 1_000_000, 10_000, 7].map((n) => ({ n }))));
   it("says what's wrong with everything else", () => {
     for (const [t, problem] of [["", "Type a number."], ["  ", "Type a number."], ["abc", "Use only a number, like 1,000."], ["1e5", "Use only a number, like 1,000."], ["Infinity", "Use only a number, like 1,000."], ["12 people", "Use only a number, like 1,000."], [",", "Use only a number, like 1,000."], [".", "Use only a number, like 1,000."],
-      ["-5", "Use a number above zero."], ["−5", "Use a number above zero."], ["0", "Use a number above zero."], ["2.5", "Use a whole number."], ["4,5", "Check the comma. Write numbers like 1,000."], ["1,,000", "Check the comma. Write numbers like 1,000."], ["9".repeat(400), "That's too big. Use 1,000,000,000 or less."]] as const) expect(readNumber(t), t).toEqual({ problem });
+      ["-5", "Use a number above zero."], ["−5", "Use a number above zero."], ["0", "Use a number above zero."], ["2.5", "Use a whole number."], ["4,5", "Check the comma. Write numbers like 1,000."], ["1,,000", "Check the comma. Write numbers like 1,000."], ["9".repeat(400), "Use 1,000,000,000 or less."]] as const) expect(readNumber(t), t).toEqual({ problem });
     expect(readNumber("0", { zero: true })).toEqual({ n: 0 });
     expect([readNumber("2.5", { parts: true }), readNumber(".5", { parts: true }), readNumber("20%", { percent: true })]).toEqual([{ n: 2.5 }, { n: 0.5 }, { n: 20 }]);
   });
   it("works nothing out until every box makes sense, and marks only the ones that don't", () => {
     expect(typed("1,000", "", "1,000", "x")).toEqual({ numbers: null, problems: { oldActs: "Type a number.", newActs: "Use only a number, like 1,000." } });
-    expect(typed("1,000", "1,001", "1,000", "1,000").problems).toEqual({ oldActs: "That's more than the people who saw it." });
+    expect(typed("1,000", "1,001", "1,000", "1,000").problems).toEqual({ oldActs: "That's more than saw it." });
     expect(typed("1,000", "0", "1,000", "1,000").numbers).toEqual(r(1000, 0, 1000, 1000));
   });
   it("won't plan for everybody, or more than everybody", () => {

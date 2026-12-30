@@ -27,7 +27,7 @@ export function readNumber(text: string, o: { zero?: boolean; parts?: boolean; p
   if (whole.includes(",") && !/^\d+(,\d+)*,\d{3,}$/.test(whole)) return { problem: "Check the comma. Write numbers like 1,000." };
   if (part !== undefined && !o.parts) return { problem: "Use a whole number." };
   const n = Number(t.replaceAll(",", ""));
-  if (n > MOST) return { problem: `That's too big. Use ${count(MOST)} or less.` };
+  if (n > MOST) return { problem: `Use ${count(MOST)} or less.` };
   if (n === 0 && !o.zero) return { problem: "Use a number above zero." };
   return { n };
 }
@@ -46,7 +46,7 @@ export function readResult(text: Record<ResultBox, string>) {
   const typed = { oldPeople: readNumber(text.oldPeople), oldActs: readNumber(text.oldActs, { zero: true }), newPeople: readNumber(text.newPeople), newActs: readNumber(text.newActs, { zero: true }) };
   for (const [acts, people] of [["oldActs", "oldPeople"], ["newActs", "newPeople"]] as const) {
     const a = typed[acts], p = typed[people];
-    if ("n" in a && "n" in p && a.n > p.n) typed[acts] = { problem: "That's more than the people who saw it." };
+    if ("n" in a && "n" in p && a.n > p.n) typed[acts] = { problem: "That's more than saw it." };
   }
   return readAll(typed);
 }
@@ -101,20 +101,22 @@ function rangeLine(low: number, high: number): string {
   return `For every 1,000 people, the new ad likely gets ${from !== to ? `from ${from} to ${to}` : from.startsWith("less") ? from : `about ${from}`}.`;
 }
 const RARE = "Luck alone rarely leaves a gap that big.";
-/** The answer in words: what it is, the short reason, every reason, and what to do next. */
-export function explain(r: Result): { answer: Answer; kind: "good" | "so-so" | "bad"; said: string; short: string; why: string[]; next: string } {
+/** How far ahead the new one is, in as few words as will do. */
+const brief = (r: Result) => liftLine(r).replace("In this test, the new ad did ", "").replace("less than ", "<");
+/** The answer in words. `said`, `short` and `act` each fit on one line of a phone. `why` and `next` are the whole story, for whoever wants it. */
+export function explain(r: Result): { answer: Answer; kind: "good" | "so-so" | "bad"; said: string; short: string; act: string; why: string[]; next: string } {
   const { answer, gap, low, high, exact } = judge(r);
-  const one = (text: string) => ({ short: text, why: [text] });
-  if (answer === "split") return { answer, kind: "bad", said: "Check the split first.",
-    ...one(`${count(r.oldPeople)} people saw the old ad and ${count(r.newPeople)} saw the new one. If you meant to split them evenly, luck almost never leaves a gap that big.`),
+  const luck = "Luck rarely does that.";
+  if (answer === "split") return { answer, kind: "bad", said: "Check the split first.", short: "The two groups aren't the same size.", act: "Don't trust this result yet.",
+    why: [`${count(r.oldPeople)} people saw the old ad and ${count(r.newPeople)} saw the new one. If you meant to split them evenly, luck almost never leaves a gap that big.`],
     next: "Don't trust this result. Find out what went wrong, fix it and run it again. If you split them unevenly on purpose, this page can't read your test." };
-  if (answer === "few") return { answer, kind: "so-so", said: "Too few to say.",
-    ...one(`Fewer than ${FEWEST} people are on one side of this, and luck could easily leave a gap this size.`),
+  if (answer === "few") return { answer, kind: "so-so", said: "Too few to say.", short: "Luck could easily do this.", act: "Keep the old ad for now.",
+    why: [`Fewer than ${FEWEST} people are on one side of this, and luck could easily leave a gap this size.`],
     next: "Keep the old one for now. Plan a bigger test before you run it again." };
   const why = exact ? [`${count(r.oldActs)} of ${count(r.oldPeople)} people clicked the old ad, and ${count(r.newActs)} of ${count(r.newPeople)} clicked the new one.`] : [liftLine(r), rangeLine(low, high)];
-  if (answer === "won") return { answer, kind: "good", said: "It won.", short: `${why[0]} ${RARE}`, why: [...why, RARE], next: "If the gain is worth the work, use the new one. Then test your next idea against it." };
-  if (answer === "lost") return { answer, kind: "bad", said: "It lost.", short: `${why[0]} ${RARE}`, why: [...why, RARE], next: "Keep the old one. Then test a different idea." };
-  return { answer, kind: "so-so", said: "Inconclusive.", short: gap ? `${why[0]} That could be luck.` : `${why[0]} That doesn't prove they're equal.`, why: [...why, "So the new one could be worse, better or the same."], next: `Keep the old one${gap > 0 ? " for now" : ""}. ${NOT_LONGER} Test a bigger change, or plan a bigger test.` };
+  if (answer === "won") return { answer, kind: "good", said: "It won.", short: `${exact ? "It's ahead." : brief(r)} ${luck}`, act: "Use the new ad, if it's worth it.", why: [...why, RARE], next: "If the gain is worth the work, use the new one. Then test your next idea against it." };
+  if (answer === "lost") return { answer, kind: "bad", said: "It lost.", short: `${exact ? "It's behind." : brief(r)} ${luck}`, act: "Keep the old ad.", why: [...why, RARE], next: "Keep the old one. Then test a different idea." };
+  return { answer, kind: "so-so", said: "Inconclusive.", short: Math.abs(gap) < 1e-9 ? "Even here. That doesn't prove a tie." : `${brief(r)} That could be luck.`, act: gap > 0 ? "Keep the old ad for now." : "Keep the old ad.", why: [...why, "So the new one could be worse, better or the same."], next: `Keep the old one${gap > 0 ? " for now" : ""}. ${NOT_LONGER} Test a bigger change, or plan a bigger test.` };
 }
 
 /* ---------- the next test ---------- */
@@ -152,7 +154,7 @@ export function planTest(p: Plan): { people: string; weeks: string; long: boolea
     people: huge ? "Over a billion" : count(n), weeks: weeks > TEN_YEARS ? `Over ${TEN_YEARS}` : count(weeks), long,
     lines: [
       !long ? "" : weeks > YEAR ? `That's more than a year, so it isn't a test you can run. ${spare ? "Count" : "Make a much bigger change, or count"} something more people do, like clicks instead of signups.` : spare ? "That's a long test. Count something more people do, like clicks instead of signups." : "That's a long test. Try a bigger change, because a bigger gain takes fewer people to see. Or count something more people do, like clicks instead of signups.",
-      `If the new ad really does ${gainOf(p.gain)}% better, a test this size finds it ${spare ? "more than" : "about"} 8 times in 10.`,
+      `Finds ${gainOf(p.gain)}% gains ${spare ? "more than" : "about"} 8 times in 10.`,
     ].filter(Boolean),
   };
 }
