@@ -100,19 +100,21 @@ function rangeLine(low: number, high: number): string {
   const from = per1000(low), to = per1000(high);
   return `For every 1,000 people, the new ad likely gets ${from !== to ? `from ${from} to ${to}` : from.startsWith("less") ? from : `about ${from}`}.`;
 }
-/** The answer in words: what it is, why, and what to do next. */
-export function explain(r: Result): { answer: Answer; kind: "good" | "so-so" | "bad"; said: string; why: string[]; next: string } {
+const RARE = "Luck alone rarely leaves a gap that big.";
+/** The answer in words: what it is, the short reason, every reason, and what to do next. */
+export function explain(r: Result): { answer: Answer; kind: "good" | "so-so" | "bad"; said: string; short: string; why: string[]; next: string } {
   const { answer, gap, low, high, exact } = judge(r);
+  const one = (text: string) => ({ short: text, why: [text] });
   if (answer === "split") return { answer, kind: "bad", said: "Check the split first.",
-    why: [`${count(r.oldPeople)} people saw the old ad and ${count(r.newPeople)} saw the new one. If you meant to split them evenly, luck almost never leaves a gap that big.`],
-    next: "Don't trust this result. Find out what went wrong with the split, fix it, and run the test again. If you split them unevenly on purpose, this page can't read your test." };
+    ...one(`${count(r.oldPeople)} people saw the old ad and ${count(r.newPeople)} saw the new one. If you meant to split them evenly, luck almost never leaves a gap that big.`),
+    next: "Don't trust this result. Find out what went wrong, fix it and run it again. If you split them unevenly on purpose, this page can't read your test." };
   if (answer === "few") return { answer, kind: "so-so", said: "Too few to say.",
-    why: [`Fewer than ${FEWEST} people are on one side of this, and luck could easily leave a gap this size.`],
-    next: "Keep the old one for now. Plan a bigger test below, before you start it." };
+    ...one(`Fewer than ${FEWEST} people are on one side of this, and luck could easily leave a gap this size.`),
+    next: "Keep the old one for now. Plan a bigger test before you run it again." };
   const why = exact ? [`${count(r.oldActs)} of ${count(r.oldPeople)} people clicked the old ad, and ${count(r.newActs)} of ${count(r.newPeople)} clicked the new one.`] : [liftLine(r), rangeLine(low, high)];
-  if (answer === "won") return { answer, kind: "good", said: "It won.", why: [...why, "Luck alone rarely leaves a gap that big."], next: "If the gain is worth the work, use the new one. Then test your next idea against it." };
-  if (answer === "lost") return { answer, kind: "bad", said: "It lost.", why: [...why, "Luck alone rarely leaves a gap that big."], next: "Keep the old one. Then test a different idea." };
-  return { answer, kind: "so-so", said: "Inconclusive.", why: [...why, "So the new one could be worse, better or the same."], next: `Keep the old one${gap > 0 ? " for now. This doesn't prove the new one is worse" : ""}. ${NOT_LONGER} Test a bigger change, or plan a bigger test below.` };
+  if (answer === "won") return { answer, kind: "good", said: "It won.", short: `${why[0]} ${RARE}`, why: [...why, RARE], next: "If the gain is worth the work, use the new one. Then test your next idea against it." };
+  if (answer === "lost") return { answer, kind: "bad", said: "It lost.", short: `${why[0]} ${RARE}`, why: [...why, RARE], next: "Keep the old one. Then test a different idea." };
+  return { answer, kind: "so-so", said: "Inconclusive.", short: gap ? `${why[0]} That could be luck.` : `${why[0]} That doesn't prove they're equal.`, why: [...why, "So the new one could be worse, better or the same."], next: `Keep the old one${gap > 0 ? " for now" : ""}. ${NOT_LONGER} Test a bigger change, or plan a bigger test.` };
 }
 
 /* ---------- the next test ---------- */

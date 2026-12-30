@@ -3,11 +3,11 @@ import "../style.css";
 import "./style.css";
 import { el } from "../dom";
 import { PORTFOLIO, type Kid } from "../flow";
-import { END_DATE, explain, planTest, readPlan, readResult, type PlanBox, type ResultBox } from "../test-math";
+import { explain, planTest, readPlan, readResult, type PlanBox, type ResultBox } from "../test-math";
 
 /** Reads a test somebody ran, and plans the next one. The math is in ../test-math. Nothing typed here leaves the page or is kept. */
 const p = (...kids: Kid[]) => el("p", {}, ...kids);
-const part = (id: string, name: string, ...kids: Kid[]) => el("section", { class: "part", "aria-labelledby": id }, el("h2", { id }, name), ...kids);
+const part = (id: string, name: string, ...kids: Kid[]) => el("section", { class: `part ${id}-part`, "aria-labelledby": id }, el("h2", { id }, name), ...kids);
 
 /** The example the page opens with: 20% more, and still inconclusive. */
 const EXAMPLE = { oldPeople: "2,000", oldActs: "60", newPeople: "2,000", newActs: "72" };
@@ -43,14 +43,24 @@ const fix = (problems: Partial<Record<string, string>>, what: string) => el("p",
 
 const answer = el("div", { id: "answer" });
 const test = boxes<ResultBox>(EXAMPLE, () => say(drawAnswer()));
-/** Draws the answer, and gives back the short version to read out. */
+/** True for every test, so it's in the fold whatever the answer is. */
+const TRUST = ["If both ads were just as good, luck would still pick a winner or a loser about 5 times in 100. Stopping early, or checking until something wins, makes that worse.",
+  "This page checks both ways, better and worse. It also checks that both ads got about the same number of people."];
+/** How wide a number is, about: a digit takes 0.61 of the text size, and a comma 0.27. */
+const room = (t: string) => t.replace(/\D/g, "").length * 0.61 + t.replace(/\d/g, "").length * 0.27;
+/** Draws the answer, and gives back the short version to read out. The fold stays open while somebody types. */
+let unfolded = false;
 function drawAnswer(): string {
-  const { numbers, problems } = readResult(test.typed());
+  const typed = test.typed(), { numbers, problems } = readResult(typed);
+  // The room the longest number needs, so with large text and huge numbers the two ads stack instead of being cut off.
+  pair.style.setProperty("--fit", `${Math.min(6.9, Math.max(4.8, ...Object.values(typed).map(room)))}em`);
   test.mark(problems);
   if (!numbers) { answer.replaceChildren(fix(problems, "answer")); return said(problems); }
   const e = explain(numbers);
-  answer.replaceChildren(el("div", { class: `told ${e.kind}` }, el("p", { class: "verdict" }, e.said), ...e.why.map((w) => p(w)), el("p", { class: "todo" }, el("b", {}, "What to do next: "), e.next)));
-  return `${e.said} ${e.why[0]}`;
+  const sure = el("details", { class: "fold", id: "sure", open: unfolded }, el("summary", {}, "How sure is this?"), el("div", {}, ...e.why.filter((w) => !e.short.includes(w)).map((w) => p(w)), ...TRUST.map((t) => p(t))));
+  sure.addEventListener("toggle", () => { if (sure.isConnected) unfolded = sure.open; });
+  answer.replaceChildren(el("div", { class: `told ${e.kind}` }, el("p", { class: "verdict" }, e.said), p(e.short), el("p", { class: "todo" }, el("b", {}, "Next: "), e.next), sure));
+  return `${e.said} ${e.short}`;
 }
 
 const size = el("div", { id: "size" });
@@ -61,36 +71,32 @@ function drawSize(): string {
   if (!numbers) { size.replaceChildren(fix(problems, "plan")); return said(problems); }
   const plan = planTest(numbers), big = (name: string, n: string) => el("p", { class: "yes" }, el("span", {}, name), el("b", {}, n));
   size.replaceChildren(el("div", { class: "halves" }, big("People for each ad", plan.people), big("Whole weeks", plan.weeks)),
-    ...plan.lines.map((line, i) => (plan.long && !i ? el("div", { class: "told so-so" }, p(line)) : p(line))));
+    ...plan.lines.map((line, i) => (plan.long && !i ? el("div", { class: "told so-so" }, p(line)) : p(line))), p("Pick the end date now, and look once, at the end."));
   return `${plan.people} people for each ad. ${plan.weeks} ${plan.weeks === "1" ? "week" : "weeks"}.`;
 }
 
-const ad = (name: string, people: ResultBox, acts: ResultBox) => el("fieldset", {}, el("legend", {}, name), test.box(people, "People who saw it"), test.box(acts, "People who clicked"));
+/** The two ads share their rows, so the boxes stay level however long a message under one gets. */
+const ad = (name: string, people: ResultBox, acts: ResultBox) => el("div", { class: "group", role: "group", "aria-labelledby": `${people}-ad` }, el("p", { class: "which", id: `${people}-ad` }, name), test.box(people, "Saw it"), test.box(acts, "Clicked"));
+const pair = el("div", { class: "pair" }, ad("Old ad", "oldPeople", "oldActs"), ad("New ad", "newPeople", "newActs"));
 const main = el("main", { id: "main", tabindex: "-1" }, el("div", { class: "in your-test" },
   el("h1", { tabindex: "-1" }, "Did your new ad win, or was it luck?"),
-  el("p", { class: "sub" }, "Say 60 of 2,000 people clicked your old ad, and 72 of 2,000 clicked the new one. That's 20% better, and it's still inconclusive."),
-  el("p", { class: "maker" }, "Made by Jesse Liebman. The numbers tell you which ad is ahead. They don't tell you if it was luck, so I made this to check. ", el("a", { id: "how", href: `${PORTFOLIO}stories/best-ad/` }, "How I made the demo")),
+  el("p", { class: "sub" }, "Is your test over? Type your numbers over this example. If it's still running, wait."),
+  el("p", { class: "maker" }, "Made by Jesse Liebman. ", el("a", { href: "../" }, "Try the demo")),
 
-  part("read", "Read your test",
-    p("Use this when your test is over. Still running? Finish it as planned."),
-    p("These numbers are the example. Type yours over them. Count each person once. Signups or sales work too."),
-    el("div", { class: "pair" }, ad("Old ad", "oldPeople", "oldActs"), ad("New ad", "newPeople", "newActs")),
-    answer,
-    el("p", { class: "aside" }, "Nothing you type is sent or saved.")),
+  el("div", { class: "parts" },
+    part("read", "Read your test",
+      pair,
+      answer,
+      el("p", { class: "aside" }, "Count each person once. Signups or sales work too. Nothing you type is sent or saved.")),
 
-  part("trust", "Before you trust it",
-    p("If both ads were just as good, luck would still pick a winner or a loser about 5 times in 100. Stopping early makes that worse."),
-    p("This page checks both ways, better and worse. It also checks that both ads got about the same number of people."),
-    p(END_DATE)),
-
-  part("plan", "How long should your next test run?",
-    p("This is an example too. Decide these before you start."),
-    el("div", { class: "trio" },
-      next.box("rate", "Out of 1,000 people, how many click now?", "decimal"),
-      next.box("gain", "Smallest gain worth catching, in %", "decimal"),
-      next.box("aWeek", "People a week who'd see either ad")),
-    size),
-  el("p", { class: "row" }, el("a", { class: "back", id: "demo", href: "../" }, "Go to the demo"))));
+    part("plan", "How long should your next test run?",
+      p("Another example. Decide these before you start."),
+      el("div", { class: "trio" },
+        next.box("rate", "Clicks now, per 1,000 people", "decimal"),
+        next.box("gain", "Smallest gain to catch, in\u00a0%", "decimal"),
+        next.box("aWeek", "People a week, across both ads")),
+      size)),
+  el("p", { class: "row" }, el("a", { class: "next", id: "demo", href: "../" }, "Go to the demo"), el("a", { id: "how", href: `${PORTFOLIO}stories/best-ad/` }, "How I made it"))));
 drawAnswer();
 drawSize();
 

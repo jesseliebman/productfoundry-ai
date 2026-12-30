@@ -160,7 +160,7 @@ const drawPlan = (): Kid[] => {
         fold("f-next", "What to do next", el("div", { class: "step" }, mini(MINIS.fix), el("h3", {}, "Fix these now"), el("ul", {}, ...p.fix.map((f) => el("li", {}, f.line)))), el("div", { class: "step" }, mini(MINIS.works), el("h3", {}, "If it works"), ...lines(p.works, p.assumes)), el("div", { class: "step" }, mini(MINIS.find), el("h3", {}, "Find out"), el("p", {}, p.next))),
         fold("f-who", "Who decided what", el("ul", { class: "who-chose" }, ...p.who.map(([line]) => el("li", {}, line)))))),
     el("div", { class: "row again" }, el("button", { type: "button", id: "save", class: "small", onclick: save }, "Save the proposal"), el("button", { type: "button", id: "again", class: "link", onclick: () => flow.go(2) }, "Pick another trend")),
-    el("div", { class: "row ways" }, realOne("real-end", "", "See how a real AI did"), realOne("own-end", "", "Check your own ad", "./your-test/")),
+    el("div", { class: "row ways" }, el("a", { class: "small", id: "own-end", href: "./your-test/" }, "Check your own ad"), realOne("real-end", "", "How a real AI did")),
     onward(),
   ];
 };
