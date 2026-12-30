@@ -113,8 +113,19 @@ describe("your test: sentences that have to stay true", () => {
     for (const x of [r(1000, 9, 1010, 24), r(990, 12, 1000, 4)]) { const p = exactOdds(x); expect(exactOdds(r(x.newPeople, x.newActs, x.oldPeople, x.oldActs))).toBeCloseTo(p, 9); expect(exactOdds(r(x.oldPeople, x.oldPeople - x.oldActs, x.newPeople, x.newPeople - x.newActs))).toBeCloseTo(p, 9); }
     expect(explain(r(1000, 0, 1000, 300)).why).toEqual(["0 of 1,000 people clicked the old ad, and 300 of 1,000 clicked the new one.", "Luck alone rarely leaves a gap that big."]);
   });
+  it("gives one short reason with every answer, and never sounds surer than the whole one", () => {
+    const short = (...n: [number, number, number, number]) => explain(r(...n)).short;
+    expect(short(2000, 60, 2000, 72)).toBe("In this test, the new ad did 20% better. That could be luck.");
+    expect(short(1000, 40, 1000, 40)).toBe("Both ads did exactly the same. That doesn't prove they're equal.");
+    expect(short(1000, 40, 1000, 70)).toBe("In this test, the new ad did 75% better. Luck alone rarely leaves a gap that big.");
+    expect(short(1000, 70, 1000, 40)).toBe("In this test, the new ad did 43% worse. Luck alone rarely leaves a gap that big.");
+    expect(short(1000, 0, 1000, 300)).toBe("0 of 1,000 people clicked the old ad, and 300 of 1,000 clicked the new one. Luck alone rarely leaves a gap that big.");
+    for (const x of [r(1000, 40, 1200, 90), r(1000, 9, 1000, 12)]) expect(explain(x).why).toEqual([explain(x).short]);
+  });
   it("never cheers for the new ad when it's level or behind", () => {
-    expect(explain(r(1000, 40, 1000, 48)).next).toMatch(/^Keep the old one for now\. This doesn't prove the new one is worse\. Don't/);
+    expect(explain(r(1000, 40, 1000, 48)).next).toMatch(/^Keep the old one for now\. Don't/);
+    // It isn't proof that the new one is worse, either.
+    expect(explain(r(1000, 40, 1000, 48)).why).toContain("So the new one could be worse, better or the same.");
     for (const n of [40, 35]) expect(explain(r(1000, 40, 1000, n)).next).toMatch(/^Keep the old one\. Don't/);
   });
   it("says so when a test would take more than a year", () => expect(planTest({ rate: 20, gain: 20, aWeek: 100 }).lines[0]).toContain("more than a year, so it isn't a test you can run"));

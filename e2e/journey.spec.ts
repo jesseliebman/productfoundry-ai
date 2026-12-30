@@ -338,3 +338,32 @@ for (const width of [345, 1440]) test(`the test and what to do next have picture
   await page.locator("#f-next summary").click(); const pics = page.locator("#plan .mini"); await expect(pics).toHaveCount(5);
   for (const p of await pics.all()) await expect(p).toBeVisible({ visible: width < 481 });
 });
+
+test("on a phone, the side by side list has the ads in it", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await walk(page, PATH.slice(0, 1)); await page.locator("#t-deadline").click();
+  await expect(page.locator(".bars")).toBeHidden();
+  await page.locator("#each-s").click();
+  for (const li of await page.locator(".bars li").all()) { await expect(li).toBeVisible(); await expect(li.locator(".val")).toHaveText(/^\d+$/); }
+  await expect(page.locator(".bars li")).toHaveCount(12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("with large text, the buttons in the bar keep their words inside", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await walk(page, PATH, async () => {
+    expect(await page.evaluate(() => {
+      const all = [...document.querySelectorAll<HTMLElement>(".bar *, .path *")].map((e) => [e, parseFloat(getComputedStyle(e).fontSize)] as const);
+      for (const [e, size] of all) e.style.setProperty("font-size", `${size * 1.3}px`, "important");
+      const out = [...document.querySelectorAll<HTMLElement>(".bar :is(button, a), .progress button")].filter((e) => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), wide = document.documentElement.scrollWidth - innerWidth;
+      for (const [e] of all) e.style.removeProperty("font-size");
+      return [...out, ...(wide > 0 ? [`${wide}px too wide`] : [])];
+    })).toEqual([]);
+  });
+});
+
+test("the links at the end of the demo are easy to tap, and checking your own ad is a button", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 }); await walk(page);
+  await expect(page.locator("#own-end")).toHaveClass("small");
+  for (const id of ["#save", "#again", "#own-end", "#real-end"]) expect((await page.locator(id).boundingBox())!.height, id).toBeGreaterThanOrEqual(44);
+});

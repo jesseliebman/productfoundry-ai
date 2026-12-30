@@ -16,6 +16,16 @@ test("opens with a question, who made it, and an example that's 20% ahead and st
   await expect(page.locator("#answer")).toContainText("from 5.1 fewer to 17 more");
   await expect(page.locator("#size .halves b")).toHaveText(["9,097", "5"]);
   await expect(page.locator("main")).toContainText("Nothing you type is sent or saved.");
+  // What it says about luck, both ways and the split is one press away, and stays open while somebody types.
+  const range = page.getByText("from 5.1 fewer to 17 more"), trust = page.locator("#sure > div");
+  await expect(range).toBeHidden();
+  await page.locator("#sure summary").click();
+  await expect(range).toBeVisible();
+  for (const said of ["about 5 times in 100", "Stopping early", "checks both ways", "about the same number of people"]) await expect(trust).toContainText(said);
+  await type(page, { newActs: "110" });
+  await expect(trust).toBeVisible();
+  await type(page, { newActs: "" }); await type(page, { newActs: "110" });
+  await expect(trust).toBeVisible();
 });
 
 test("gives each answer as somebody types", async ({ page }) => {
@@ -78,8 +88,10 @@ test("works from the keyboard, keeps the cursor, and reads the answer out once",
   await expect(page.locator("#newActs")).toBeFocused();
   await expect(page.locator("#newActs")).toHaveValue("92");
   expect(await page.locator("#newActs").evaluate((e: HTMLInputElement) => e.selectionStart)).toBe(1);
-  await expect(page.locator("[role=status]")).toHaveText("It won. In this test, the new ad did 53% better.");
+  await expect(page.locator("[role=status]")).toHaveText("It won. In this test, the new ad did 53% better. Luck alone rarely leaves a gap that big.");
   expect(await page.evaluate(() => (window as unknown as { heard: string[] }).heard.length)).toBe(1);
+  await page.keyboard.press("Tab"); await expect(page.locator("#sure summary")).toBeFocused();
+  await page.keyboard.press("Enter"); await expect(page.locator("#sure > div")).toBeVisible();
   for (const id of ["rate", "gain", "aWeek", "demo"]) { await page.keyboard.press("Tab"); await expect(page.locator(`#${id}`)).toBeFocused(); }
   await page.keyboard.press("Enter");
   await expect(h1(page)).toHaveText("What does our best ad say?");
@@ -108,4 +120,41 @@ for (const width of [320, 345, 768, 1440])
       expect(await page.locator("#size .halves p").evaluateAll((all) => all.every((e) => e.scrollWidth <= e.clientWidth + 1))).toBe(true);
     }
     expect(out).toEqual([]);
+  });
+
+const SPLIT = { newPeople: "2,400", newActs: "90" }, WRONG = { oldPeople: "", oldActs: "x", newPeople: "1.5", newActs: "9999999999", rate: "1000", gain: "", aWeek: "4,5" };
+const HUGE = { oldPeople: "1,000,000,000", oldActs: "500,000,000", newPeople: "1,000,000,000", newActs: "500,100,000", rate: "0.01", gain: "2", aWeek: "1,000,000,000" };
+const spot = (page: Page, at: string) => page.locator(at).first().evaluate((e) => { const b = e.getBoundingClientRect(); return { top: b.top + scrollY, bottom: b.bottom + scrollY }; });
+
+test("a phone opens on the tool: the boxes, the verdict and what to do next are on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("./your-test/");
+  await page.evaluate(() => document.fonts.ready);
+  expect((await spot(page, "#oldPeople")).top).toBeLessThanOrEqual(400);
+  for (const at of ["#newActs", "#answer .verdict", "#answer .todo"]) await expect(page.locator(at)).toBeInViewport({ ratio: 1 });
+  // Two screens with nothing unfolded, and few words.
+  await expect(page.locator("main details[open]")).toHaveCount(0);
+  const [height, words] = await page.evaluate(() => [document.documentElement.scrollHeight, document.querySelector("main")!.innerText.split(/\s+/).filter(Boolean).length]);
+  expect(height).toBeLessThanOrEqual(1480);
+  expect(words).toBeLessThanOrEqual(180);
+  for (const boxes of [{ newActs: "110" }, { oldActs: "110", newActs: "60" }]) { await type(page, boxes); await expect(page.locator("#answer .todo")).toBeInViewport({ ratio: 1 }); expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1480); }
+});
+
+/** Text 30% bigger, the way a phone's own text setting does it: the words grow and the screen doesn't. */
+const grow = (page: Page) => page.evaluate(() => { const all = [...document.querySelectorAll<HTMLElement>("#app *")].map((e) => [e, parseFloat(getComputedStyle(e).fontSize)] as const); for (const [e, size] of all) e.style.setProperty("font-size", `${size * 1.3}px`, "important"); });
+/** Anything wider than the page, or than the box it's in. */
+const spills = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#app *")].filter((e) => { const b = e.getBoundingClientRect(); return e.checkVisibility() && !e.closest(".sr, .skip, #read") && (b.right > document.documentElement.clientWidth + 1 || b.left < -1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 1)); }).map((e) => e.id || e.className || e.tagName));
+
+for (const width of [320, 360, 412]) for (const large of [false, true])
+  test(`nothing is cut off and the rows stay level, at ${width}px${large ? " with large text" : ""}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    for (const boxes of [{}, SPLIT, WRONG, HUGE]) {
+      await page.goto("./your-test/");
+      await type(page, boxes);
+      if (large) await grow(page);
+      expect(await spills(page)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      if (large && (boxes === HUGE || (boxes === WRONG && width === 320))) continue; // Ten digits this big need the whole width, so the two ads stack.
+      for (const [a, b] of [["#oldPeople", "#newPeople"], ["#oldActs", "#newActs"]] as const) expect((await spot(page, a)).top).toBeCloseTo((await spot(page, b)).top, 0);
+    }
   });
