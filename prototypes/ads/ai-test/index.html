@@ -16,7 +16,24 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div id="app"></div>
+    <div id="app">
+      <main id="main" class="words" tabindex="-1">
+        <h1>Can a real AI read the ads?</h1>
+        <p>A real AI read all 50 ads exactly right. It passed the bar set before it ran. But 50 made-up ads is a small test.</p>
+        <p>The ads are made up. The AI in this test is real: Claude Opus 5.6, December 25, 2026. The demo itself is still simulated.</p>
+        <h2>What the rules caught</h2>
+        <p>There was no mistake to catch. But the rules have a gap. 8 ads had words cut off, and the rules flagged only 4.</p>
+        <h2>What it cost</h2>
+        <p>One ad took about 1.6 cents and 2 seconds. Cost and time weren't properly tested.</p>
+        <h2>What this test can't tell you</h2>
+        <ul>
+          <li><strong>How often it's wrong.</strong> Getting 50 out of 50 could still mean it gets as many as 1 in 14 wrong.</li>
+          <li><strong>How it does on real ads.</strong> A script drew these, so they're cleaner than real ones.</li>
+          <li><strong>What an outsider would find.</strong> Claude wrote the ads, the instructions and the scoring, and Claude is also the model that was tested.</li>
+        </ul>
+        <p><a href="https://github.com/jesseliebman/productfoundry-ai/blob/main/docs/AI_TEST_PLAN.md">See how it was scored</a>, or <a href="https://jesseliebman.github.io/productfoundry-ai/">go to the demo</a>.</p>
+      </main>
+    </div>
     <noscript>This page needs JavaScript to run.</noscript>
     <script type="module" src="./main.ts"></script>
   </body>

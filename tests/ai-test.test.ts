@@ -82,3 +82,9 @@ describe("AI test: the result", () => {
     for (const say of ["Claude Opus 5.6", "made up", "50 made-up ads is a small test", "weren't properly tested"]) expect(page).toContain(say);
   });
 });
+
+it("says the same numbers in the page's plain words as in the results", () => {
+  const page = readFileSync("prototypes/ads/ai-test/index.html", "utf8"), r = results[0]!;
+  const day = new Date(`${r.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  for (const words of [`read all ${r.perfect} ads exactly right`, day, `${r.cutOff.ads} ads had words cut off, and the rules flagged only ${r.cutOff.flagged}.`, `about ${r.cents.toFixed(1)} cents and ${Math.round(r.seconds)} seconds`]) expect(page).toContain(words);
+});
