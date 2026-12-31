@@ -106,7 +106,7 @@ wide.addEventListener("change", () => { main.querySelector<HTMLDetailsElement>("
 drawAnswer();
 drawSize();
 
-document.getElementById("app")!.append(
+document.getElementById("app")!.replaceChildren(
   el("header", { class: "top" }, el("p", { class: "brand" }, "ProductFoundry"), el("p", { class: "plain-line" }, "Check a test of your own"), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, "By Jesse Liebman. The example is made up.")),
   main, live);
 document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); main.focus(); });

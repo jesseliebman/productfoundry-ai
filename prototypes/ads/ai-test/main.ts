@@ -96,7 +96,7 @@ const main = el("main", { id: "main", tabindex: "-1" }, el("div", { class: "in a
     p("Check the count: ", link(`${REPO}/blob/main/docs/AI_TEST_PLAN.md`, "the plan"), ", ", link(`${REPO}/tree/main/ai-test/round-1`, "the ads and true text"), ", ", link(`${REPO}/tree/main/ai-test/answers`, "every answer"), " and ", link(`${REPO}/blob/main/ai-test/score.ts`, "the script that counts"), ".")),
   el("p", { class: "row" }, el("a", { class: "back", id: "demo", href: "../" }, "Go to the demo"))));
 
-document.getElementById("app")!.append(
+document.getElementById("app")!.replaceChildren(
   el("header", { class: "top" }, el("p", { class: "brand" }, "ProductFoundry"), el("p", { class: "plain-line" }, "Can a real AI read the ads?"), link(PORTFOLIO, "← Jesse's site"), el("p", { class: "made-up" }, "The ads are made up. The AI in this test is real.")),
   main);
 document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); main.focus(); });

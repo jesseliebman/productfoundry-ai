@@ -122,7 +122,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   // An entry this page wrote only says which step. Anything else is an address somebody typed or pasted.
   window.addEventListener("popstate", () => show(history.state ? Math.max(0, o.steps.findIndex((x) => x.id === location.hash.slice(1).split("?")[0])) : read(false)));
 
-  root.append(
+  root.replaceChildren(
     el("header", { class: "top" }, el("p", { class: "brand" }, o.product), o.plain && el("p", { class: "plain-line" }, o.plain), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note), !o.names && by),
     el("nav", { class: `path${o.names ? " names" : ""}`, "aria-label": "Steps" }, now, progress),
     screen,
